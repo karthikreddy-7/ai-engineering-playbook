@@ -58,8 +58,9 @@ Each topic file follows the same five sections, ordered the way an interview esc
 
 ## Status
 
-🚧 **Work in progress.** The skeleton is complete; content is being written file by file.
-Files marked _Coming soon_ are stubs.
+All 56 topic files are complete. Every reference link was fetched and verified at the time
+of writing (July 2026). Model names, prices, and API specifics rot fastest — cross-check
+those against provider docs before quoting them in an interview.
 
 ## Contributing
 
