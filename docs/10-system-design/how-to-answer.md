@@ -247,9 +247,9 @@ cached answers — in that order. A design that only has a happy path is incompl
 - [Building A Generative AI Platform — Chip Huyen](https://huyenchip.com/2024/07/25/genai-platform.html) —
   the canonical component-by-component architecture of an LLM application platform; the mental model behind phase 3.
 - [Patterns for Building LLM-based Systems & Products — Eugene Yan](https://eugeneyan.com/writing/llm-patterns/) —
-  evals, RAG, caching, guardrails, feedback: the pattern vocabulary interviewers expect.
+  evals, RAG, caching, guardrails, feedback: the shared vocabulary these designs are built from.
 - [Your AI Product Needs Evals — Hamel Husain](https://hamel.dev/blog/posts/evals/) — the three-level
-  eval framework worth reciting in phase 5.
+  eval framework that phase 5 leans on.
 - [Design ChatGPT - System Design Mock Interview (with eBay EM) — Exponent](https://www.youtube.com/watch?v=I9-PUPYZyiw) —
   watch how a real candidate paces requirements → architecture → deep dives on an AI question.
 - [A Survey of Techniques for Maximizing LLM Performance — OpenAI](https://www.youtube.com/watch?v=ahnGLM-RC1Y) —

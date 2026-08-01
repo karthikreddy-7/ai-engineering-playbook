@@ -34,7 +34,7 @@ flowchart LR
     H --> RR["+ reranking<br/>(precision)"]
     RR --> OUT["a good top-5"]
 
-    classDef step fill:#e8eaf6,stroke:#5b6ee1,color:#1a1a2e
+    classDef step fill:#E8EAF8,stroke:#4C5BD4,color:#22242E
     class T,EM,V,S,I,H,RR,OUT step
 ```
 

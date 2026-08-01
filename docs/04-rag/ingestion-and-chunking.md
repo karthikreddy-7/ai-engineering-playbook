@@ -82,9 +82,9 @@ flowchart TD
     EMB --> STORE[("vector store")]
     BM --> STORE
 
-    classDef a fill:#e8eaf6,stroke:#5b6ee1,color:#1a1a2e
-    classDef b fill:#5b6ee1,stroke:#3f4fa8,color:#ffffff
-    classDef s fill:#fff3e0,stroke:#e08b3f,color:#1a1a2e
+    classDef a fill:#E8EAF8,stroke:#4C5BD4,color:#22242E
+    classDef b fill:#4C5BD4,stroke:#3644B0,color:#ffffff
+    classDef s fill:#FFF4E6,stroke:#D08A2C,color:#22242E
     class SRC,P1,P2,P3,TXT a
     class SPLIT,CTX,META,EMB,BM b
     class STORE s

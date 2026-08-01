@@ -41,8 +41,8 @@ flowchart TD
     IDX -.-> RET
     GEN --> EV["evaluate<br/>retrieval + generation separately"]
 
-    classDef off fill:#e8eaf6,stroke:#5b6ee1,color:#1a1a2e
-    classDef on fill:#5b6ee1,stroke:#3f4fa8,color:#ffffff
+    classDef off fill:#E8EAF8,stroke:#4C5BD4,color:#22242E
+    classDef on fill:#4C5BD4,stroke:#3644B0,color:#ffffff
     class D,PA,CH,EMB,IDX off
     class Q,RW,QE,RET,RNK,AUG,GEN,EV on
 ```

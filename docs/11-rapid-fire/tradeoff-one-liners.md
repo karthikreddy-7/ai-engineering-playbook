@@ -2,6 +2,20 @@
 
 > RAG vs fine-tuning, agent vs workflow, hybrid vs dense, self-host vs API, pgvector vs dedicated — the 30-second versions.
 
+!!! info "Prerequisites"
+
+    These compress decisions argued in full elsewhere — [RAG](../04-rag/index.md),
+    [Agents](../05-agents/index.md), [Embeddings & Search](../02-embeddings-and-search/index.md),
+    [Vector Databases](../03-vector-databases/index.md) and
+    [Model Landscape](../08-model-landscape/index.md). A one-liner is only useful once you can
+    already defend both sides of the trade.
+
+## How to use this page
+
+Each line is a decision with its deciding axis. The value isn't the verdict — it's the *because*
+clause. If you can state the axis, you can re-derive the verdict for a situation these lines don't
+cover, which is the situation you'll usually be in.
+
 **RAG vs fine-tuning** — RAG for knowledge (updatable, citable, per-user access control); fine-tuning for behavior (format, style, domain reflexes). If the facts change or differ per user, it must be RAG.
 
 **Agent vs workflow** — If you can write down the steps, build a workflow: cheaper, faster, testable. Use an agent only when the path is genuinely unpredictable and the outcome justifies token cost and error risk.
@@ -31,3 +45,7 @@
 **Prompt engineering vs fine-tuning for format** — Prompting plus schema-constrained output handles almost all formatting needs at zero training cost; fine-tune only when a strict format must hold at massive scale on a small model where saved prompt tokens pay for training.
 
 **Managed vs self-hosted vector DB** — Managed (Pinecone-class) buys you zero ops and elastic scale at a margin and data-egress dependency; self-hosted (Qdrant/Milvus) buys control and lower unit cost at the price of running it. Decide by whether you have — and want to spend — infra engineers.
+
+---
+
+_These compress decisions argued in full across the site — start with **[RAG](../04-rag/index.md)**, **[Agents](../05-agents/index.md)**, and **[Model Landscape](../08-model-landscape/index.md)** for the reasoning behind them._

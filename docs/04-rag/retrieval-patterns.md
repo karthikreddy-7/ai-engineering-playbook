@@ -94,9 +94,9 @@ flowchart LR
     RET --> FUSE["fuse + dedupe<br/>RRF, dedupe by parent"]
     FUSE --> RR["rerank"] --> OUT["final context"]
 
-    classDef q fill:#5b6ee1,stroke:#3f4fa8,color:#ffffff
-    classDef i fill:#e8eaf6,stroke:#5b6ee1,color:#1a1a2e
-    classDef o fill:#fff3e0,stroke:#e08b3f,color:#1a1a2e
+    classDef q fill:#4C5BD4,stroke:#3644B0,color:#ffffff
+    classDef i fill:#E8EAF8,stroke:#4C5BD4,color:#22242E
+    classDef o fill:#FFF4E6,stroke:#D08A2C,color:#22242E
     class RW,MQ,DC,HY q
     class PC,SW,CR i
     class Q,RET,FUSE,RR,OUT o

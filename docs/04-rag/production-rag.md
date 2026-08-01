@@ -86,9 +86,9 @@ flowchart TB
     GEN & REFUSE --> LOG["trace: query · rewritten · chunk ids<br/>scores · prompt · answer · cost"]
     LOG --> EVAL["sampled judging<br/>+ golden-set CI gate"]
 
-    classDef plat fill:#e8eaf6,stroke:#5b6ee1,color:#1a1a2e
-    classDef serve fill:#5b6ee1,stroke:#3f4fa8,color:#ffffff
-    classDef obs fill:#fff3e0,stroke:#e08b3f,color:#1a1a2e
+    classDef plat fill:#E8EAF8,stroke:#4C5BD4,color:#22242E
+    classDef serve fill:#4C5BD4,stroke:#3644B0,color:#ffffff
+    classDef obs fill:#FFF4E6,stroke:#D08A2C,color:#22242E
     class SRC,EVT,HASH,SKIP,REPROC,SWAP,ACLE,RETAG plat
     class U,RESOLVE,Q,GATE,RR,GEN,REFUSE serve
     class IDX,LOG,EVAL obs

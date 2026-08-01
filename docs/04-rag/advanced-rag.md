@@ -93,9 +93,9 @@ flowchart TD
 
     VEC & A6 & G4 & G5 --> ANS["answer"]
 
-    classDef v fill:#e8eaf6,stroke:#5b6ee1,color:#1a1a2e
-    classDef a fill:#5b6ee1,stroke:#3f4fa8,color:#ffffff
-    classDef g fill:#fff3e0,stroke:#e08b3f,color:#1a1a2e
+    classDef v fill:#E8EAF8,stroke:#4C5BD4,color:#22242E
+    classDef a fill:#4C5BD4,stroke:#3644B0,color:#ffffff
+    classDef g fill:#FFF4E6,stroke:#D08A2C,color:#22242E
     class Q,ROUTER,VEC,ANS v
     class A1,A2,A3,A4,A5,A6 a
     class G1,G2,G3,G4,G5 g

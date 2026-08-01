@@ -91,9 +91,9 @@ flowchart LR
     RM & CP & CR -.->|"low here →<br/>fix RETRIEVAL"| FIX1["chunking · embeddings<br/>hybrid search · k · reranker"]
     F & AR -.->|"low here →<br/>fix GENERATION"| FIX2["grounding prompt · model<br/>context packing · order"]
 
-    classDef ret fill:#e8eaf6,stroke:#5b6ee1,color:#1a1a2e
-    classDef gen fill:#5b6ee1,stroke:#3f4fa8,color:#ffffff
-    classDef fix fill:#fff3e0,stroke:#e08b3f,color:#1a1a2e
+    classDef ret fill:#E8EAF8,stroke:#4C5BD4,color:#22242E
+    classDef gen fill:#4C5BD4,stroke:#3644B0,color:#ffffff
+    classDef fix fill:#FFF4E6,stroke:#D08A2C,color:#22242E
     class GQ,R,RM,CTX,CP,CR ret
     class G,F,AR gen
     class FIX1,FIX2 fix
