@@ -35,7 +35,7 @@ Every metric on this page exists to fill in one cell of that table.
     answer good, 1–10?" Break the answer into atomic claims and ask "is *this specific claim*
     supported by *this specific chunk*?" — a near-binary question a model can answer reliably.
     Every RAGAS metric is a ratio of small verifiable judgments rather than one holistic vibe score.
-    That's the whole design, and saying so out loud shows you understand why it works.
+    That's the whole design, and once you see it the rest of the page clicks.
 
 ## Why it exists
 
@@ -51,12 +51,12 @@ Three properties of RAG make the evaluation you already know inapplicable.
    regression gate, you find out from users.
 
 So evaluation isn't a nice-to-have measurement layer here; it's the only thing standing between you
-and shipping unmeasured changes to a system that fails invisibly. This is also why "we tried it and
-it felt better" is the answer that ends interviews.
+and shipping unmeasured changes to a system that fails invisibly. "We tried it and it felt better"
+is not a release criterion.
 
-## The interview answer
+## The core idea
 
-The framing that separates candidates: RAG is two systems glued together, so **evaluate the retriever and the generator separately** — an end-to-end "answer looks good" score can't tell you whether to fix chunking or the prompt.
+The framing that matters: RAG is two systems glued together, so **evaluate the retriever and the generator separately** — an end-to-end "answer looks good" score can't tell you whether to fix chunking or the prompt.
 
 **Retrieval metrics** (deterministic, need labeled query→relevant-chunk pairs):
 - **Hit rate / recall@k** — fraction of queries where a relevant chunk appears in the top k. The first number to fix: if the evidence never arrives, nothing downstream matters.
@@ -69,7 +69,7 @@ The framing that separates candidates: RAG is two systems glued together, so **e
 - **Context precision** — of what was retrieved, how much was relevant, and was the relevant material ranked high? Low = noisy context diluting the prompt.
 - **Context recall** — did retrieval fetch *everything* needed for the reference answer? Low = missing evidence → incomplete answers.
 
-Precision/recall diagnose the retriever; faithfulness/relevancy diagnose the generator. A 2×2 you can draw in the interview: low context recall → fix retrieval (chunking, hybrid search, k); high recall but low faithfulness → fix generation (grounding prompt, model, context packing).
+Precision/recall diagnose the retriever; faithfulness/relevancy diagnose the generator. A 2×2 diagnosis grid: low context recall → fix retrieval (chunking, hybrid search, k); high recall but low faithfulness → fix generation (grounding prompt, model, context packing).
 
 Since judging "is this claim supported?" needs language understanding, these are scored by **LLM-as-judge**, which is scalable but has known biases you must name (position, verbosity, self-preference) and must itself be validated against human labels. Everything runs against a **golden dataset** offline before ship, plus cheaper **online** signals (thumbs, deflection, refusal rate) in production.
 
@@ -113,13 +113,13 @@ Note the design: every metric is a *ratio of verifiable sub-judgments* (claim-le
 **Retrieval metrics at survival depth.** For query set Q with labeled relevant chunks: hit rate@k = |{q : top-k contains a relevant chunk}| / |Q|. MRR = mean(1/rank_first_relevant), 0 if absent. nDCG@k = DCG@k / ideal-DCG@k where DCG = Σ rel_i / log2(i+1) — graded relevance, all positions count. Use hit rate to size k, MRR when one chunk suffices, nDCG when multiple chunks with degrees of relevance matter. These are cheap and deterministic — run them on every chunking/embedding/reranker change.
 
 **Golden datasets — how you actually build one:**
-1. Seed with **real user queries** from logs (or stakeholder interviews pre-launch) — synthetic-only sets miss how users actually phrase things.
+1. Seed with **real user queries** from logs (or stakeholder conversations pre-launch) — synthetic-only sets miss how users actually phrase things.
 2. **Synthesize** to scale: LLM generates questions *from* corpus chunks (RAGAS test-set generation does this, evolving simple questions into multi-hop/reasoning variants); the source chunk is automatically the retrieval label.
 3. **Human-review** a stratified sample; discard unanswerable or trivial generations.
 4. Cover the hard classes deliberately: multi-hop, no-answer-exists (tests refusal), ambiguous, time-sensitive.
 5. **Version it and grow it from production failures** — every escalated bad answer becomes a regression test. 50–200 curated examples beat 5,000 noisy ones; this is your CI gate for prompt/model/index changes.
 
-**LLM-as-judge failure modes** (they will ask; from Zheng et al.'s "Judging LLM-as-a-Judge", MT-Bench):
+**LLM-as-judge failure modes** (from Zheng et al.'s "Judging LLM-as-a-Judge", MT-Bench):
 - **Position bias** — in pairwise A/B comparison, judges favor the first-presented answer. Mitigation: judge both orders, count only consistent verdicts.
 - **Verbosity bias** — longer answers score higher independent of quality. Mitigation: instruct against it, control length, or score decomposed claims instead of whole answers.
 - **Self-preference / self-enhancement** — judges favor outputs in their own model family's style. Mitigation: judge from a different family than the generator.
@@ -135,6 +135,18 @@ The meta-rule: **calibrate the judge** — label 50–100 examples by hand, meas
     numerical errors your generator is most likely to make. An uncalibrated judge doesn't produce a
     noisy signal; it produces a **confidently wrong** one. Measure judge-human agreement before you
     trust a single number it emits, and re-measure when you change judge models.
+
+## The flows
+
+Three measurement paths — offline gate, online sample, and the diagnosis loop that turns scores into fixes.
+
+| Flow | Sequence | When it applies | What breaks it |
+|---|---|---|---|
+| **Offline golden-set eval** | versioned (query → relevant chunks [+ reference answer]) set → retrieve → compute recall@k / MRR / nDCG + context precision/recall → generate → faithfulness + answer relevancy → gate on thresholds | Every chunking, embedding, prompt, model, or index change before ship | Golden set mismatched to real traffic; no re-embed after embedding-model change; optimizing one metric alone (e.g. faithfulness → always refuse) |
+| **Online continuous scoring** | sample live requests → reference-free metrics (faithfulness, relevancy) + behavioral signals (thumbs, refusals, escalations, retrieval-score distributions) → flag → human review → feed failures into golden set | Production, where there is no ground truth | Judging cost without sampling; uncalibrated judge; ignoring distribution shift in retrieval scores |
+| **Diagnose-then-fix** | read the 2×2 (context recall / precision vs faithfulness / relevancy) → localize stage → change one thing → re-run golden set | Any "quality is bad" signal | End-to-end vibe score only; fixing generation when retrieval never fetched the evidence; hit rate alone missing half of a multi-part question |
+
+The operational model: decompose into claim-level checks, separate retriever from generator, and never treat an uncalibrated LLM judge as a measurement instrument.
 
 ## A worked example
 
@@ -177,7 +189,7 @@ looks like.
 
 **Run 2 — after fixing retrieval only.** Context recall 1.0, faithfulness 0.95. Both moved, because
 the generator stopped needing to invent. **Run 3 — after fixing generation only** (a useful control
-to reason about in an interview): recall stays 0.5, faithfulness rises to 1.0, but the answer is now
+to isolate the stages): recall stays 0.5, faithfulness rises to 1.0, but the answer is now
 *"I don't have information on who approves"* — honest, incomplete, and the user is still unserved.
 
 !!! tip "Key insight"
@@ -197,33 +209,33 @@ to reason about in an interview): recall stays 0.5, faithfulness rises to 1.0, b
 - **Drift:** corpus changes and user-query mix changes decay both the system and the *relevance of your golden set* — refresh the eval set quarterly from live traffic, and monitor retrieval-score distributions for shift.
 - **The judge is a model in production too:** it has versions, drift, and failure modes; track judge-human agreement over time, not just system scores.
 
-## Questions they ask
+## Common drill-downs
 
-**Q: How do you evaluate a RAG system?**
+**How do you evaluate a RAG system?**
 Split the pipeline. Retriever: golden (query → relevant chunk) pairs, measure recall@k / MRR / nDCG — deterministic and cheap. Generator: faithfulness (claims supported by context) and answer relevancy, scored by a calibrated LLM judge. Context precision/recall bridge the two. Offline on a versioned golden set for every change; online via sampled judging plus behavioral signals (feedback, refusals, escalations).
 
-**Q: Define faithfulness vs answer relevancy — why do you need both?**
+**Define faithfulness vs answer relevancy — why do you need both?**
 Faithfulness: fraction of answer claims supported by retrieved context (anti-hallucination). Relevancy: does the answer address the asked question. They're orthogonal — "Paris is in France" may be perfectly faithful to context yet irrelevant to "What's the capital of Germany?"; and a relevant answer can be fabricated. Optimizing either alone is gameable (empty answers are vacuously faithful).
 
-**Q: Context precision vs context recall?**
+**Context precision vs context recall?**
 Both grade the retriever. Recall: is everything needed present in the retrieved set (computed against a reference answer's claims)? Precision: is what was retrieved relevant and ranked high (rank-weighted)? Low recall → cast wider (higher k, hybrid search, better chunking). Low precision → tighten (reranker, filters, smaller k). They trade off through k, which is why you report both.
 
-**Q: How does RAGAS compute faithfulness without ground truth?**
+**How does RAGAS compute faithfulness without ground truth?**
 Two LLM steps: decompose the generated answer into atomic claims; verify each claim for support against the retrieved context; score = supported/total. No reference answer needed — the retrieved context *is* the ground truth being checked against, which is what makes faithfulness runnable online.
 
-**Q: What are the failure modes of LLM-as-judge?**
+**What are the failure modes of LLM-as-judge?**
 Position bias (favors first answer in pairwise — swap orders and require consistency), verbosity bias (longer scores higher — decompose or control length), self-preference (judge favors its own family — use a different family), and weak reasoning on subtle errors (give references, decompose to atomic checks). Plus non-determinism and judge-version drift. Root mitigation: measure judge-human agreement on a labeled sample before trusting any number.
 
-**Q: How would you build the golden dataset with no users yet?**
+**How would you build the golden dataset with no users yet?**
 Synthesize from the corpus: LLM generates questions per chunk (chunk = retrieval label), evolve some into multi-hop and ambiguous variants, add no-answer cases, then human-review a sample for answerability and realism. Post-launch, continuously swap in real logged queries and every production failure as a regression case. Keep it versioned; keep it small and curated.
 
-**Q: Hit rate vs MRR vs nDCG — when does each matter?**
+**Hit rate vs MRR vs nDCG — when does each matter?**
 Hit rate@k: binary "did the evidence arrive" — sizes k and gates everything. MRR: position of the *first* relevant chunk — right metric when one chunk answers and prompt order matters. nDCG: multiple relevant chunks with graded relevance — the search-quality workhorse. Report hit rate for go/no-go, nDCG for ranking tuning.
 
-**Q: Your offline scores are great but users complain. Why?**
+**Your offline scores are great but users complain. Why?**
 Golden set doesn't match real traffic (query mix drift, phrasings, topics); corpus staleness (eval ran on an old index snapshot); judge miscalibration inflating scores; or the complaints target latency/format/tone — dimensions your metrics never measured. Fix: mine complaint logs into the eval set, re-calibrate the judge against fresh human labels, and add the missing dimensions (latency SLO, format checks) to the suite.
 
-**Q: How do you evaluate in production where there's no ground truth?**
+**How do you evaluate in production where there's no ground truth?**
 Reference-free metrics on samples (faithfulness, relevancy — both computable from query+context+answer alone), implicit signals (thumbs, regenerations, escalations, citation clicks, session abandonment), and distribution monitoring (retrieval similarity scores, refusal rate, answer length). Route flagged low-faithfulness samples to human review; feed confirmed failures back into the golden set.
 
 ## Test yourself

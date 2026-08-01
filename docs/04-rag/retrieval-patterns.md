@@ -31,8 +31,8 @@ Two fixes exist, and every pattern on this page is one of them:
 
     Query-side patterns bill **per request, forever**. Index-side patterns bill **once, at ingest**.
     That's not a detail — it's the whole selection criterion. High-QPS systems push work to ingest;
-    a huge corpus you can't afford to re-process pushes work to query time. Say that in an
-    interview and you've answered "how do you choose?" before it's asked.
+    a huge corpus you can't afford to re-process pushes work to query time. That cost asymmetry is
+    how you choose, before any pattern name enters the discussion.
 
 ## Why it exists
 
@@ -51,7 +51,7 @@ in one direction.
 
 Everything below is a targeted response to one of those two.
 
-## The interview answer
+## The core idea
 
 Naive RAG embeds the user's raw query and hopes it lands near the right chunks. It often doesn't, for two structural reasons: **queries don't look like documents** (short, interrogative, underspecified vs long, declarative, detailed — so their embeddings live in different regions), and **the chunk you match on isn't always the context you want to generate from**.
 
@@ -68,7 +68,7 @@ The advanced patterns attack one side or the other:
 - **Sentence-window** — the extreme version: match on single sentences, return the sentence ± a window of neighbors.
 - **Contextual retrieval (Anthropic)** — at ingest, an LLM prepends a 50–100-token blurb situating each chunk in its document before embedding and BM25 indexing, repairing the context that chunking amputated.
 
-The meta-answer interviewers want: each pattern buys recall or precision at a cost — extra LLM calls and latency (query-side) or extra ingest compute and storage (index-side). Start with hybrid search + reranking, measure, then add patterns where the eval says retrieval fails.
+The distinction that matters in practice: each pattern buys recall or precision at a cost — extra LLM calls and latency (query-side) or extra ingest compute and storage (index-side). Start with hybrid search + reranking, measure, then add patterns where the eval says retrieval fails.
 
 ## How it actually works
 
@@ -104,13 +104,13 @@ flowchart LR
 
 **Why HyDE works.** A bi-encoder maps queries and documents into one space, but short interrogative text and long declarative text cluster differently. HyDE ("Hypothetical Document Embeddings", Gao et al. 2022) asks an LLM to hallucinate a plausible answer passage — factual errors are fine — because what's embedded is the *shape and vocabulary* of an answer, which lands near real answer passages. Mechanism: `query → LLM → fake doc → embed → k-NN → real docs`. The hallucination never reaches the user; it dies after retrieval. Weakness: if the LLM's fake answer is about the wrong topic (out-of-domain query), retrieval follows it off a cliff — and it adds a generation call to every query.
 
-!!! note "Why interviewers ask about HyDE"
+!!! note "Why this matters"
 
-    It's a clean test of whether you understand embedding spaces as *geometry* rather than magic.
+    HyDE is the cleanest demonstration that embedding spaces are *geometry*, not magic.
     The counterintuitive part — that deliberately generating a factually wrong document improves
     retrieval — only makes sense once you've internalized that the embedding encodes shape and
-    vocabulary, not truth. Candidates who've only used RAG through a framework tend to find HyDE
-    absurd; candidates who understand the geometry find it obvious.
+    vocabulary, not truth. Engineers who've only used RAG through a framework tend to find HyDE
+    absurd; engineers who understand the geometry find it obvious.
 
 **Why multi-query + RRF works.** Each paraphrase probes a different neighborhood of embedding space; the true answer chunk tends to rank decently for *several* phrasings while noise ranks high for only one. RRF scores each doc `Σ 1/(rank_i + 60)` across lists — rank-based, so no score calibration between runs — and consistent-but-not-top docs beat one-list flukes. Retrievals run in parallel, so latency ≈ one retrieval + one cheap LLM call; cost is k× the vector-DB reads.
 
@@ -129,6 +129,18 @@ flowchart LR
 | Parent-child | Precision vs context tension | Index complexity, 2-level storage | Chunks too small to answer from, too big to match |
 | Sentence-window | Same, finer | Many more vectors | Dense factual docs, pinpoint claims |
 | Contextual retrieval | Chunks ambiguous out of context | One-time LLM pass at ingest | Corpus of self-similar docs (filings, contracts, versioned manuals) |
+
+## The flows
+
+Three end-to-end paths, chosen by *where* you spend compute and *why* retrieval is failing.
+
+| Flow | Sequence | When it applies | What breaks it |
+|---|---|---|---|
+| **Query-side transform** | raw query (+ history) → rewrite and/or multi-query / decompose / HyDE → hybrid retrieve → fuse (RRF) → dedupe → rerank → context | Multi-turn chat, phrasing-sensitive recall, query↔doc embedding mismatch | Latency stacking (chained LLM calls before retrieval); bad rewrite silently corrupts everything; HyDE topical error; no logging of transformed query |
+| **Index-side enrich** | at ingest: parent-child links *or* sentence windows *or* contextual blurbs → embed/index enriched units → at query: match small / return parent (or use self-describing chunks) | High QPS on a stable corpus; chunk size dilemma; self-similar docs | Re-ingest cost; parent overflow of context budget; no parent dedupe (same section three times in the prompt) |
+| **Diagnose-then-apply** | golden-set eval → classify failure (phrasing / multi-part / context starvation / ambiguity) → apply *one* matching pattern → re-measure | Deciding what to add next | Stacking every pattern by default — cost and latency up, quality flat |
+
+The operational model: query-side bills forever per request; index-side bills once. High-QPS systems push work to ingest; corpora you cannot re-process push work to query time.
 
 ## A worked example
 
@@ -235,30 +247,30 @@ Now each pattern, applied to the same input:
 - **Merging needs discipline:** multi-query/decomposition return overlapping chunk sets — dedupe by chunk ID, fuse by RRF, cap the final context; otherwise you blow the token budget with near-duplicates.
 - **Measure before adopting:** each pattern is a hypothesis about *why* retrieval fails. Run a golden-set eval (recall@k, MRR — see [rag-evaluation.md](rag-evaluation.md)), find the failure class, apply the matching pattern, re-measure. Stacking all patterns by default is a cost/latency anti-pattern.
 
-## Questions they ask
+## Common drill-downs
 
-**Q: Explain HyDE and why it beats embedding the raw query.**
+**Explain HyDE and why it beats embedding the raw query.**
 Queries and documents are different text distributions; bi-encoders embed them into imperfectly aligned regions. HyDE has an LLM generate a hypothetical answer passage and embeds *that*, converting query-to-doc matching into doc-to-doc matching. The fake document's factual errors don't matter — only its answer-like shape and vocabulary do; it's discarded after retrieval. Costs one LLM call of latency per query; risky when the LLM guesses the wrong topic entirely.
 
-**Q: Multi-query retrieval — mechanism and when it's worth k× the retrieval cost.**
+**Multi-query retrieval — mechanism and when it's worth k× the retrieval cost.**
 LLM writes 3–5 reformulations, retrieve for each in parallel, merge with RRF (rank-based fusion, no score calibration needed). Correct chunks rank moderately across many lists and get boosted; flukes don't. Worth it when eval shows recall failures from phrasing sensitivity; vector reads are cheap, so the real cost is the LLM call and merge complexity.
 
-**Q: What problem does parent-child retrieval solve?**
+**What problem does parent-child retrieval solve?**
 The chunk-size dilemma: small chunks embed precisely but starve the generator; large chunks embed mushily. Split the roles — index small children for matching, return their parent section for generation. Dedupe children by parent so one strong section doesn't fill three context slots.
 
-**Q: How does Anthropic's contextual retrieval work and what did it measure?**
+**How does Anthropic's contextual retrieval work and what did it measure?**
 At ingest, an LLM sees the full document plus each chunk and writes 50–100 tokens of situating context, prepended before both embedding and BM25 indexing — restoring referents ("the company", "this quarter") that chunking severed. Prompt caching keeps it ~$1 per million document tokens. Measured: −35% retrieval failures from contextual embeddings, −49% adding contextual BM25, −67% adding reranking.
 
-**Q: HyDE vs contextual retrieval — how do you choose?**
+**HyDE vs contextual retrieval — how do you choose?**
 Same disease (embedding mismatch/ambiguity), opposite ledgers: HyDE pays per query at query time, no ingest changes — good for low QPS or corpora you can't re-index. Contextual retrieval pays once at ingest, zero query latency — good for high QPS on a stable corpus. High-QPS systems generally prefer ingest-time fixes.
 
-**Q: User asks "how does it compare to the previous version?" mid-conversation. What must happen before retrieval?**
+**User asks "how does it compare to the previous version?" mid-conversation. What must happen before retrieval?**
 Query rewriting with conversation context: resolve "it" and "previous version" into explicit entities ("compare FooLib 3.0 to FooLib 2.x performance") using the chat history, then retrieve on the rewritten query. Embedding the raw utterance retrieves noise — this is the most common production retrieval bug in chat products.
 
-**Q: When is sentence-window better than plain small chunks?**
+**When is sentence-window better than plain small chunks?**
 When answers hinge on pinpoint claims inside dense text (legal clauses, API notes): match on the single most precise sentence, then return it with ±2–3 neighbors so the generator sees the qualifying context. Same precision as sentence-level chunks without their context starvation; cost is many more vectors in the index.
 
-**Q: You've added HyDE + multi-query + rewriting and latency doubled. Fix it?**
+**You've added HyDE + multi-query + rewriting and latency doubled. Fix it?**
 Audit against eval data — keep only transforms that move recall. Use a small fast model for transforms, parallelize (HyDE generation alongside BM25 on the raw query), gate transforms behind a confidence threshold on cheap first-pass retrieval, and consider moving the fix to ingest (contextual retrieval) to unload the query path.
 
 ## Test yourself

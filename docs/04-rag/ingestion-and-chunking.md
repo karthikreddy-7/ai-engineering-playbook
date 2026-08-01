@@ -49,7 +49,7 @@ There's also a brutal practical reason this section matters more than it looks: 
 only surface what ingestion preserved.** A shredded table is unanswerable no matter how good your
 reranker is, and it fails silently — your recall metrics just look mysteriously mediocre.
 
-## The interview answer
+## The core idea
 
 Ingestion is the offline half of RAG: parse documents to clean text, split them into chunks, attach metadata, embed, and index. It's unglamorous and it's where most real-world RAG quality is won or lost — retrieval can only surface what ingestion preserved.
 
@@ -110,6 +110,18 @@ flowchart TD
 - **Filterable:** department, product, doc type, language, `updated_at` — everything you'll ever want in a `WHERE` clause.
 - **Security:** ACL/tenant tags — permissions must be enforceable as retrieval filters (see [production-rag.md](production-rag.md) and [filtering-and-metadata.md](../03-vector-databases/filtering-and-metadata.md)).
 - **Provenance:** page/section for citations and for fetching parent context.
+
+## The flows
+
+Three operational paths through ingestion — the steady-state path, the change path, and the expensive full rebuild.
+
+| Flow | Sequence | When it applies | What breaks it |
+|---|---|---|---|
+| **Full ingest (cold start)** | route by type → parse (layout/structure-aware) → split (structural, then recursive to size budget) → restore context (heading path / contextual blurb / late chunking) → attach metadata → embed + BM25 index | New corpus, or first build of an index version | Wrong parser for the format, mid-table splits, missing ACL/filter metadata, structure thrown away |
+| **Incremental update** | change event → content-hash compare → re-parse → re-chunk → re-embed changed docs only → delete *all* old chunks by `doc_id` → write new set | Document edit, ACL change, single-source refresh | Upsert without delete-by-doc (orphaned stale chunks); non-deterministic chunk IDs; missed delete events |
+| **Chunking experiment / re-index** | build golden set → sweep chunk sizes/strategies → re-embed entire corpus under a new index version → measure recall@k / MRR → A/B or alias flip | Changing chunk size, splitter, overlap, or embedding model | No eval harness first (vibes-only comparison); partial re-embed with mixed models; no versioned rollback |
+
+The operational model: parsing and metadata decisions are almost free to get right once and very expensive to reverse; chunk-boundary experiments always mean re-embedding.
 
 ## A worked example
 
@@ -191,30 +203,30 @@ but they're improvements on top of *this*, not substitutes for it.
 - **One corpus, many formats:** route by type — structural splitter for Markdown/HTML, code-aware for source files, layout parser for PDF. A single one-size splitter across mixed content is a common root cause of bimodal retrieval quality.
 - **Changing chunking = full re-index.** Chunk experiments require re-embedding the corpus, so build the offline eval harness (retrieval recall on a golden set) *first*, and version your index so you can A/B old vs new chunking safely. (See [rag-evaluation.md](rag-evaluation.md).)
 
-## Questions they ask
+## Common drill-downs
 
-**Q: How do you choose chunk size?**
+**How do you choose chunk size?**
 Start at 256–512 tokens with 10–15% overlap, then treat it as a measured hyperparameter: build a query→relevant-chunk eval set and sweep size against recall@k and answer quality. Push smaller when queries are factoid and precision matters; larger when answers need synthesis. State the tradeoff: small = precise vectors but starved context; large = diluted vectors and bloated prompts.
 
-**Q: Fixed vs recursive vs semantic chunking — when does each win?**
+**Fixed vs recursive vs semantic chunking — when does each win?**
 Fixed: never, except as a baseline. Recursive: the default — respects sentence/paragraph boundaries, free, benchmarks near the top. Structural: wins when documents have exploitable structure (headings, HTML, code) — usually the best real-world choice. Semantic: only when content has no structure and topics shift unpredictably (transcripts, chat logs); costs embeddings at ingest and can over-fragment.
 
-**Q: Why is PDF parsing hard?**
+**Why is PDF parsing hard?**
 PDF encodes glyph positions, not semantics. Reading order must be inferred (multi-column breaks naive extractors), tables are just positioned text with no row/column markup, headers/footers repeat into content, and scanned PDFs are images requiring OCR. That's why layout-aware parsers and increasingly vision-LLM parsing exist as a distinct pipeline stage.
 
-**Q: What do you do with tables in RAG?**
+**What do you do with tables in RAG?**
 Never let the splitter cut one. Keep the table atomic (Markdown-serialized so the LLM reads it), and if it's large, embed an LLM-generated summary of the table while storing the full table as the payload to send at generation time. Row-level questions over big tables are often better served by text-to-SQL than by embedding rows.
 
-**Q: What is overlap for, and what's the downside?**
+**What is overlap for, and what's the downside?**
 It preserves facts that straddle chunk boundaries so at least one chunk holds them whole. Downsides: storage/embedding cost and near-duplicate retrieval results crowding the top-k (dedupe before prompting). 10–20% suffices; structure-aware boundaries need less.
 
-**Q: A chunk in isolation loses document context — how do you fix that?**
+**A chunk in isolation loses document context — how do you fix that?**
 Cheapest: prepend the heading path. Better: contextual retrieval — LLM-generate a short situating blurb per chunk, prepend before embedding and BM25 indexing (Anthropic: ~49% retrieval-failure reduction combined with hybrid search, ~$1 per million doc tokens with caching). Alternative: late chunking with a long-context embedding model.
 
-**Q: What metadata do you attach at ingest and why then?**
+**What metadata do you attach at ingest and why then?**
 Source/IDs for citations and re-indexing, filterable fields for scoping queries, ACL tags for security-by-filter, timestamps for freshness/recency ranking. At ingest because filters only work if every chunk carries the fields — backfilling means reprocessing the corpus.
 
-**Q: How do you evaluate a chunking change?**
+**How do you evaluate a chunking change?**
 Offline: golden set of (query, relevant-doc/passage) pairs; measure recall@k, MRR, and token-level overlap of retrieved vs relevant text before/after (document-level hit rate hides partial-chunk misses). Then end-to-end answer quality on the same queries, since chunking changes what the generator sees. Ship behind an index version so rollback is instant.
 
 ## Test yourself

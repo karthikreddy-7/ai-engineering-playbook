@@ -1,6 +1,6 @@
 # Production RAG
 
-> The 'how would you productionize RAG?' question head-on: freshness and re-indexing, document lifecycle, per-user ACLs, cost, latency, failure modes and degradation.
+> Freshness and re-indexing, document lifecycle, per-user ACLs, cost, latency, failure modes and degradation.
 
 !!! info "Prerequisites"
 
@@ -12,7 +12,7 @@
 
 ## The intuition
 
-Here is the sentence to carry into any production-RAG question:
+Here is the sentence that organizes the whole page:
 
 !!! tip "Key insight"
 
@@ -46,9 +46,9 @@ Prototypes ignore four things that are not optional with real users:
 4. **It bills per token, per query, forever.** A prototype's cost is a rounding error. The same
    architecture at 50 QPS is a budget line someone will ask you to defend.
 
-## The interview answer
+## The core idea
 
-A demo RAG is a script; a production RAG is a **data platform plus a serving path**, and the question is really asking whether you know the difference. Answer it as a checklist with mechanisms:
+A demo RAG is a script; a production RAG is a **data platform plus a serving path**, and the gap between them is the whole subject. Walk it as a checklist with mechanisms:
 
 1. **Index freshness** — the index is a derived cache of the corpus and decays the moment sources change. You need a continuous ingestion pipeline (event-driven from source webhooks/CDC where possible, scheduled crawls elsewhere), incremental by content hash: re-parse, re-chunk, re-embed only changed docs.
 2. **Document lifecycle** — updates and deletes, not just inserts. Upsert = write new chunks, then delete every chunk of the old version (orphaned stale chunks are the classic "we deleted that policy but the bot still quotes it" bug). Deletes must propagate fast — for compliance (GDPR erasure) a tombstone filter can hide chunks instantly while physical deletion catches up.
@@ -135,6 +135,18 @@ flowchart TB
 
 The design principle: every stage after hybrid retrieval is *skippable*, and generation without evidence is *refusable* — the system degrades along a quality gradient instead of failing binary.
 
+## The flows
+
+Three operational paths: keep the cache correct, serve under identity, and degrade when a stage dies.
+
+| Flow | Sequence | When it applies | What breaks it |
+|---|---|---|---|
+| **Incremental lifecycle** | source change event (or crawl) → content-hash → re-parse / re-chunk / re-embed if changed → write new chunks → delete *all* old chunks by `doc_id` → invalidate caches citing that doc; deletes: tombstone filter + physical reclaim | Steady-state corpus churn; GDPR erasure | Subscribing only to updates (missed deletes); upsert without delete-by-doc; no freshness-lag metric; embedding-model mix in one index |
+| **ACL-filtered serve** | resolve caller's groups → mandatory metadata filter on hybrid retrieve → score threshold → rerank → generate + cite *or* refuse | Every production query with more than one permission class | Filter applied post-hoc (empties top-k); unfiltered alternate code path; prompt-level "don't reveal X" treated as security; ACL changes not re-tagging existing chunks |
+| **Degradation ladder** | circuit-break failing stage → skip reranker / fall back to BM25 / serve semantic-cache / honest "no grounding available" | Vector DB, reranker, or LLM provider down; empty or garbage retrieval | No designed skip path → freestyle from parametric memory; binary all-or-nothing outage; decisions made during the incident |
+
+The operational model: the index is a cache; permissions are retrieval filters, never prompt instructions; quality degrades along a gradient instead of failing binary.
+
 ## A worked example
 
 Two incidents on the [governed enterprise platform](../index.md#the-running-example). Both are
@@ -153,7 +165,7 @@ withdrawn six weeks ago. Trace the failure backwards:
 | Retrieval | Returns them with high similarity — they *are* the best match | Nothing to fix here; retrieval did its job |
 | Monitoring | Nothing fired. Latency normal, no errors, high user satisfaction on that answer | **Freshness lag as a first-class metric**: max(source `updated_at` − indexed_at) with an SLO and an alert |
 
-The lesson interviewers are listening for: **there was no error anywhere.** Every component
+The lesson that matters: **there was no error anywhere.** Every component
 behaved correctly on its own inputs. Only an explicit freshness SLO turns this class of bug from
 "a user complained in September" into "an alert fired in July."
 
@@ -175,7 +187,7 @@ generation  → system prompt says "only discuss documents the
               user is authorised to see"                      ✗ not a control
 ```
 
-Two lessons, both quotable:
+Two lessons that transfer to every governed deployment:
 
 1. **The prompt instruction was never security.** Anything that reaches the context window can be
    extracted from it — by injection, by a rephrased question, or by the model simply being helpful.
@@ -185,12 +197,12 @@ Two lessons, both quotable:
    a caller must pass an identity to get a retriever at all — rather than an argument each call
    site remembers to include.
 
-!!! note "Why interviewers ask this"
+!!! note "Why this matters"
 
-    Because it's the fastest way to tell whether someone has shipped RAG inside an organization or
-    only built one over public docs. Entitlement-filtered retrieval, ACL-change propagation, and
-    freshness SLOs simply don't come up in tutorials. Being able to describe them concretely is a
-    strong seniority signal in any enterprise interview.
+    Entitlement-filtered retrieval, ACL-change propagation, and freshness SLOs simply don't come up
+    in tutorials built over public docs — and they are the difference between a demo and a system
+    real users can trust. If the index is a cache and retrieved text is untrusted input, these three
+    controls are load-bearing, not optional polish.
 
 ## Production concerns
 
@@ -201,33 +213,33 @@ This whole file is production concerns; the extra layer on top:
 - **Rollout discipline:** every change class (prompt, chunking, embedding model, reranker, LLM version) goes through golden-set eval → shadow or canary traffic → full rollout, with index versions blue/green so rollback is an alias flip.
 - **Capacity realities:** embedding-provider rate limits throttle bulk re-indexes (queue + backoff); vector-DB memory sizing (HNSW is RAM-resident) drives cost at 10M+ vectors; reranker GPU throughput caps QPS — know which of the three saturates first in your design. (See [scaling-and-operations.md](../03-vector-databases/scaling-and-operations.md).)
 
-## Questions they ask
+## Common drill-downs
 
-**Q: How would you productionize a RAG prototype?**
-Structure the answer: (1) ingestion as a pipeline — event-driven incremental indexing with upsert/delete handling; (2) security — ACL tags on chunks, mandatory retrieval-time filters; (3) serving — hybrid retrieval + rerank inside a latency budget, streaming; (4) reliability — thresholds, fallbacks, honest refusal; (5) cost — context discipline, caching, model routing; (6) eval + observability — golden-set CI gate, full request tracing, sampled online judging. Naming the *decision points* beats naming tools.
+**How would you productionize a RAG prototype?**
+Structure it as decision points, not tools: (1) ingestion as a pipeline — event-driven incremental indexing with upsert/delete handling; (2) security — ACL tags on chunks, mandatory retrieval-time filters; (3) serving — hybrid retrieval + rerank inside a latency budget, streaming; (4) reliability — thresholds, fallbacks, honest refusal; (5) cost — context discipline, caching, model routing; (6) eval + observability — golden-set CI gate, full request tracing, sampled online judging. Naming the *decision points* beats naming tools.
 
-**Q: How do you keep the index fresh?**
+**How do you keep the index fresh?**
 Treat the index as a derived cache with an explicit staleness SLO. Subscribe to source change events (webhooks/CDC), fall back to scheduled diff crawls; content-hash to skip unchanged docs; re-embed only changed chunks; atomic per-doc chunk swap. Full rebuilds only for chunking/embedding-model changes, executed blue/green with eval before the alias flip. Monitor freshness lag as a first-class metric.
 
-**Q: A document is updated — walk through what must happen. And deleted?**
+**A document is updated — walk through what must happen. And deleted?**
 Update: change event → re-parse → re-chunk → re-embed → write new chunks → delete *all* old chunks by `doc_id` (count may differ — delete by doc, not by ID match) → invalidate any cached answers citing that doc. Delete: remove chunks everywhere + tombstone filter for instant hiding while physical deletion and cache invalidation complete; for GDPR, verify reclamation, including from backups per policy.
 
-**Q: How do you enforce per-user permissions in RAG?**
+**How do you enforce per-user permissions in RAG?**
 At retrieval time, as metadata filters — never via prompt instructions. Chunks carry ACL/tenant tags from ingest; the query layer resolves the caller's identity to a filter ANDed into the ANN search (pre-filter, so top-k isn't gutted post-hoc). Sync permission *changes* as well as document changes. Prompt-level "don't show X" fails to injection; if it's not in the context, it can't leak.
 
-**Q: Retrieval returns nothing — or garbage. What does your system do?**
+**Retrieval returns nothing — or garbage. What does your system do?**
 Nothing: score threshold detects it → honest "I couldn't find relevant documents" + escalation path; never generate from parametric memory in a grounded product. Garbage: a cheap relevance grader between retrieval and generation gates the context; retry once with a rewritten query; then refuse. Track refusal and grader-trigger rates — rising rates flag index gaps or drift.
 
-**Q: Where does the money go per query and how do you cut it?**
+**Where does the money go per query and how do you cut it?**
 LLM prompt+completion tokens dominate. Cut: send fewer, better chunks (rerank hard); prompt caching on static prefixes; route easy queries to a small model; semantic cache for repeated questions (with invalidation on index updates); trim chat history. Embedding and vector-read costs are usually second-order.
 
-**Q: Set a latency budget for a 2-second-to-first-token chat SLO.**
+**Set a latency budget for a 2-second-to-first-token chat SLO.**
 Work backwards from LLM TTFT (~1–1.5 s at production prompt sizes): rewrite ≤300 ms (small model, skippable), embed ≤50 ms, hybrid search ≤100 ms (parallel dense+BM25), rerank ≤300 ms. Stream generation. Reserve headroom for queueing; measure p95 per stage, not averages — the tail is where SLOs die.
 
-**Q: Vector DB is down. Does your product die?**
+**Vector DB is down. Does your product die?**
 No — degrade along the quality gradient: circuit-break to BM25/keyword search (different store or a search engine you already run), serve semantic-cache hits, and if all retrieval is gone, say so and offer non-grounded help clearly labeled or escalate. Reranker down → skip it. LLM down → provider failover. Each stage needs a defined skip/fallback behavior decided *before* the incident.
 
-**Q: How do you safely ship an embedding-model upgrade?**
+**How do you safely ship an embedding-model upgrade?**
 Vectors across models aren't comparable, so it's a full re-embed: build the new index offline, run the retrieval golden set against both (recall@k, MRR), shadow live queries to compare, then flip a serving alias; keep the old index warm for instant rollback. Budget the embedding run against provider rate limits; schedule off-peak.
 
 ## Test yourself
@@ -298,4 +310,4 @@ Vectors across models aren't comparable, so it's a full re-embed: build the new 
 - [Scaling & Operations](../03-vector-databases/scaling-and-operations.md) — sharding, index
   rebuilds, and multi-tenancy for the store underneath.
 - [Design: Enterprise RAG](../10-system-design/design-enterprise-rag.md) — this checklist delivered
-  as a 45-minute design answer.
+  as a full system design walkthrough.

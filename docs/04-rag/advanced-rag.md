@@ -31,8 +31,8 @@ The two advanced families each replace a different part of that machine:
 
     These are **not upgrades**. They are responses to two specific failure classes — *iteration*
     and *relationships* — and each costs roughly an order of magnitude more than plain vector RAG.
-    The strongest interview answer names the failure class first and the technique second. The
-    weakest reaches for GraphRAG because it sounds advanced.
+    Name the failure class first and the technique second. Reaching for GraphRAG because it sounds
+    advanced is the wrong order.
 
 ## Why it exists
 
@@ -54,7 +54,7 @@ resembles this text?"* — nothing more. Two question shapes fall straight throu
 
 Agentic RAG breaks assumption 1. Graph RAG breaks assumption 2.
 
-## The interview answer
+## The core idea
 
 Classic RAG is a fixed one-shot pipeline: retrieve once, generate once, done — even if retrieval returned garbage. Two families of advanced RAG relax different assumptions:
 
@@ -112,13 +112,13 @@ Failure modes: loops that never terminate (cap iterations, budget tokens), the a
 
 **Microsoft GraphRAG pipeline, concretely.** Index time: (1) chunk the corpus; (2) LLM extracts entities and typed relationships per chunk (no schema required — prompted extraction), plus claims; (3) build the entity-relationship graph and merge duplicate entities; (4) run **Leiden community detection** to cluster the graph hierarchically (communities of communities); (5) LLM writes a **summary for every community** at every level. Query time, two modes: **local search** — locate entities matching the query, traverse their neighborhood (relations, claims, source chunks) and answer from that subgraph; **global search** — map-reduce: generate partial answers from each relevant community summary, then reduce them into one final answer. The paper (Edge et al., 2024) frames this as *query-focused summarization over the whole corpus*, which top-k chunk retrieval fundamentally can't do.
 
-!!! note "Why interviewers ask about global search"
+!!! note "Why this matters"
 
-    Because it's the cleanest demonstration that you understand what similarity search *is*. Top-k
+    Global search is the cleanest demonstration of what similarity search *is*. Top-k
     retrieval answers "what resembles this?" — so a question whose answer is a property of the
-    entire corpus has no correct top-k. Recognizing that the pre-computed community summaries move
-    the aggregation to index time (where it's affordable) rather than query time (where it isn't)
-    shows you're reasoning about the computation, not reciting the architecture.
+    entire corpus has no correct top-k. Pre-computed community summaries move the aggregation to
+    index time (where it's affordable) rather than query time (where it isn't). That is a reasoning
+    move about *when* the computation happens, not a recitation of architecture boxes.
 
 **Costs to quote.** GraphRAG indexing makes LLM calls proportional to corpus size (extraction per chunk + summarization per community) — an order of magnitude above embedding-only ingest — and the graph must be maintained as documents change. Global search touches many summaries per query. This is why the decision rule is question-shape-driven, not "graphs are better."
 
@@ -129,6 +129,18 @@ Failure modes: loops that never terminate (cap iterations, budget tokens), the a
 | Ingest cost | Embeddings | Same as vector | LLM extraction + community summaries (10x+) |
 | Failure mode | Bad top-k → bad answer | Loops, wasted calls | Extraction errors poison the graph; stale graph |
 | Explainability | Chunk citations | Tool-call trace | Entity paths — strongest provenance |
+
+## The flows
+
+Three control flows, selected by question shape — not by which technique sounds more advanced.
+
+| Flow | Sequence | When it applies | What breaks it |
+|---|---|---|---|
+| **One-shot vector RAG** | embed query → retrieve once → generate | "Find the passage about X"; most factoid / single-doc questions | Multi-hop (second query unknown until hop 1 returns); corpus-wide aggregation; garbage retrieval with no retry |
+| **Agentic loop** | model writes query → retrieve → grade relevance → reformulate / hop / switch source *or* answer; hard-cap iterations | Multi-hop, ambiguous, multi-source questions where one retrieval demonstrably fails | Unbounded loops; same failing rephrase five times; grader always-pass or always-retry; latency/cost blowup |
+| **Graph RAG** | *Ingest:* extract entities/relations → build graph → Leiden communities → LLM community summaries. *Query:* local traverse neighbourhood **or** global map-reduce over summaries | Relational multi-hop; corpus-wide themes / aggregation | Entity extraction/dedup errors fragment the graph; stale graph after doc updates; 10x+ ingest cost used on passage-lookup traffic |
+
+The operational model: vector RAG is the workhorse; a router sends the small fraction of iterative or relational questions elsewhere. These are failure-class responses, not default upgrades.
 
 ## A worked example
 
@@ -186,33 +198,33 @@ aggregation happened once at ingest, not per query.**
 - **Grader quality is the hinge of self-correction:** a lenient grader passes garbage (no better than naive RAG); a harsh one triggers endless retries (cost blowup). Tune the relevance grader on labeled examples like any classifier, and monitor its trigger rate as a production metric.
 - **Graph freshness:** document updates require re-extracting entities, patching the graph, and re-summarizing affected communities — incremental updates are much harder than upserting vectors. Common compromise: nightly/weekly graph rebuilds over a slow-moving corpus, vector index for the fast-moving remainder.
 - **Extraction quality drift:** entity dedup errors ("IBM" vs "International Business Machines" as two nodes) silently fragment the graph and break multi-hop answers; evaluate extraction (entity/relation precision-recall on a sample) separately from end-to-end answers.
-- **Hybrid architectures are the realistic answer:** most production systems keep vector search as the workhorse and add (a) an agentic router in front and/or (b) a graph over the entity-rich slice of the corpus. Nobody should replace a working vector pipeline with a graph wholesale; interviewers probe for exactly this judgment.
+- **Hybrid architectures are the realistic answer:** most production systems keep vector search as the workhorse and add (a) an agentic router in front and/or (b) a graph over the entity-rich slice of the corpus. Nobody should replace a working vector pipeline with a graph wholesale — that judgment is the distinction that matters in practice.
 - **When NOT to use these:** if eval says one-shot retrieval already answers 95% of real queries, agentic/graph machinery adds cost, latency, and failure surface for the remaining 5% — sometimes rightly, but by measurement, not fashion.
 
-## Questions they ask
+## Common drill-downs
 
-**Q: What makes RAG "agentic," concretely?**
+**What makes RAG "agentic," concretely?**
 Retrieval moves from a fixed pipeline stage to a tool inside an LLM loop. The model decides whether to retrieve, writes its own queries, judges result quality, and iterates — retrieve → grade → refine → retrieve again → answer. The capability unlocked is *conditional* retrieval: hop 2's query depends on hop 1's answer.
 
-**Q: When does one-shot RAG fail where an agent succeeds?**
+**When does one-shot RAG fail where an agent succeeds?**
 Multi-hop questions ("Which team owns the service that caused last week's outage?" — first find the service, then its owner), ambiguous queries needing reformulation after seeing bad first results, and questions mixing sources (docs + SQL + web). Anything where the right second query is unknowable until you've seen the first results.
 
-**Q: Walk me through what Microsoft GraphRAG actually builds.**
+**Walk me through what Microsoft GraphRAG actually builds.**
 Ingest: LLM extracts entities + relationships per chunk → knowledge graph → Leiden algorithm clusters it hierarchically → LLM pre-writes a summary per community. Query: local search traverses a matched entity's neighborhood; global search map-reduces over community summaries for corpus-wide questions. The pre-computed summaries are the trick — "what are the main themes?" becomes reading summaries, not scanning millions of chunks.
 
-**Q: When does graph beat vector retrieval?**
+**When does graph beat vector retrieval?**
 Two shapes: multi-hop relational questions, where the answer path crosses documents connected only through shared entities; and aggregation/sensemaking questions, where the answer is a global property no top-k chunks contain. For "find the relevant passage," vector search wins on cost, simplicity, and freshness — the honest answer includes that half.
 
-**Q: Costs and risks of GraphRAG?**
+**Costs and risks of GraphRAG?**
 Indexing: LLM calls scale with corpus size (extraction + community summaries) — 10x+ embedding-only ingest. Maintenance: updates need graph patching and re-summarization; most teams rebuild periodically. Quality risk: entity extraction/dedup errors fragment the graph and silently break traversals. Only justified when eval shows relational/global questions failing on vector RAG.
 
-**Q: What is corrective RAG (CRAG) / self-correction in one minute?**
+**What is corrective RAG (CRAG) / self-correction in one minute?**
 A lightweight evaluator grades retrieved docs before generation. Confident-correct → generate; incorrect → discard, fall back (query rewrite, web search); ambiguous → blend both, filtering irrelevant spans. It converts "retrieval silently failed" into an explicit branch. Failure knobs: grader calibration and retry caps.
 
-**Q: How do you evaluate an agentic RAG system beyond final-answer quality?**
+**How do you evaluate an agentic RAG system beyond final-answer quality?**
 Trace-level metrics: retrieval-tool precision/recall per hop, grader accuracy vs labels, loop count and token spend distributions, and unnecessary-retrieval rate (retrieved when parametric answer sufficed). Final-answer evals miss an agent that gets right answers at 4x the needed cost.
 
-**Q: You have 10M docs and users ask both "what does contract #123 say about termination?" and "what termination-clause patterns do we have across all contracts?"**
+**You have 10M docs and users ask both "what does contract #123 say about termination?" and "what termination-clause patterns do we have across all contracts?"**
 Split by question shape: vector (+ metadata filter on contract ID) for the first; the second is aggregation — GraphRAG-style global summaries over clause entities, or a periodic offline map-reduce summarization job if a full graph isn't justified. A router classifies the query shape up front. One retrieval strategy cannot serve both.
 
 ## Test yourself
@@ -255,15 +267,15 @@ Split by question shape: vector (+ metadata filter on contract ID) for the first
     incomplete. The defence is evaluating extraction as its own stage — entity and relation
     precision/recall on a labelled sample — rather than only measuring end-to-end answer quality.
 
-??? question "An interviewer says 'we're thinking of replacing our vector RAG with GraphRAG.' What's the strong response?"
+??? question "A team proposes replacing the vector RAG with GraphRAG wholesale. What's the strong response?"
 
     Ask what fraction of real queries are relational or corpus-wide, and whether that's measured or
     assumed. If plain retrieval already answers most queries well, replacing it wholesale trades a
     cheap, fresh, simple system for one with 10x ingest cost, hard incremental updates, and a new
     silent failure mode in entity extraction — to fix a minority of traffic. The architecture that
     usually wins is **both**: vector search as the default path, a router classifying question
-    shape, and a graph over the entity-rich slice of the corpus. Showing that judgment is precisely
-    what the question is testing.
+    shape, and a graph over the entity-rich slice of the corpus. That judgment — failure class
+    first, technique second — is the distinction that matters.
 
 ## Go deeper
 
@@ -283,4 +295,4 @@ Split by question shape: vector (+ metadata filter on contract ID) for the first
 - [RAG Evaluation](rag-evaluation.md) — the measurement that tells you whether you have a failure
   class worth this much machinery.
 - [Design: Document Q&A at Scale](../10-system-design/design-document-qa-at-scale.md) — routing
-  between question shapes, in a full design answer.
+  between question shapes, in a full system design walkthrough.
