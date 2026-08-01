@@ -74,4 +74,4 @@ Training optimizes for the most plausible continuation, not verified fact — th
 **Q: Can hallucination be eliminated?**
 No — plausibility-maximizing generation can always produce unsupported claims. You reduce it: ground with RAG and require citations, run faithfulness evals, instruct explicit "I don't know" abstention, keep temperature low, and put human review on high-stakes paths.
 
-_Full treatment: see [../01-llm-fundamentals/](../01-llm-fundamentals/)_
+_Full treatment: see the [01-llm-fundamentals section](../01-llm-fundamentals/index.md)._

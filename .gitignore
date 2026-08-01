@@ -1,0 +1,16 @@
+# MkDocs build output
+site/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Build instructions, not site content — never ship this.
+SITE-BUILD-BRIEF.md

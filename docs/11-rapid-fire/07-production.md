@@ -67,4 +67,4 @@ Secrets and PII in logged prompts (redact before logging), verbose error message
 **Q: How do you cap runaway costs?**
 Per-user and per-feature token budgets with hard cutoffs, `max_tokens` on every call, loop caps on agents, anomaly alerts on spend, and dashboards of cost per request/feature/model. Cost is a production metric, not a monthly invoice surprise.
 
-_Full treatment: see [../07-production/](../07-production/)_
+_Full treatment: see the [07-production section](../07-production/index.md)._

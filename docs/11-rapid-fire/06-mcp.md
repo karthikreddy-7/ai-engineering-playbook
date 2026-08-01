@@ -53,4 +53,4 @@ Install only vetted/registry servers and pin versions; review tool descriptions;
 **Q: Does MCP replace agent frameworks like LangGraph?**
 No — orthogonal layers. MCP standardizes how tools/context reach the model; frameworks orchestrate the loop, state, and control flow. A LangGraph agent can consume its tools via MCP.
 
-_Full treatment: see [../06-mcp/](../06-mcp/)_
+_Full treatment: see the [06-mcp section](../06-mcp/index.md)._

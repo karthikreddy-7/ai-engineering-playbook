@@ -59,4 +59,4 @@ When prompting plateaus on a *behavioral* target: rigid output formats at scale,
 **Q: What is distillation?**
 Training a small model on a large model's outputs (and sometimes logits) for your task distribution — capturing much of the quality at a fraction of serving cost. The standard route to a cheap specialized production model; check provider ToS on using outputs for training competitors.
 
-_Full treatment: see [../08-model-landscape/](../08-model-landscape/)_
+_Full treatment: see the [08-model-landscape section](../08-model-landscape/index.md)._

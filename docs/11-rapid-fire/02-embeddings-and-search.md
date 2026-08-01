@@ -66,4 +66,4 @@ The Massive Text Embedding Benchmark — 50+ datasets spanning retrieval, rerank
 **Q: Which retrieval metrics do you report?**
 Recall@k (did the right chunk make the top k — the ceiling on RAG quality), MRR (how high does the first relevant hit rank), nDCG (graded relevance across the list). Measure against a labeled golden set of query→relevant-chunk pairs.
 
-_Full treatment: see [../02-embeddings-and-search/](../02-embeddings-and-search/)_
+_Full treatment: see the [02-embeddings-and-search section](../02-embeddings-and-search/index.md)._

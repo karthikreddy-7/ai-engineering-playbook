@@ -48,4 +48,4 @@ Speaker diarization (who spoke when), word-level timestamps, custom-vocabulary b
 **Q: What are audio tokens?**
 Native-audio models tokenize sound itself (via learned acoustic codecs) — roughly 10× more tokens per second of audio than the equivalent text, priced accordingly. It's why realtime voice costs more per minute than a text conversation of the same content.
 
-_Full treatment: see [../09-multimodal/](../09-multimodal/)_
+_Full treatment: see the [09-multimodal section](../09-multimodal/index.md)._

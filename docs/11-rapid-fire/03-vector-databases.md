@@ -55,4 +55,4 @@ Most engines soft-delete (tombstone) and physically remove only at compaction â€
 **Q: What changes at billion-vector scale?**
 Single-node RAM stops working: you shard by partition key across nodes, compress with PQ/binary quantization, adopt disk-based indexes (DiskANN-style), and separate storage from compute (Pinecone-serverless-style architectures). Recall/latency tuning becomes per-shard fan-out plus merge.
 
-_Full treatment: see [../03-vector-databases/](../03-vector-databases/)_
+_Full treatment: see the [03-vector-databases section](../03-vector-databases/index.md)._

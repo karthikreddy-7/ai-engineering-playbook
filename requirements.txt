@@ -1,0 +1,5 @@
+# Docs toolchain for the MkDocs Material site.
+# Pinned to minor versions so CI builds match local builds.
+mkdocs>=1.6,<2.0
+mkdocs-material>=9.7,<10.0
+pymdown-extensions>=10.0,<12.0

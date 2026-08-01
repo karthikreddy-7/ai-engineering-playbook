@@ -66,4 +66,4 @@ When you can enumerate the steps — build a workflow (prompt chain, router, par
 **Q: What are the standard workflow patterns short of an agent?**
 Prompt chaining (sequential steps with checks), routing (classify then dispatch to a specialized path), parallelization (fan out, aggregate), orchestrator-workers (dynamic decomposition), evaluator-optimizer (generate → critique → revise loop). Most "agent" products in production are these.
 
-_Full treatment: see [../05-agents/](../05-agents/)_
+_Full treatment: see the [05-agents section](../05-agents/index.md)._

@@ -1,0 +1,187 @@
+site_name: AI Engineering Interview Playbook
+site_description: >-
+  A zero-to-100 learning site for applied and agentic AI engineering interviews —
+  RAG, embeddings, vector search, agents, MCP, and the production engineering around them.
+site_url: https://karthikreddy-7.github.io/ai-engineering-interview-playbook/
+site_author: Karthik Reddy Basupally
+
+repo_url: https://github.com/karthikreddy-7/ai-engineering-interview-playbook
+repo_name: karthikreddy-7/ai-engineering-interview-playbook
+edit_uri: edit/main/docs/
+
+copyright: MIT licensed. Corrections and better sources welcome via issues and PRs.
+
+# Fail the build on broken internal links, missing anchors, or pages left out of the nav.
+# Kept on in CI so a bad link can never reach the published site.
+strict: true
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+theme:
+  name: material
+  language: en
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tracking
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - content.code.copy
+    - content.tooltips
+    - search.suggest
+    - search.highlight
+    - search.share
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.smartsymbols
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - toc:
+      permalink: true
+      toc_depth: 3
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/karthikreddy-7
+      name: GitHub
+
+nav:
+  - Start here: index.md
+
+  - LLM Fundamentals:
+      - 01-llm-fundamentals/index.md
+      - How LLMs Work: 01-llm-fundamentals/how-llms-work.md
+      - Tokens & Context Windows: 01-llm-fundamentals/tokens-and-context.md
+      - Sampling & Determinism: 01-llm-fundamentals/sampling-and-determinism.md
+      - Prompt Engineering: 01-llm-fundamentals/prompt-engineering.md
+      - Structured Output: 01-llm-fundamentals/structured-output.md
+      - LLM APIs: 01-llm-fundamentals/llm-apis.md
+      - Hallucination: 01-llm-fundamentals/hallucination.md
+
+  - Embeddings & Search:
+      - 02-embeddings-and-search/index.md
+      - Embeddings: 02-embeddings-and-search/embeddings.md
+      - Similarity Metrics: 02-embeddings-and-search/similarity-metrics.md
+      - ANN Indexes: 02-embeddings-and-search/ann-indexes.md
+      - Hybrid Search: 02-embeddings-and-search/hybrid-search.md
+      - Rerankers: 02-embeddings-and-search/rerankers.md
+      - Embeddings Beyond RAG: 02-embeddings-and-search/embeddings-beyond-rag.md
+
+  - Vector Databases:
+      - 03-vector-databases/index.md
+      - The Landscape: 03-vector-databases/landscape.md
+      - Filtering & Metadata: 03-vector-databases/filtering-and-metadata.md
+      - Scaling & Operations: 03-vector-databases/scaling-and-operations.md
+
+  - RAG:
+      - 04-rag/index.md
+      - The RAG Pipeline: 04-rag/rag-pipeline.md
+      - Ingestion & Chunking: 04-rag/ingestion-and-chunking.md
+      - Retrieval Patterns: 04-rag/retrieval-patterns.md
+      - Advanced RAG: 04-rag/advanced-rag.md
+      - RAG Evaluation: 04-rag/rag-evaluation.md
+      - Production RAG: 04-rag/production-rag.md
+
+  - Agents:
+      - 05-agents/index.md
+      - Agent Foundations: 05-agents/agent-foundations.md
+      - Tool Calling: 05-agents/tool-calling.md
+      - Agents vs Workflows: 05-agents/agents-vs-workflows.md
+      - Orchestration & Memory: 05-agents/orchestration.md
+      - Multi-Agent Systems: 05-agents/multi-agent.md
+      - Agent Reliability: 05-agents/agent-reliability.md
+
+  - MCP:
+      - 06-mcp/index.md
+      - The MCP Protocol: 06-mcp/mcp-protocol.md
+      - Building MCP Servers: 06-mcp/building-mcp-servers.md
+
+  - Production:
+      - 07-production/index.md
+      - Latency: 07-production/latency.md
+      - Cost: 07-production/cost.md
+      - Reliability: 07-production/reliability.md
+      - Observability: 07-production/observability.md
+      - Evals & Testing: 07-production/evals-and-testing.md
+      - Security: 07-production/security.md
+
+  - Model Landscape:
+      - 08-model-landscape/index.md
+      - Choosing Models: 08-model-landscape/choosing-models.md
+      - Open Source & Self-Hosting: 08-model-landscape/open-source-self-hosting.md
+      - Fine-Tuning: 08-model-landscape/fine-tuning.md
+
+  - Multimodal:
+      - 09-multimodal/index.md
+      - Multimodal AI: 09-multimodal/multimodal.md
+
+  - System Design:
+      - 10-system-design/index.md
+      - How to Answer: 10-system-design/how-to-answer.md
+      - "Design: Enterprise RAG": 10-system-design/design-enterprise-rag.md
+      - "Design: Document Q&A at Scale": 10-system-design/design-document-qa-at-scale.md
+      - "Design: Semantic Code Search": 10-system-design/design-semantic-code-search.md
+      - "Design: Customer Support Agent": 10-system-design/design-customer-support-agent.md
+      - "Design: LLM Gateway": 10-system-design/design-llm-gateway.md
+
+  - Rapid Fire:
+      - 11-rapid-fire/index.md
+      - LLM Fundamentals: 11-rapid-fire/01-llm-fundamentals.md
+      - Embeddings & Search: 11-rapid-fire/02-embeddings-and-search.md
+      - Vector Databases: 11-rapid-fire/03-vector-databases.md
+      - RAG: 11-rapid-fire/04-rag.md
+      - Agents: 11-rapid-fire/05-agents.md
+      - MCP: 11-rapid-fire/06-mcp.md
+      - Production: 11-rapid-fire/07-production.md
+      - Model Landscape: 11-rapid-fire/08-model-landscape.md
+      - Multimodal: 11-rapid-fire/09-multimodal.md
+      - Tradeoff One-Liners: 11-rapid-fire/tradeoff-one-liners.md

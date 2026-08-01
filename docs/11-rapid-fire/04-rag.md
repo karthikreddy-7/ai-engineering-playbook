@@ -67,4 +67,4 @@ Citations let users verify claims, let you compute faithfulness automatically (m
 **Q: What is agentic RAG?**
 The LLM controls retrieval as a tool in a loop: it decides when to search, reformulates queries after inspecting results, and iterates until it can answer. Better on hard multi-hop questions than single-shot pipelines; costs multiple LLM calls and needs loop caps.
 
-_Full treatment: see [../04-rag/](../04-rag/)_
+_Full treatment: see the [04-rag section](../04-rag/index.md)._
