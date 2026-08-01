@@ -20,16 +20,16 @@ It buys you the ability to handle tasks whose path you cannot enumerate in advan
 almost everything you rely on as an engineer: determinism, testability, a bounded cost per
 request, and a stack trace that means anything.
 
-!!! warning "The most common interview mistake"
+!!! warning "Common misconception"
 
-    Candidates describe agents as "an LLM that can use tools." Tools aren't the distinction —
+    Agents are often described as "an LLM that can use tools." Tools aren't the distinction —
     a workflow can call tools too. The distinction is that **the sequence of steps is chosen by
-    the model at runtime rather than by your code at design time.** Say that and you've already
-    separated yourself from most of the field.
+    the model at runtime rather than by your code at design time.** Everything else about agents
+    follows from that one property.
 
-The second-most-common mistake is enthusiasm. The strongest answer to "how would you build this
-agent?" is frequently "I wouldn't — here's the workflow that solves it more cheaply and can
-actually be tested." [Agents vs Workflows](agents-vs-workflows.md) exists for exactly that answer.
+The second common error is enthusiasm. The right answer to "should we build this agent?" is
+frequently "no — here's the workflow that solves it more cheaply and can actually be tested."
+[Agents vs Workflows](agents-vs-workflows.md) exists for exactly that decision.
 
 ## What's in here
 
@@ -51,4 +51,4 @@ actually be tested." [Agents vs Workflows](agents-vs-workflows.md) exists for ex
 - [Security](../07-production/security.md) — an agent with a shell tool is remote code execution
   by design; permission tiers are not optional.
 - [Design: Customer Support Agent](../10-system-design/design-customer-support-agent.md) — the
-  whole section as one interview answer.
+  whole section assembled into one working system.

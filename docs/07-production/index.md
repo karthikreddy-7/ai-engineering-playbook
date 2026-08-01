@@ -1,6 +1,6 @@
 # Production
 
-> The section that decides your level. Anyone can build a demo; this is the difference.
+> Anyone can build a demo. This section is everything between a demo and a system.
 
 !!! info "Prerequisites"
 
@@ -22,16 +22,16 @@ An LLM feature has an unusual production profile, and every item below is a dire
 | The same input can produce different output | [Evals & Testing](evals-and-testing.md) replace assertions with measured distributions |
 | Every input is untrusted, including retrieved text | [Security](security.md) has a whole new attack surface: prompt injection |
 
-The unifying idea: **a traditional service fails loudly and a language model fails plausibly.**
+The unifying idea: **a traditional service fails loudly; a language model fails plausibly.**
 A broken database returns a 500. A broken RAG system returns a fluent, confident, wrong paragraph
 with a 200. Every practice in this section exists to make quality failures visible, bounded, and
 recoverable.
 
-!!! note "Why interviewers ask this"
+!!! note "Why this matters"
 
-    Production questions are the cheapest way to tell a candidate who has run an LLM feature with
-    real users from one who has followed a tutorial. Tutorials never mention token budgets,
-    provider outages, judge drift, or what happens when retrieval returns nothing.
+    Everything here is invisible until the moment it isn't. Tutorials never mention token budgets,
+    provider outages, judge drift, or what happens when retrieval returns nothing — so these are
+    exactly the things you meet for the first time in production, with users watching.
 
 ## What's in here
 
@@ -50,5 +50,5 @@ recoverable.
   [Agent Reliability](../05-agents/agent-reliability.md) — the same concerns, specialized.
 - [Choosing Models](../08-model-landscape/choosing-models.md) — most latency and cost levers are
   ultimately model-selection levers.
-- [System Design](../10-system-design/index.md) — operations is the section of a design answer
-  candidates skip and interviewers remember.
+- [System Design](../10-system-design/index.md) — operations is the part of a design that gets
+  skipped, and the part that decides whether the system survives contact with users.

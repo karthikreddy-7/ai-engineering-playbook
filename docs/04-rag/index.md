@@ -1,6 +1,6 @@
 # RAG
 
-> The most-asked system in applied AI interviews — and the one most candidates describe too shallowly.
+> The most-built system in applied AI — and the one most often described too shallowly.
 
 !!! info "Prerequisites"
 
@@ -17,8 +17,8 @@ answer from documents it has never seen, and to show its work. You have two opti
 weights (slow, expensive, bad at facts, no per-user access control) or change the *prompt*. RAG is
 the second option, done seriously.
 
-Everyone can say "retrieve documents, put them in the prompt." Interviews are won one level below
-that, on a single insight:
+Everyone can say "retrieve documents, put them in the prompt." Everything that actually matters
+sits one level below that, on a single insight:
 
 !!! tip "The sentence to have ready"
 
@@ -59,7 +59,7 @@ flowchart TD
 | [Production RAG](production-rag.md) | Freshness, document lifecycle, per-user ACLs, cost, latency, graceful degradation |
 
 Read in that order. Evaluation before production is deliberate: you cannot productionize what you
-cannot measure, and "we shipped it and it felt better" is the answer that ends interviews.
+cannot measure, and "we shipped it and it felt better" is not a result.
 
 ## Where this connects
 
@@ -68,4 +68,4 @@ cannot measure, and "we shipped it and it felt better" is the answer that ends i
 - [Security](../07-production/security.md) — retrieved content is untrusted input, which makes RAG
   a prompt-injection surface and a data-leakage surface at once.
 - [Design: Enterprise RAG](../10-system-design/design-enterprise-rag.md) — all of this, assembled
-  under a whiteboard clock.
+  into one system with explicit numbers.

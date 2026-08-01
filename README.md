@@ -1,28 +1,28 @@
-# AI Engineering Interview Playbook
+# AI Engineering Playbook
 
-**📖 Read it as a site: <https://karthikreddy-7.github.io/ai-engineering-interview-playbook/>**
+**📖 Read it as a site: <https://karthikreddy-7.github.io/ai-engineering-playbook/>**
 (search, dark mode, diagrams, and the interlinked learning path — this repo is the source.)
 
-A revision-first interview playbook for **applied AI engineering** roles — the side of AI
-engineering where you *consume* models to build production systems: RAG, agents, MCP, vector
-search, LLM APIs, and the engineering that keeps them fast, cheap, and reliable at scale.
+A zero-to-100 learning path for **applied AI engineering** — the side of AI engineering where you
+*consume* models to build production systems: RAG, agents, MCP, vector search, LLM APIs, and the
+engineering that keeps them fast, cheap, and reliable at scale.
 
 This is **not** a machine-learning course. There is no PyTorch here, no training loops, no
 model-building — only the survival-depth minimum of model internals an application engineer
-needs to answer boundary questions confidently.
+actually needs.
 
 ## Who this is for
 
-Engineers preparing for **AI Engineer / GenAI Engineer / LLM Engineer** interviews at the
-application layer. It assumes you can code and have touched an LLM API; it optimizes for the
-questions interviews actually ask:
+Engineers building at the application layer who want to understand these systems properly rather
+than assemble them from tutorials. It assumes you can code and have touched an LLM API, and it
+optimizes for the questions that decide whether a system works:
 
-- *"Explain how RAG works — and how would you productionize it?"*
-- *"How does HNSW work? Why cosine similarity?"*
-- *"How do you evaluate retrieval quality?"*
-- *"Design a document Q&A system for 10M documents and 50k users."*
-- *"When would you NOT build an agent?"*
-- *"How do you handle latency, cost, and failures in an LLM pipeline?"*
+- *How does RAG actually work — and what does productionizing it involve?*
+- *How does HNSW work, and why cosine similarity?*
+- *How do you evaluate retrieval quality when there's no single right answer?*
+- *What does document Q&A over 10M documents for 50k users look like?*
+- *When should you NOT build an agent?*
+- *Where do latency, cost, and failures come from in an LLM pipeline?*
 
 ## How every file is structured
 

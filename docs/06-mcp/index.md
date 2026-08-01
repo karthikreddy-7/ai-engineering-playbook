@@ -21,14 +21,13 @@ client can use it.** N×M becomes N+M.
 !!! tip "Key insight"
 
     MCP does not make a model more capable. It makes *integration* cheaper and more uniform.
-    If an interviewer asks "why not just define your functions in the API call?" — for a single
-    app with three tools, that's the right answer. MCP earns its complexity when tools must be
-    shared across applications, owned by different teams, or distributed to clients you don't
-    control.
+    For a single app with three tools, defining functions directly in the API call is genuinely
+    the right choice. MCP earns its complexity when tools must be shared across applications,
+    owned by different teams, or distributed to clients you don't control.
 
-For interviews, MCP is currently high-signal: it's recent enough that most candidates only know
-the acronym, so being able to describe the client/host/server split, the transports, and the
-security model marks you as someone who reads primary sources.
+MCP is recent enough that most discussion of it stops at the acronym. The client/host/server
+split, the transports, and the security model are where the actual engineering lives — and they
+are what this section covers.
 
 ## What's in here
 

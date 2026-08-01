@@ -18,7 +18,7 @@ corpus fought back. Enterprise documents are scanned PDFs, slide decks, tables t
 extractor turns into word soup, and diagrams carrying the information the surrounding paragraph
 only alludes to. Ignore all of that and your retrieval quality has a ceiling no reranker can lift.
 
-So the interview-relevant question is rarely "how does a vision transformer work." It is:
+So the question that actually matters is rarely "how does a vision transformer work." It is:
 
 - How do you get *searchable text* out of a page whose meaning is partly in its layout?
 - When do you describe an image with a model and index the description, versus index the image

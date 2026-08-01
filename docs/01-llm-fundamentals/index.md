@@ -20,9 +20,9 @@ Almost every surprising behaviour of LLM applications falls out of that one fact
   doesn't fully fix that.
 - It bills by token in and token out → your architecture diagram is also your invoice.
 
-Interviewers probe this floor deliberately, because a candidate who has only used the API at the
-surface will confidently say something false about what happens underneath. Survival depth here
-is worth more than a shallow tour of a dozen frameworks.
+It's worth getting this floor solid, because an engineer who has only used the API at the surface
+will confidently build on a false model of what happens underneath — and the resulting bugs are
+the confusing kind. Survival depth here is worth more than a shallow tour of a dozen frameworks.
 
 ## What's in here
 

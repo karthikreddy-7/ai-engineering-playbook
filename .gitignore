@@ -14,3 +14,4 @@ __pycache__/
 
 # Build instructions, not site content — never ship this.
 SITE-BUILD-BRIEF.md
+PAGE-SPEC.md

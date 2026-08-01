@@ -1,12 +1,12 @@
-site_name: AI Engineering Interview Playbook
+site_name: AI Engineering Playbook
 site_description: >-
-  A zero-to-100 learning site for applied and agentic AI engineering interviews —
+  A zero-to-100 learning path for applied and agentic AI engineering —
   RAG, embeddings, vector search, agents, MCP, and the production engineering around them.
-site_url: https://karthikreddy-7.github.io/ai-engineering-interview-playbook/
+site_url: https://karthikreddy-7.github.io/ai-engineering-playbook/
 site_author: Karthik Reddy Basupally
 
-repo_url: https://github.com/karthikreddy-7/ai-engineering-interview-playbook
-repo_name: karthikreddy-7/ai-engineering-interview-playbook
+repo_url: https://github.com/karthikreddy-7/ai-engineering-playbook
+repo_name: karthikreddy-7/ai-engineering-playbook
 edit_uri: edit/main/docs/
 
 copyright: MIT licensed. Corrections and better sources welcome via issues and PRs.
@@ -24,9 +24,16 @@ validation:
 theme:
   name: material
   language: en
+  custom_dir: overrides
+  logo: assets/logo.svg
+  favicon: assets/favicon.svg
   icon:
     repo: fontawesome/brands/github
+  font:
+    text: Space Grotesk
+    code: JetBrains Mono
   features:
+    - announce.dismiss
     - navigation.instant
     - navigation.instant.progress
     - navigation.tracking
@@ -41,20 +48,27 @@ theme:
     - search.highlight
     - search.share
   palette:
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
-        name: Dark mode
+        name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
-        name: Light mode
+        name: Switch to system preference
+
+extra_css:
+  - stylesheets/extra.css
 
 markdown_extensions:
   - abbr

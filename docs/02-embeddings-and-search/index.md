@@ -21,8 +21,7 @@ decades making fast.
 
 That single move is the engine under [RAG](../04-rag/index.md), semantic search, recommendations,
 deduplication, and clustering. Which means this section is *load-bearing*: nearly every retrieval
-question in an interview eventually bottoms out in "…and why does that work?" — and the answer is
-here.
+question eventually bottoms out in "…and why does that work?" — and the answer is here.
 
 The chain you're building:
 
@@ -50,7 +49,7 @@ Each stage in that chain has its own page, in that order.
 | [ANN Indexes](ann-indexes.md) | HNSW and IVF, quantization, and the recall/speed/memory triangle you trade along |
 | [Hybrid Search](hybrid-search.md) | Why BM25 still wins on IDs and rare terms, and how RRF fuses two ranked lists |
 | [Rerankers](rerankers.md) | Bi-encoder vs cross-encoder, and why two-stage retrieval is the standard shape |
-| [Embeddings Beyond RAG](embeddings-beyond-rag.md) | Classification, recommendation, dedup, anomaly detection — the uses interviewers forget to ask about |
+| [Embeddings Beyond RAG](embeddings-beyond-rag.md) | Classification, recommendation, dedup, anomaly detection — the uses that get overlooked |
 
 ## Where this connects
 

@@ -15,16 +15,16 @@ things an index alone doesn't give you**: durability, updates and deletes, metad
 multi-tenancy, backups, replication, and an API that isn't a Python process holding everything in
 RAM.
 
-That framing is the whole section. Interviewers rarely want a feature comparison; they want to
-know whether you understand *what problem the product is solving over a raw index*, and whether
-you can pick one without cargo-culting. The two questions that actually come up:
+That framing is the whole section. A feature comparison is rarely what you need; what matters is
+understanding *what problem the product solves over a raw index*, so you can pick one without
+cargo-culting. Two questions carry most of the weight:
 
 1. **"Do you even need a dedicated vector DB?"** — often no. If you already run Postgres and have
    a few million vectors, `pgvector` keeps your vectors transactionally consistent with the rows
    they describe, which is worth more than marginal QPS.
 2. **"How do you filter by permissions without destroying recall?"** — the question that separates
-   people who've shipped retrieval from people who've demoed it. Filtering and ANN search interact
-   badly, and the failure is silent: you get results, they're just the wrong ones.
+   shipped retrieval from demoed retrieval. Filtering and ANN search interact badly, and the
+   failure is silent: you get results, they're just the wrong ones.
 
 ## What's in here
 
@@ -41,4 +41,4 @@ you can pick one without cargo-culting. The two questions that actually come up:
 - [Production](../07-production/index.md) — the index is a cache of your corpus, and every cache
   has a staleness story.
 - [Design: Enterprise RAG](../10-system-design/design-enterprise-rag.md) — the sizing and sharding
-  maths from here, under interview time pressure.
+  maths from here, applied to a full system.

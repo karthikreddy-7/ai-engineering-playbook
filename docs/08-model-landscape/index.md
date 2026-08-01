@@ -11,9 +11,9 @@
 
 ## Why this section exists
 
-"Which model would you use?" is not a trivia question about leaderboards. It's a question about
-whether you can reason under constraints that conflict: capability, cost, latency, data
-residency, licensing, and the fact that whatever you name will be superseded in a quarter.
+"Which model should we use?" is not a leaderboard lookup. It's a question about reasoning under
+constraints that conflict: capability, cost, latency, data residency, licensing, and the fact
+that whatever you pick will be superseded within a quarter.
 
 The durable answer has a shape, not a brand:
 
@@ -30,11 +30,11 @@ The durable answer has a shape, not a brand:
 
     Model names, context limits, and prices change monthly. Learn the *decision framework* here and
     treat every specific figure as an example that needs re-checking against provider docs before
-    you say it in an interview.
+    you rely on it.
 
-The other question in this section is the one candidates most often get backwards: **fine-tuning
-vs RAG.** The short version — RAG for knowledge, fine-tuning for behaviour. Fine-tuning is a poor
-place to store facts: expensive to refresh, no citations, no per-user permissions.
+The other question in this section is the one most often got backwards: **fine-tuning vs RAG.**
+The short version — RAG for knowledge, fine-tuning for behaviour. Fine-tuning is a poor place to
+store facts: expensive to refresh, no citations, no per-user permissions.
 
 ## What's in here
 

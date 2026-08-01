@@ -1,73 +1,127 @@
-# Start Here
+---
+hide:
+  - navigation
+  - toc
+---
 
-> **A zero → 100 path through applied AI engineering interviews.**
-> Not a machine-learning course. This is the *consumer* side of AI: you take models you did not
-> train and build systems that are correct, fast, cheap, and safe enough to put in front of users.
+# AI Engineering Playbook
 
-Most preparation material for these interviews is a pile of definitions. Definitions get you
-through the first two minutes of an answer. What gets you through the next twenty is knowing
-**why each piece exists** — what breaks without it, what it costs, and what you would reach for
-instead. That is what this site is built to teach.
+<div class="aip-landing" markdown>
 
-Every page follows the same shape, so you always know where you are:
+<div class="aip-hero" markdown>
 
-<div class="grid cards" markdown>
+<img class="aip-hero__mark" src="assets/logo.svg" alt="" width="60" height="60">
 
--   :material-lightbulb-on: **The intuition**
+<p class="aip-hero__title">AI Engineering Playbook</p>
+<p class="aip-hero__tagline">Applied AI, from zero to production depth.</p>
+<p class="aip-hero__lead">
+The consumer side of AI engineering — you take models you did not train and build systems
+that are correct, fast, cheap, and safe enough to put in front of real users. RAG, embeddings,
+vector search, agents, MCP, and the production engineering that holds it together.
+</p>
 
-    ---
+<p class="aip-hero__actions" markdown>
+[Start with the path](#the-learning-path){ .md-button .md-button--primary }
+[Browse the sections](01-llm-fundamentals/index.md){ .md-button .aip-button--ghost }
+</p>
 
-    The idea in plain language, with one analogy, before any jargon.
+<div class="aip-stats">
+  <div class="aip-stat">
+    <span class="aip-stat__num">11</span>
+    <span class="aip-stat__label">sections</span>
+  </div>
+  <div class="aip-stat">
+    <span class="aip-stat__num">56</span>
+    <span class="aip-stat__label">topic pages</span>
+  </div>
+  <div class="aip-stat">
+    <span class="aip-stat__num">5</span>
+    <span class="aip-stat__label">worked designs</span>
+  </div>
+  <div class="aip-stat">
+    <span class="aip-stat__num">10</span>
+    <span class="aip-stat__label">recall decks</span>
+  </div>
+</div>
 
--   :material-help-circle: **Why it exists**
+</div>
 
-    ---
+Most material on this subject is a pile of definitions. Definitions tell you *what* something is
+called. They don't tell you what breaks without it, what it costs, or what you'd reach for
+instead — and those are the things you actually need when you're the one building it.
 
-    The specific pain that makes this concept necessary. Concepts are answers — you should
-    know the question first.
+So every page here is built to answer three questions in order: **why does this exist**, **how
+does it actually work**, and **what goes wrong in production**.
 
--   :material-microphone: **The interview answer**
+## What makes this different
 
-    ---
+<div class="aip-why" markdown>
 
-    The ~2-minute spoken version. This is the part you rehearse.
+<div class="aip-why__item" markdown>
+<p class="aip-why__label">Intuition before jargon</p>
+<p class="aip-why__text">Every page opens with a plain-language analogy that makes the mechanism obvious later. The technical depth is unchanged — you just arrive at it already oriented.</p>
+</div>
 
--   :material-cog: **How it actually works**
+<div class="aip-why__item" markdown>
+<p class="aip-why__label">Traced, not asserted</p>
+<p class="aip-why__text">Each topic follows one concrete input end to end with real numbers — token counts, dimensions, milliseconds, ranks — then breaks it on purpose to show what each stage was protecting you from.</p>
+</div>
 
-    ---
+<div class="aip-why__item" markdown>
+<p class="aip-why__label">Applied, not academic</p>
+<p class="aip-why__text">No PyTorch, no training loops, no backprop. Model internals appear only at survival depth — enough to reason about a boundary question without bluffing.</p>
+</div>
 
-    One level down, with a diagram, for when they drill.
+</div>
 
--   :material-flask: **A worked example**
+## How every page is built
 
-    ---
+<div class="aip-features" markdown>
 
-    One concrete input traced end to end through the mechanism, with real-ish numbers.
+<div class="aip-feature" markdown>
+<p class="aip-feature__title">The intuition</p>
+<p class="aip-feature__body">The idea in plain language, with one load-bearing analogy, before any terminology.</p>
+</div>
 
--   :material-factory: **Production concerns**
+<div class="aip-feature" markdown>
+<p class="aip-feature__title">Why it exists</p>
+<p class="aip-feature__body">The specific pain that makes the concept necessary, and why the obvious alternatives lose.</p>
+</div>
 
-    ---
+<div class="aip-feature" markdown>
+<p class="aip-feature__title">The core idea</p>
+<p class="aip-feature__body">The concept stated properly and densely — the version you'd want to be able to explain out loud.</p>
+</div>
 
-    Scale, cost, latency, failure modes. Where senior candidates separate themselves.
+<div class="aip-feature" markdown>
+<p class="aip-feature__title">How it actually works</p>
+<p class="aip-feature__body">One level down, with a diagram: the mechanism, the parameters, and the maths that matter.</p>
+</div>
 
--   :material-comment-question: **Questions they ask**
+<div class="aip-feature" markdown>
+<p class="aip-feature__title">The flows</p>
+<p class="aip-feature__body">The distinct end-to-end paths through the system, each with the condition that selects it and the thing that breaks it.</p>
+</div>
 
-    ---
+<div class="aip-feature" markdown>
+<p class="aip-feature__title">A worked example</p>
+<p class="aip-feature__body">One concrete input traced through the whole mechanism with real-ish values — then deliberately broken.</p>
+</div>
 
-    Real interview questions with crisp answer sketches.
+<div class="aip-feature" markdown>
+<p class="aip-feature__title">Production concerns</p>
+<p class="aip-feature__body">Scale, cost, latency, failure modes, and the operational details that only show up with real traffic.</p>
+</div>
 
--   :material-check-decagram: **Test yourself**
-
-    ---
-
-    A few self-check questions. If you can't answer them, reread — don't move on.
+<div class="aip-feature" markdown>
+<p class="aip-feature__title">Test yourself</p>
+<p class="aip-feature__body">Scenario questions with collapsed answers. If you can't reason through them, reread — don't move on.</p>
+</div>
 
 </div>
 
 Every page also opens with its **prerequisites** and closes with **where this connects**, so the
-site is a web you can walk, not a list you have to read front to back.
-
----
+site is a web you can walk rather than a list you have to read front to back.
 
 ## The dependency map
 
@@ -85,7 +139,7 @@ flowchart TD
     L["<b>08 · Model Landscape</b><br/>choosing, self-hosting,<br/>fine-tuning"]
     X["<b>09 · Multimodal</b><br/>vision, audio, ingestion"]
     D["<b>10 · System Design</b><br/>the framework + 5 worked designs"]
-    Q["<b>11 · Rapid Fire</b><br/>flashcards + tradeoff one-liners"]
+    Q["<b>11 · Rapid Fire</b><br/>recall decks + tradeoff one-liners"]
 
     F --> E
     F --> A
@@ -107,58 +161,56 @@ flowchart TD
     M --> D
     D --> Q
 
-    classDef core fill:#5b6ee1,stroke:#3f4fa8,color:#ffffff,stroke-width:2px
-    classDef support fill:#e8eaf6,stroke:#5b6ee1,color:#1a1a2e,stroke-width:1px
-    class F,E,R,A core
+    classDef primary fill:#4C5BD4,stroke:#3644B0,color:#ffffff,stroke-width:2px
+    classDef support fill:#E8EAF8,stroke:#4C5BD4,color:#22242E,stroke-width:1px
+    class F,E,R,A primary
     class V,M,P,L,X,D,Q support
 ```
 
-Read the four dark nodes as the spine: **fundamentals → embeddings → RAG → agents**. Everything
+Read the four filled nodes as the spine: **fundamentals → embeddings → RAG → agents**. Everything
 else hangs off that spine. If you only have one evening, walk the spine.
 
----
+## The learning path
 
-## Three reading orders
-
-=== "Full revision"
+=== "Full path"
 
     Read in nav order, top to bottom. Each section assumes the ones above it, and pages inside a
-    section are ordered so nothing is used before it's introduced. Budget 8–12 hours for a first
-    pass, then re-walk the spine.
+    section are ordered so nothing is used before it's introduced.
 
-    1. [LLM Fundamentals](01-llm-fundamentals/index.md) — what the model is and isn't
-    2. [Embeddings & Search](02-embeddings-and-search/index.md) — how meaning becomes geometry
-    3. [Vector Databases](03-vector-databases/index.md) — where that geometry lives
-    4. [RAG](04-rag/index.md) — the single most-asked system in these interviews
-    5. [Agents](05-agents/index.md) — when the model chooses the control flow
-    6. [MCP](06-mcp/index.md) — the standard socket for tools
-    7. [Production](07-production/index.md) — the questions that separate seniors from juniors
-    8. [Model Landscape](08-model-landscape/index.md) — buy, host, or fine-tune
-    9. [Multimodal](09-multimodal/index.md) — when the input isn't text
-    10. [System Design](10-system-design/index.md) — assembling all of it under time pressure
-    11. [Rapid Fire](11-rapid-fire/index.md) — compress it back down
+    <ol class="aip-path" markdown>
+    <li markdown>[LLM Fundamentals](01-llm-fundamentals/index.md) — what the model is, and what it isn't</li>
+    <li markdown>[Embeddings & Search](02-embeddings-and-search/index.md) — how meaning becomes geometry</li>
+    <li markdown>[Vector Databases](03-vector-databases/index.md) — where that geometry lives</li>
+    <li markdown>[RAG](04-rag/index.md) — grounding answers in documents the model never saw</li>
+    <li markdown>[Agents](05-agents/index.md) — when the model chooses the control flow</li>
+    <li markdown>[MCP](06-mcp/index.md) — the standard socket between models and tools</li>
+    <li markdown>[Production](07-production/index.md) — latency, cost, reliability, observability, security</li>
+    <li markdown>[Model Landscape](08-model-landscape/index.md) — buy, host, or adapt</li>
+    <li markdown>[Multimodal](09-multimodal/index.md) — when the input isn't text</li>
+    <li markdown>[System Design](10-system-design/index.md) — assembling all of it under constraints</li>
+    <li markdown>[Rapid Fire](11-rapid-fire/index.md) — compress it back down</li>
+    </ol>
 
-=== "Night before"
+=== "Fast recall"
 
-    You are not learning anything new tonight. You are making retrieval fast.
+    For when you already understand the material and need it accessible rather than learned.
 
-    1. [Rapid Fire](11-rapid-fire/index.md) — all nine decks, end to end. Cover the answer, say it
-       out loud, uncover.
+    1. [Rapid Fire](11-rapid-fire/index.md) — all nine decks. Cover the answer, say it out loud,
+       uncover, compare.
     2. [Tradeoff one-liners](11-rapid-fire/tradeoff-one-liners.md) — the "it depends, and here's
        the axis" sentences.
-    3. [How to answer AI system design](10-system-design/how-to-answer.md) — the framework, so you
-       don't freeze on the open-ended question.
-    4. One worked design closest to the role, e.g.
-       [Enterprise RAG](10-system-design/design-enterprise-rag.md) or
+    3. [How to reason about AI system design](10-system-design/how-to-answer.md) — the framework,
+       so an open-ended problem has a starting move.
+    4. One worked design — e.g. [Enterprise RAG](10-system-design/design-enterprise-rag.md) or
        [Customer Support Agent](10-system-design/design-customer-support-agent.md).
-    5. The production page for whatever the job description emphasized —
+    5. The production page for whatever you're closest to shipping:
        [latency](07-production/latency.md), [cost](07-production/cost.md), or
        [security](07-production/security.md).
 
-=== "Weak spot"
+=== "Repair a weak spot"
 
-    Start at the page you're shaky on, then walk its **Prerequisites** links *upward* until you hit
-    something you already know solidly. Then come back down. Common repair routes:
+    Start at the page you're shaky on, then walk its **Prerequisites** links *upward* until you
+    hit something solid. Then come back down. Common repair routes:
 
     | If this feels shaky | Walk up to |
     |---|---|
@@ -167,9 +219,7 @@ else hangs off that spine. If you only have one evening, walk the spine.
     | [Multi-agent systems](05-agents/multi-agent.md) | [Agent foundations](05-agents/agent-foundations.md) → [Orchestration](05-agents/orchestration.md) |
     | [Scaling vector DBs](03-vector-databases/scaling-and-operations.md) | [ANN indexes](02-embeddings-and-search/ann-indexes.md) |
     | [Agent reliability](05-agents/agent-reliability.md) | [Tool calling](05-agents/tool-calling.md) → [Structured output](01-llm-fundamentals/structured-output.md) |
-    | Any [system design](10-system-design/index.md) answer | [How to answer](10-system-design/how-to-answer.md) first, always |
-
----
+    | Any [system design](10-system-design/index.md) page | [How to reason about it](10-system-design/how-to-answer.md) first, always |
 
 ## The running example
 
@@ -178,33 +228,35 @@ Abstract concepts need something concrete to land on. Across this site, one syst
 !!! abstract "The governed enterprise LLM platform"
 
     Consider a large firm in a regulated industry. Employees want to use LLMs on internal
-    material, but internal data cannot be sent to public model APIs. So the firm builds a platform:
-    a **model gateway** fronting a managed cloud model service (data stays inside the tenancy,
-    access via IAM), and on top of it — retrieval over internal documents, personal and shared
-    knowledge bases, temporary document upload, grounded web search, an agent mode that calls
-    internal tools, and a guardrails-and-observability layer around all of it.
+    material, but internal data cannot be sent to public model APIs. So the firm builds a
+    platform: a **model gateway** fronting a managed cloud model service — data stays inside the
+    tenancy, access goes through IAM — and on top of it, retrieval over internal documents,
+    personal and org-wide vector stores with entitlement-filtered retrieval, temporary
+    per-session document upload with TTL cleanup, grounded web search, an agent mode calling
+    internal tools over MCP with human approval on writes, and a guardrails, observability and
+    cost layer wrapping all of it.
 
-    It is deliberately generic: an architecture pattern many organizations converge on, not any
+    It's deliberately generic — an architecture pattern many organizations converge on, not any
     one company's system. Numbers used with it are illustrative typical scale, not measured
-    figures. It reappears throughout — in [RAG](04-rag/index.md), [vector
-    databases](03-vector-databases/index.md), [agents](05-agents/index.md),
-    [MCP](06-mcp/index.md), and [production](07-production/index.md) — so that by the end you have
+    figures. It reappears throughout — in [RAG](04-rag/index.md),
+    [vector databases](03-vector-databases/index.md), [agents](05-agents/index.md),
+    [MCP](06-mcp/index.md), and [production](07-production/index.md) — so that by the end you've
     seen one system from ten angles instead of ten systems from one angle each.
 
----
+## What this is not
 
-## What this site is not
-
-- **Not an ML course.** No PyTorch, no training loops, no backprop. Model internals appear only at
-  *survival depth* — enough to answer a boundary question without bluffing.
-- **Not a substitute for building something.** These pages make your knowledge legible in an
-  interview. Shipping a system is what makes it real.
+- **Not a machine-learning course.** No PyTorch, no training loops, no backprop. Model internals
+  appear only at *survival depth*.
+- **Not a substitute for building something.** These pages make knowledge legible and structured.
+  Shipping a system is what makes it real.
 - **Not evergreen in its specifics.** Model names, prices, and API details rot within months.
-  Mechanisms and tradeoffs don't. Cross-check any specific number against provider docs before you
-  quote it out loud.
+  Mechanisms and tradeoffs don't. Cross-check any specific figure against provider docs before
+  relying on it.
 
 !!! tip "How to actually use this"
 
     Read a page, then close it and explain the concept out loud to an empty room in two minutes.
     The gap between what you *recognized* and what you can *say* is your real study list. The
     **Test yourself** block at the end of each page exists to find that gap for you.
+
+</div>

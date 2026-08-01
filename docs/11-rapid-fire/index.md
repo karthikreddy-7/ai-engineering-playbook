@@ -12,7 +12,7 @@
 Every entry is a question with a three-line answer. The point is not to read them.
 
 1. **Cover the answer.** Read only the question.
-2. **Say your answer out loud**, in full sentences, as if the interviewer is listening.
+2. **Say your answer out loud**, in full sentences, as if explaining it to someone.
 3. **Uncover and compare.** Not "did I know it?" — *did I say it as cleanly as that?*
 4. **Mark the misses.** Anything you couldn't say fluently goes on tonight's reread list, and its
    full page is one click away.
@@ -20,8 +20,8 @@ Every entry is a question with a three-line answer. The point is not to read the
 !!! warning "Common misconception"
 
     Recognizing an answer feels almost identical to being able to produce one, and the two come
-    apart badly under interview pressure. Reading these decks silently will make you feel prepared
-    without making you prepared. Say them out loud — that's the entire mechanism.
+    apart the moment you have to actually explain something. Reading these decks silently will
+    make you feel fluent without making you fluent. Say them out loud — that's the whole mechanism.
 
 ## The decks
 
@@ -40,6 +40,6 @@ Every entry is a question with a three-line answer. The point is not to read the
 
 ## Where this connects
 
-- [How to Answer AI System Design](../10-system-design/how-to-answer.md) — pair the decks with the
-  framework the night before; together they cover both halves of most interviews.
+- [How to reason about AI system design](../10-system-design/how-to-answer.md) — pair the decks
+  with the framework; recall plus structure covers most of what you need on demand.
 - [Start here](../index.md) — the "night before" reading order puts these in sequence.
