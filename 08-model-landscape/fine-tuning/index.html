@@ -1,0 +1,3669 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A zero-to-100 learning path for applied and agentic AI engineering — RAG, embeddings, vector search, agents, MCP, and the production engineering around them.">
+      
+      
+        <meta name="author" content="Karthik Reddy Basupally">
+      
+      
+        <link rel="canonical" href="https://karthikreddy-7.github.io/ai-engineering-playbook/08-model-landscape/fine-tuning/">
+      
+      
+        <link rel="prev" href="../open-source-self-hosting/">
+      
+      
+        <link rel="next" href="../../09-multimodal/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Fine-Tuning - AI Engineering Playbook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Space+Grotesk:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Space Grotesk";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#fine-tuning" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+              <button class="md-banner__button md-icon" aria-label="Don't show this again">
+                
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+              </button>
+            
+            
+  <p>
+    A <strong>learning path</strong> for applied AI engineering — RAG, embeddings, agents, MCP,
+    and the production engineering around them. Corrections welcome on
+    <a href="https://github.com/karthikreddy-7/ai-engineering-playbook">GitHub</a>.
+  </p>
+
+          </div>
+          
+            <script>var el=document.querySelector("[data-md-component=announce]");if(el){var content=el.querySelector(".md-typeset");__md_hash(content.innerHTML)===__md_get("__announce")&&(el.hidden=!0)}</script>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="AI Engineering Playbook" class="md-header__button md-logo" aria-label="AI Engineering Playbook" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AI Engineering Playbook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Fine-Tuning
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/karthikreddy-7/ai-engineering-playbook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    karthikreddy-7/ai-engineering-playbook
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="AI Engineering Playbook" class="md-nav__button md-logo" aria-label="AI Engineering Playbook" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    AI Engineering Playbook
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/karthikreddy-7/ai-engineering-playbook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    karthikreddy-7/ai-engineering-playbook
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../01-llm-fundamentals/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM Fundamentals
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    LLM Fundamentals
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/how-llms-work/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How LLMs Work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/tokens-and-context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokens & Context Windows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/sampling-and-determinism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sampling & Determinism
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/prompt-engineering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt Engineering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/structured-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structured Output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/llm-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/hallucination/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hallucination
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../02-embeddings-and-search/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embeddings & Search
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Embeddings & Search
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/embeddings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embeddings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/similarity-metrics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Similarity Metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/ann-indexes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ANN Indexes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/hybrid-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hybrid Search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/rerankers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rerankers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/embeddings-beyond-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embeddings Beyond RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../03-vector-databases/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vector Databases
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Vector Databases
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-vector-databases/landscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Landscape
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-vector-databases/filtering-and-metadata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Filtering & Metadata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-vector-databases/scaling-and-operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scaling & Operations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../04-rag/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RAG
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    RAG
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/rag-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The RAG Pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/ingestion-and-chunking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ingestion & Chunking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/retrieval-patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Retrieval Patterns
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/advanced-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/rag-evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RAG Evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/production-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../05-agents/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/agent-foundations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/tool-calling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool Calling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/agents-vs-workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents vs Workflows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/orchestration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orchestration & Memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/multi-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Agent Systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/agent-reliability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Reliability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../06-mcp/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    MCP
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-mcp/mcp-protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The MCP Protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-mcp/building-mcp-servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../07-production/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Production
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/latency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Latency
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/cost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/reliability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reliability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/evals-and-testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evals & Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Landscape
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Model Landscape
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../choosing-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Choosing Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../open-source-self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open Source & Self-Hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fine-Tuning
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fine-Tuning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-intuition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The intuition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-it-exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why it exists
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-core-idea" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The core idea
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-actually-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it actually works
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How it actually works">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-decision-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The decision table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lora-at-survival-depth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LoRA at survival depth
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-practical-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The practical pipeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distillation-mention-level" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Distillation (mention level)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-flows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The flows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-worked-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A worked example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-drill-downs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common drill-downs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#production-concerns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Production concerns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test yourself
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#go-deeper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go deeper
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-this-connects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where this connects
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../09-multimodal/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multimodal
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Multimodal
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../09-multimodal/multimodal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multimodal AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../10-system-design/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Design
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    System Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/how-to-answer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to Answer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-enterprise-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: Enterprise RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-document-qa-at-scale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: Document Q&A at Scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-semantic-code-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: Semantic Code Search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-customer-support-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: Customer Support Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-llm-gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: LLM Gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../11-rapid-fire/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rapid Fire
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rapid Fire
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/01-llm-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM Fundamentals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/02-embeddings-and-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embeddings & Search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/03-vector-databases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vector Databases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/04-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/05-agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/06-mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/07-production/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/08-model-landscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Landscape
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/09-multimodal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multimodal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/tradeoff-one-liners/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tradeoff One-Liners
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-intuition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The intuition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-it-exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why it exists
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-core-idea" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The core idea
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-actually-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it actually works
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How it actually works">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-decision-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The decision table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lora-at-survival-depth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LoRA at survival depth
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-practical-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The practical pipeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distillation-mention-level" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Distillation (mention level)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-flows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The flows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-worked-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A worked example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-drill-downs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common drill-downs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#production-concerns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Production concerns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test yourself
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#go-deeper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go deeper
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-this-connects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where this connects
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="fine-tuning">Fine-Tuning<a class="headerlink" href="#fine-tuning" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>RAG vs fine-tuning done properly; when fine-tuning actually wins; LoRA at survival depth.</p>
+</blockquote>
+<div class="admonition info">
+<p class="admonition-title">Prerequisites</p>
+<ul>
+<li><a href="../choosing-models/">Choosing Models</a> — exhaust routing and prompting on the right tier before training anything.</li>
+<li><a href="../../04-rag/rag-pipeline/">The RAG Pipeline</a> — fine-tuning does not replace retrieval for facts; they compose.</li>
+<li><a href="../../01-llm-fundamentals/prompt-engineering/">Prompt Engineering</a> — the cheapest iteration loop; fine-tune only after it fails to hold behavior.</li>
+<li><a href="../open-source-self-hosting/">Open Source &amp; Self-Hosting</a> — adapters ship on a base you serve (vLLM multi-LoRA) or via a hosted tuning API.</li>
+</ul>
+</div>
+<h2 id="the-intuition">The intuition<a class="headerlink" href="#the-intuition" title="Permanent link">&para;</a></h2>
+<p>Think of a generalist contractor who already knows how to build houses. <strong>Fine-tuning</strong> is teaching them your firm's house style — where the light switches go, how you write change orders, the exact tone of a client email. After enough supervised examples, they stop needing a five-page checklist every morning; the style is in their hands. <strong>RAG</strong> is handing them today's blueprints and the building code binder for <em>this</em> job — facts that change, must be citable, and should never be "memorized" into muscle memory because yesterday's code amendment would become a liability.</p>
+<p>You do not teach the contractor the entire municipal code by repetition drills (fine-tuning-for-knowledge fails). You do not staple a style guide to every single text message if you can train the habit once (prompting-only-at-scale fails). Production systems usually need <strong>both</strong>: retrieval for living knowledge, fine-tuning (or distillation) when behavior must hold cheaply across millions of calls.</p>
+<div class="admonition tip">
+<p class="admonition-title">Key insight</p>
+<p><strong>Fine-tuning changes behavior; RAG changes knowledge.</strong> They are not competitors. The decision sequence is prompt → RAG → fine-tune → distill — each step only after the previous one cannot hold the failure mode you actually have.</p>
+</div>
+<h2 id="why-it-exists">Why it exists<a class="headerlink" href="#why-it-exists" title="Permanent link">&para;</a></h2>
+<p>Prompting and RAG cover a huge fraction of applied work, but four hard constraints still create a fine-tuning shaped hole:</p>
+<ol>
+<li><strong>Behavior that will not stick.</strong> Strict JSON schemas, house tone, domain jargon, or multi-step house rules drift across millions of calls no matter how carefully you prompt — especially when context is crowded with retrieved docs.</li>
+<li><strong>Cost and latency at narrow high volume.</strong> A frontier model already solves ticket triage or classification, but paying frontier prices (and latency) on every call is wasteful. Distilling that behavior into a small model is often a ~10× cost and ~2–5× latency win on that route.</li>
+<li><strong>Facts vs weights.</strong> Teams reach for fine-tuning to "teach the model our docs" and discover gradient updates do not make a reliable, citable knowledge base. That pain is why the RAG-vs-fine-tune distinction must be sharp.</li>
+<li><strong>Full fine-tunes are operationally obsolete for most teams.</strong> Updating all N billion weights needs optimizer state ~2–4× model size and produces a full copy per task. LoRA/QLoRA exist so adapters are small, swappable, and trainable on one GPU.</li>
+</ol>
+<p>The alternatives lose on the wrong failure mode. <strong>More prompt engineering alone</strong> loses when the behavior must be automatic and short. <strong>RAG alone</strong> loses when the model formats or prioritizes wrong even with perfect chunks. <strong>Fine-tuning for fresh facts</strong> loses on staleness, attribution, and capacity. <strong>Training without baselines</strong> loses because "it feels better" is not a ship gate. Fine-tuning exists as a deliberate stage in a sequence — not as the default first move when an LLM answer disappoints.</p>
+<h2 id="the-core-idea">The core idea<a class="headerlink" href="#the-core-idea" title="Permanent link">&para;</a></h2>
+<p>The clean framing: <strong>fine-tuning changes behavior, RAG changes knowledge.</strong> Fine-tuning adjusts the model's weights so it reliably produces a particular style, format, or skill — it is terrible at injecting facts (limited capacity, no source attribution, stale the day training ends). RAG injects facts at inference time from an updatable index — it is terrible at changing how the model behaves. They are not competitors; they compose: a common production system is a fine-tuned small model (behavior) sitting on top of a retrieval pipeline (knowledge).</p>
+<p>The decision sequence is: <strong>prompt → RAG → fine-tune → distill.</strong> Exhaust prompting first (cheapest iteration loop), add RAG when the failure is missing/stale knowledge, and reach for fine-tuning only when prompting demonstrably can't hold the behavior — or when you want to compress a big model's behavior on a narrow task into a small, cheap, fast model. Fine-tuning wins on: consistent output format/tone at scale, narrow repeated tasks, domain vocabulary/jargon, and cost/latency reduction via distillation. It loses on: fresh or changing facts, anything needing auditability/citations, small datasets (under a few hundred good examples you'll overfit), and broad open-ended tasks where the base model's generality is the point.</p>
+<p>Mechanically, almost nobody full-fine-tunes anymore: <strong>LoRA</strong> trains tiny low-rank adapter matrices (~0.1–1% of parameters) on a frozen base model, and <strong>QLoRA</strong> does the same over a 4-bit-quantized base — which is how a 70B-class fine-tune fits on a single GPU. The work is 80% data curation and evals, 20% training.</p>
+<h2 id="how-it-actually-works">How it actually works<a class="headerlink" href="#how-it-actually-works" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    FAIL["observed failure"] --&gt; KIND{"what is broken?"}
+    KIND --&gt;|"missing / stale facts"| RAG["RAG / index update&lt;br/&gt;citable · fresh"]
+    KIND --&gt;|"format · tone · skill drift"| PROMPT["prompt + few-shot&lt;br/&gt;cheapest loop"]
+    PROMPT --&gt; HOLD{"holds at scale?"}
+    HOLD --&gt;|"yes"| DONE["ship prompt path"]
+    HOLD --&gt;|"no"| FT["fine-tune LoRA/QLoRA&lt;br/&gt;on curated pairs"]
+    KIND --&gt;|"frontier works but&lt;br/&gt;too slow / expensive"| DIST["distill: teacher pairs&lt;br/&gt;→ small student"]
+    FT --&gt; BASE["baseline eval&lt;br/&gt;before train"]
+    DIST --&gt; BASE
+    BASE --&gt; TRAIN["train few epochs&lt;br/&gt;watch memorization"]
+    TRAIN --&gt; AFTER["same eval + off-task check"]
+    AFTER --&gt; SERVE["merge or multi-LoRA serve&lt;br/&gt;version adapter + data hash"]
+    BAD["fine-tune the wiki&lt;br/&gt;as knowledge"] -.-&gt;|"stale · no citations"| FAIL
+
+    classDef primary fill:#4C5BD4,stroke:#3644B0,color:#ffffff,stroke-width:2px
+    classDef support fill:#E8EAF8,stroke:#4C5BD4,color:#22242E,stroke-width:1px
+    classDef store   fill:#FFF4E6,stroke:#D08A2C,color:#22242E,stroke-width:1px
+    classDef danger  fill:#FDECEC,stroke:#C0453F,color:#22242E,stroke-width:1px
+    class PROMPT,FT,DIST,TRAIN,AFTER primary
+    class FAIL,KIND,HOLD,RAG,DONE support
+    class BASE,SERVE store
+    class BAD danger</code></pre>
+<h3 id="the-decision-table">The decision table<a class="headerlink" href="#the-decision-table" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Reach for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Answers wrong because facts are missing/stale</td>
+<td>RAG — updatable, citable, no training</td>
+</tr>
+<tr>
+<td>Output format/tone drifts despite a tuned prompt</td>
+<td>Fine-tune — bakes the behavior in</td>
+</tr>
+<tr>
+<td>Narrow task, huge volume, frontier model too slow/expensive</td>
+<td>Distill: generate outputs with the big model, fine-tune a small one on them</td>
+</tr>
+<tr>
+<td>Domain jargon misread (medical, legal, internal codenames)</td>
+<td>Fine-tune (vocabulary/style) + RAG (the actual documents)</td>
+</tr>
+<tr>
+<td>Need to explain <em>why</em> the model said X</td>
+<td>RAG — retrieved sources are inspectable; weights are not</td>
+</tr>
+<tr>
+<td>&lt; a few hundred quality examples</td>
+<td>Don't fine-tune yet — prompt + few-shot, collect data</td>
+</tr>
+<tr>
+<td>Long system prompt repeated on every call</td>
+<td>First try prompt caching (~90% input discount); fine-tuning to shorten prompts is the fallback</td>
+</tr>
+</tbody>
+</table>
+<p>Why fine-tuning fails at knowledge, mechanically: gradient updates on a few thousand examples can shift response <em>distributions</em> but can't reliably store retrievable facts the way a search index does; new facts also start going stale immediately, and each refresh is a training run instead of an index upsert. Deeper RAG mechanics: <a href="../../04-rag/rag-pipeline/">the RAG pipeline</a>. Caching before fine-tuning for prompt length: <a href="../../01-llm-fundamentals/llm-apis/">LLM APIs</a>, <a href="../../07-production/cost/">cost</a>.</p>
+<h3 id="lora-at-survival-depth">LoRA at survival depth<a class="headerlink" href="#lora-at-survival-depth" title="Permanent link">&para;</a></h3>
+<p>Full fine-tuning updates all N billion weights — needs optimizer state ~2–4x model size in GPU memory, produces a full model copy per task. <strong>LoRA (Low-Rank Adaptation)</strong> instead freezes the base weights W and learns an additive update ΔW = B·A, where A and B are two small matrices of rank r (typically 8–64) injected into attention/MLP layers. The insight from the paper: task adaptations are intrinsically low-rank, so a tiny ΔW captures them.</p>
+<p>Why it's cheap, concretely:
+- Trainable parameters drop to ~0.1–1% of the model → optimizer memory shrinks proportionally; training runs on one GPU instead of a cluster.
+- The artifact is an adapter of tens–hundreds of MB, not a multi-GB model copy — you can store one per task/customer and hot-swap them on a shared base (vLLM serves multiple LoRA adapters concurrently).
+- At inference you can merge B·A into W — zero added latency — or keep adapters separate for swapping.</p>
+<p><strong>QLoRA</strong> adds: quantize the frozen base to 4-bit (NF4), keep the LoRA adapters in higher precision, backpropagate through the quantized weights. Memory for a 65–70B fine-tune drops to a single ~48GB GPU with near-parity quality. This is the default recipe in 2026: 4-bit base + LoRA rank ~16.</p>
+<div class="admonition tip">
+<p class="admonition-title">Key insight</p>
+<p>The trainable object is a <strong>small adapter</strong>, not a new model. That is why multi-tenant platforms can keep one base in GPU memory and swap LoRA adapters per route or tenant — and why versioning the adapter + dataset hash matters more than "which giant checkpoint folder is this."</p>
+</div>
+<h3 id="the-practical-pipeline">The practical pipeline<a class="headerlink" href="#the-practical-pipeline" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Data prep — this dominates.</strong> 500–2,000 curated prompt→response examples in chat format typically beat 50K scraped ones. Sources: real production traffic (best), frontier-model outputs on your prompts (distillation), hand-written gold examples. Deduplicate, filter failures, hold out a test split <em>before</em> looking at anything.</li>
+<li><strong>Baseline evals first.</strong> Score the base model (and the prompted frontier model) on your eval set — otherwise "the fine-tune helped" is vibes. Practice: <a href="../../07-production/evals-and-testing/">evals and testing</a>.</li>
+<li><strong>Train.</strong> QLoRA via HF <code>peft</code>/TRL, Unsloth, Axolotl, or a provider's hosted fine-tuning API (OpenAI, Gemini offer hosted tuning; you trade control for zero infra). Typical run: under an hour on one GPU for a small model. Few epochs; watch for the loss going to zero (memorization).</li>
+<li><strong>Eval after — same set.</strong> Check the target behavior improved <em>and</em> general capability didn't regress (catastrophic forgetting shows up as degraded off-task performance; low LoRA rank and few epochs mitigate).</li>
+<li><strong>Ship + monitor.</strong> Version the adapter with its dataset hash; re-run evals when the base model or data changes. Retraining cadence is your "knowledge staleness" analog.</li>
+</ol>
+<h3 id="distillation-mention-level">Distillation (mention level)<a class="headerlink" href="#distillation-mention-level" title="Permanent link">&para;</a></h3>
+<p>Distillation = transferring a large model's behavior on a task into a small model, in practice by generating training pairs with the teacher and fine-tuning the student on them. It's the strongest commercial case for fine-tuning in 2026: cut inference cost by ~10x and latency by ~2–5x on a narrow route the frontier model already handles — e.g. frontier-quality ticket triage served by a fine-tuned 8B model. Check provider ToS: some restrict using outputs to train competing models.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common misconception</p>
+<p>"We fine-tuned on our wiki, so we don't need RAG." Weights are a bad knowledge store: no citations, no per-doc ACL filtering, and every fact refresh is a training run. Fine-tune for how answers should look; retrieve for what is true today.</p>
+</div>
+<h2 id="the-flows">The flows<a class="headerlink" href="#the-flows" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Flow</th>
+<th>Sequence</th>
+<th>When it applies</th>
+<th>What breaks it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prompt-only path</strong></td>
+<td>System prompt + few-shot → eval → ship</td>
+<td>Behavior holds; volume moderate</td>
+<td>Assuming fine-tune is required before exhausting prompts</td>
+</tr>
+<tr>
+<td><strong>RAG-for-knowledge path</strong></td>
+<td>Index docs → retrieve → generate with citations</td>
+<td>Missing/stale/private facts</td>
+<td>Fine-tuning docs into weights instead</td>
+</tr>
+<tr>
+<td><strong>Behavior fine-tune path</strong></td>
+<td>Curate 500–2,000 pairs → baseline eval → LoRA/QLoRA → same eval + off-task check → versioned adapter</td>
+<td>Format/tone/skill will not stick via prompts</td>
+<td>&lt; few hundred examples; no baseline; no holdout</td>
+</tr>
+<tr>
+<td><strong>Distillation path</strong></td>
+<td>Prove task on frontier → generate teacher pairs → fine-tune small student → serve cheap/fast</td>
+<td>Narrow, high-volume route; frontier already good</td>
+<td>Broad open-ended tasks; ToS bans training on outputs</td>
+</tr>
+<tr>
+<td><strong>Compose path</strong></td>
+<td>Fine-tuned behavior model + RAG knowledge + prompt</td>
+<td>Domain jargon <em>and</em> living documents</td>
+<td>Eval only the model in isolation; composed system regresses</td>
+</tr>
+<tr>
+<td><strong>Lifecycle retrain path</strong></td>
+<td>Domain drift detected → refresh data → retrain adapter → canary → cut over</td>
+<td>Behavior frozen while business rules move</td>
+<td>One-off notebook; base model deprecated with no pipeline</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-worked-example">A worked example<a class="headerlink" href="#a-worked-example" title="Permanent link">&para;</a></h2>
+<p>Consider <a href="../../#the-running-example">the governed enterprise platform</a>. Two failures show up in the same product:</p>
+<p><strong>Failure A — knowledge.</strong> Employees ask about policy versions that change quarterly. A prompted frontier model invents plausible thresholds when retrieval is empty. <strong>Fix: RAG</strong>, not fine-tuning. Upsert the new PDF chunks; citations appear; last quarter's numbers leave the index.</p>
+<p><strong>Failure B — behavior at volume.</strong> Ticket triage must emit a strict JSON object: <code>{priority, queue, pii_flags[], summary}</code> with house rules for priority. The frontier model does this well with a long prompt, but the route is high volume (~tens of thousands of tickets/day at typical enterprise scale) and latency/cost hurt. Prompting a small base model drifts on edge cases.</p>
+<p><strong>Distillation + LoRA path for B:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What you do</th>
+<th>Concrete-ish values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Prove teacher</td>
+<td>Frontier model + full rubric prompt on 2,000 historical tickets</td>
+<td>~96% schema-valid, ~91% priority agreement with human labels</td>
+</tr>
+<tr>
+<td>2. Generate pairs</td>
+<td>Run teacher on 3,000 sanitized tickets → prompt/response JSON</td>
+<td>Drop invalid JSON; dedupe; <strong>hold out 400</strong> before any training look</td>
+</tr>
+<tr>
+<td>3. Baseline student</td>
+<td>Same 400 on untuned 8B instruct + the long prompt</td>
+<td>~70% schema-valid, ~62% priority agreement</td>
+</tr>
+<tr>
+<td>4. Train</td>
+<td>QLoRA rank ~16, few epochs, chat-format pairs</td>
+<td>&lt; 1 hour on one GPU class machine; stop before loss → 0</td>
+</tr>
+<tr>
+<td>5. Post eval</td>
+<td>Same 400 + off-task suite (general instruction following)</td>
+<td>Target: ≥90% schema-valid, ≥85% priority; off-task not collapsed</td>
+</tr>
+<tr>
+<td>6. Serve</td>
+<td>Merge adapter for single-route simplicity <em>or</em> multi-LoRA on shared base via vLLM</td>
+<td>Gateway route <code>triage</code> → student; policy Q&amp;A still RAG + workhorse</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Economics sketch (order of magnitude):</strong> if frontier triage costs ~$0.01–0.03/ticket and the student is ~10× cheaper on that narrow task, at 20k tickets/day the route-level savings dominate training cost (often tens of dollars of GPU time with QLoRA). Training is cheap; <strong>ongoing</strong> cost is data refresh, eval maintenance, and retrain when queues or priority rules change.</p>
+<p><strong>Compose with RAG:</strong> triage summary may still attach retrieved account notes — eval the <strong>composed</strong> system. A model fine-tuned for terse JSON can get worse at long retrieved context; that shows up only in the full pipeline.</p>
+<div class="admonition warning">
+<p class="admonition-title">What each omitted stage looks like in production</p>
+<ul>
+<li><strong>Fine-tune instead of RAG for policies</strong> → confident wrong thresholds after the next policy revision; no citation to show auditors.</li>
+<li><strong>No baseline eval</strong> → you cannot tell improvement from noise; every retrain is a coin flip.</li>
+<li><strong>No holdout / train on eval</strong> → leaderboard self-deception; production edge cases still fail.</li>
+<li><strong>Scraped 50K low-quality pairs</strong> → beats nothing; 500 curated pairs would have won.</li>
+<li><strong>Skip off-task check</strong> → catastrophic forgetting: triage JSON perfect, general assistant route degraded on the same base+adapter mistaken share.</li>
+<li><strong>One-off notebook, base deprecated</strong> → six months later nobody can reproduce the adapter when the provider retires the base snapshot.</li>
+<li><strong>Ignore teacher ToS</strong> → legal blocks distillation from a provider that forbids training on outputs.</li>
+</ul>
+</div>
+<h2 id="common-drill-downs">Common drill-downs<a class="headerlink" href="#common-drill-downs" title="Permanent link">&para;</a></h2>
+<p><strong>RAG or fine-tuning?</strong>
+Wrong question as posed — they solve different failures. Missing/stale facts → RAG (updatable, citable). Unreliable style/format/skill → fine-tune (weights hold behavior). Production systems compose both. Sequence: prompt → RAG → fine-tune → distill.</p>
+<p><strong>Why can't fine-tuning teach the model our product docs?</strong>
+A few thousand gradient steps shift behavior distributions but don't reliably store retrievable facts; there's no attribution, updates require retraining, and hallucination risk stays. An index handles facts; that's RAG's job.</p>
+<p><strong>Explain LoRA to me.</strong>
+Freeze the base weights; learn a low-rank additive update ΔW = B·A (rank ~8–64) on attention/MLP layers — about 0.1–1% of parameters. Near-full-fine-tune quality at a fraction of memory/compute; artifact is a small swappable adapter that can be merged for zero inference overhead.</p>
+<p><strong>What does QLoRA add?</strong>
+Quantizes the frozen base to 4-bit (NF4) and trains LoRA adapters on top, backpropagating through the quantized weights. Cuts memory ~4x further — a 65–70B fine-tune fits one 48GB GPU with near-parity quality. The default recipe today.</p>
+<p><strong>When does fine-tuning actually beat prompting?</strong>
+When the behavior must hold across millions of calls where prompts drift (strict format/tone), when the task is narrow and repeated (classification with house rules, domain extraction), and when distilling a frontier model into a small one for 10x cost/latency wins. Only after prompting has been genuinely exhausted — prompt iteration is minutes, a fine-tune cycle is days.</p>
+<p><strong>How much data do you need?</strong>
+Quality over quantity: ~500–2,000 curated, deduplicated examples for style/format tasks; more for skill acquisition. Below a few hundred, few-shot prompting usually wins. Always split a held-out test set before training.</p>
+<p><strong>How do you know the fine-tune worked?</strong>
+Same eval set before and after: target-task metrics up, off-task/general metrics not down (catastrophic forgetting check), plus a live canary. No baseline, no claim.</p>
+<p><strong>What's distillation and when do you use it?</strong>
+Generate training pairs with a big teacher model, fine-tune a small student on them. Use when a narrow, high-volume route is proven on the frontier model and you want ~10x cheaper, faster serving at equivalent on-task quality. Mind provider terms on training from outputs.</p>
+<h2 id="production-concerns">Production concerns<a class="headerlink" href="#production-concerns" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>You own the model lifecycle now</strong>: a fine-tune pins you to a base-model snapshot. When the provider deprecates it (or the open-weight base is superseded), you re-run the pipeline — so the pipeline must be reproducible (versioned data, config, eval set), not a one-off notebook. Ties to deprecation discipline in <a href="../choosing-models/">choosing models</a>.</li>
+<li><strong>Regression surface widens</strong>: every retrain can silently regress an untested behavior. Gate deploys on the eval suite; canary the new adapter against live traffic. See <a href="../../07-production/evals-and-testing/">evals and testing</a>, <a href="../../07-production/reliability/">reliability</a>.</li>
+<li><strong>Serving</strong>: merged adapters = zero latency overhead, one artifact per task; unmerged multi-LoRA serving (vLLM) = one base model in memory, per-request adapter choice — the economical path for many tenants/tasks. See <a href="../open-source-self-hosting/">open source &amp; self-hosting</a>.</li>
+<li><strong>Cost shape</strong>: training is cheap (often tens of dollars of GPU time with QLoRA); the recurring costs are data curation, eval maintenance, and retrains. Hosted fine-tuning APIs also add a per-token inference premium over the base model. Broader levers: <a href="../../07-production/cost/">cost</a>.</li>
+<li><strong>Drift</strong>: the fine-tuned behavior is frozen while your domain moves. Monitor output-quality metrics in prod; schedule data refresh + retrain rather than waiting for user complaints. See <a href="../../07-production/observability/">observability</a>.</li>
+<li><strong>Composition gotcha</strong>: a model fine-tuned for terse structured output may get <em>worse</em> at consuming long RAG context or verbose reasoning. Eval the composed system (fine-tune + retrieval + prompt), not the model in isolation.</li>
+</ul>
+<h2 id="test-yourself">Test yourself<a class="headerlink" href="#test-yourself" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>A stakeholder says 'fine-tune the model on our Confluence export so it knows our product.' What do you recommend instead, and why mechanically?</summary>
+<p>Use RAG over the export: chunk, embed, retrieve, cite. Fine-tuning shifts response distributions with a few thousand gradient steps; it does not reliably store retrievable facts, gives no attribution, and goes stale the day after training — each refresh is a full retrain instead of an index upsert. Fine-tune later only if tone/format still fail given good retrieved context. Sequence: prompt → RAG → fine-tune → distill.</p>
+</details>
+<details class="question">
+<summary>Your LoRA triage model hits 99% on the training set after many epochs and 71% on the holdout. What happened, and what knobs do you turn?</summary>
+<p>Memorization / overfitting — loss driven toward zero on narrow pairs without generalizing. Mitigations: fewer epochs, lower LoRA rank, more diverse curated data (not more duplicates), stronger holdout discipline, early stopping on holdout metrics. Prefer 500–2,000 high-quality examples over 50K scraped near-duplicates. Re-check off-task metrics; aggressive overfit often harms generality too.</p>
+</details>
+<details class="question">
+<summary>Distillation looks perfect on schema validity but product says 'it misses nuance the big model had.' How do you diagnose?</summary>
+<p>The student may match surface format while under-fitting rare priority edge cases underrepresented in teacher pairs. Compare teacher vs student confusion matrices on the holdout; upsample hard tickets; raise student size one step; or keep a cascade — student first, escalate to frontier on low-confidence or low-frequency queues. Also verify the teacher labels themselves; distilling a biased teacher freezes the bias into the cheap path.</p>
+</details>
+<details class="question">
+<summary>Why is QLoRA the default recipe rather than full fine-tuning for a 70B-class base?</summary>
+<p>Full fine-tuning updates all weights and needs optimizer state ~2–4× model size — multi-GPU territory and a full copy per task. QLoRA freezes a 4-bit (NF4) base, trains small high-precision LoRA adapters (~0.1–1% params, rank often ~16), and fits a 65–70B-class fine-tune on a single ~48GB GPU with near-parity quality. Artifact stays a small swappable adapter. Full FT is rarely worth it for applied task adaptation.</p>
+</details>
+<details class="question">
+<summary>You merged a LoRA into the base and shipped. Two teams now need different tones on the same base model. What serving shape should you have used, and what is the cost of the merge decision?</summary>
+<p>Multi-LoRA serving keeps one base in memory and selects adapters per request (vLLM supports this) — economical for many tenants/tasks. Merge optimizes for zero adapter overhead and a single artifact, but forks the weights per tone: either multiple full models in memory or ping-pong reloads. Unmerge path: keep base + adapter artifacts versioned; route by tenant/task. Merge is fine for one stable route; multi-adapter platforms should not merge by default.</p>
+</details>
+<h2 id="go-deeper">Go deeper<a class="headerlink" href="#go-deeper" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation of Large Language Models (arXiv 2106.09685)</a> — the original paper; §4 has the method in two equations.</li>
+<li><a href="https://arxiv.org/abs/2305.14314">QLoRA: Efficient Finetuning of Quantized LLMs (arXiv 2305.14314)</a> — 4-bit NF4 + paged optimizers; why 65B fits on one GPU.</li>
+<li><a href="https://huggingface.co/docs/peft">Hugging Face PEFT documentation</a> — the standard library for LoRA/QLoRA adapters in practice.</li>
+<li><a href="https://unsloth.ai/docs">Unsloth docs</a> — fastest practical path to a local QLoRA fine-tune (~2x faster, ~70% less VRAM).</li>
+<li><a href="https://www.youtube.com/watch?v=t1caDsMzWBk">LoRA &amp; QLoRA Fine-tuning Explained In-Depth — Entry Point AI</a> — the go-to conceptual explainer, including rank/alpha intuition.</li>
+<li><a href="https://www.youtube.com/watch?v=PXWYUTMt-AU">LoRA: Low-Rank Adaptation of Large Language Models — Explained visually + PyTorch code from scratch — Umar Jamil</a> — the math and a from-scratch implementation.</li>
+</ul>
+<h2 id="where-this-connects">Where this connects<a class="headerlink" href="#where-this-connects" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../choosing-models/">Choosing models</a> — distillation targets a cheaper rung on the same ladder; route the student only where evals clear.</li>
+<li><a href="../open-source-self-hosting/">Open source &amp; self-hosting</a> — adapters need a serving stack; multi-LoRA on vLLM is the multi-task pattern.</li>
+<li><a href="../../04-rag/rag-pipeline/">The RAG pipeline</a> — knowledge stays in the index; fine-tunes supply behavior on top of retrieval.</li>
+<li><a href="../../07-production/evals-and-testing/">Evals and testing</a> — baseline → post-train → canary is the only honest proof the fine-tune worked.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../open-source-self-hosting/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Open Source &amp; Self-Hosting">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Open Source & Self-Hosting
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../09-multimodal/" class="md-footer__link md-footer__link--next" aria-label="Next: Multimodal">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Multimodal
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT licensed. Corrections and better sources welcome via issues and PRs.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/karthikreddy-7" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["announce.dismiss", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "content.code.copy", "content.tooltips", "search.suggest", "search.highlight", "search.share"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

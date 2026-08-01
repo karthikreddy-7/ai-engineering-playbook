@@ -1,0 +1,3755 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A zero-to-100 learning path for applied and agentic AI engineering — RAG, embeddings, vector search, agents, MCP, and the production engineering around them.">
+      
+      
+        <meta name="author" content="Karthik Reddy Basupally">
+      
+      
+        <link rel="canonical" href="https://karthikreddy-7.github.io/ai-engineering-playbook/06-mcp/mcp-protocol/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../building-mcp-servers/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>The MCP Protocol - AI Engineering Playbook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Space+Grotesk:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Space Grotesk";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#the-mcp-protocol" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+              <button class="md-banner__button md-icon" aria-label="Don't show this again">
+                
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+              </button>
+            
+            
+  <p>
+    A <strong>learning path</strong> for applied AI engineering — RAG, embeddings, agents, MCP,
+    and the production engineering around them. Corrections welcome on
+    <a href="https://github.com/karthikreddy-7/ai-engineering-playbook">GitHub</a>.
+  </p>
+
+          </div>
+          
+            <script>var el=document.querySelector("[data-md-component=announce]");if(el){var content=el.querySelector(".md-typeset");__md_hash(content.innerHTML)===__md_get("__announce")&&(el.hidden=!0)}</script>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="AI Engineering Playbook" class="md-header__button md-logo" aria-label="AI Engineering Playbook" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AI Engineering Playbook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              The MCP Protocol
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/karthikreddy-7/ai-engineering-playbook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    karthikreddy-7/ai-engineering-playbook
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="AI Engineering Playbook" class="md-nav__button md-logo" aria-label="AI Engineering Playbook" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    AI Engineering Playbook
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/karthikreddy-7/ai-engineering-playbook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    karthikreddy-7/ai-engineering-playbook
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../01-llm-fundamentals/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM Fundamentals
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    LLM Fundamentals
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/how-llms-work/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How LLMs Work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/tokens-and-context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokens & Context Windows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/sampling-and-determinism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sampling & Determinism
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/prompt-engineering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt Engineering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/structured-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structured Output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/llm-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/hallucination/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hallucination
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../02-embeddings-and-search/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embeddings & Search
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Embeddings & Search
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/embeddings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embeddings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/similarity-metrics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Similarity Metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/ann-indexes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ANN Indexes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/hybrid-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hybrid Search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/rerankers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rerankers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/embeddings-beyond-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embeddings Beyond RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../03-vector-databases/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vector Databases
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Vector Databases
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-vector-databases/landscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Landscape
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-vector-databases/filtering-and-metadata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Filtering & Metadata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-vector-databases/scaling-and-operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scaling & Operations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../04-rag/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RAG
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    RAG
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/rag-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The RAG Pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/ingestion-and-chunking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ingestion & Chunking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/retrieval-patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Retrieval Patterns
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/advanced-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/rag-evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RAG Evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/production-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../05-agents/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/agent-foundations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/tool-calling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool Calling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/agents-vs-workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents vs Workflows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/orchestration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orchestration & Memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/multi-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Agent Systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/agent-reliability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Reliability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    MCP
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The MCP Protocol
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The MCP Protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-intuition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The intuition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-it-exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why it exists
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-core-idea" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The core idea
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-actually-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it actually works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-flows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The flows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-worked-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A worked example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-drill-downs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common drill-downs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#production-concerns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Production concerns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test yourself
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#go-deeper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go deeper
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-this-connects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where this connects
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../building-mcp-servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../07-production/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Production
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/latency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Latency
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/cost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/reliability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reliability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/evals-and-testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evals & Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../08-model-landscape/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Landscape
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Model Landscape
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../08-model-landscape/choosing-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Choosing Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../08-model-landscape/open-source-self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open Source & Self-Hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../08-model-landscape/fine-tuning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fine-Tuning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../09-multimodal/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multimodal
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Multimodal
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../09-multimodal/multimodal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multimodal AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../10-system-design/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Design
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    System Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/how-to-answer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to Answer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-enterprise-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: Enterprise RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-document-qa-at-scale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: Document Q&A at Scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-semantic-code-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: Semantic Code Search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-customer-support-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: Customer Support Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-llm-gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: LLM Gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../11-rapid-fire/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rapid Fire
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rapid Fire
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/01-llm-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM Fundamentals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/02-embeddings-and-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embeddings & Search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/03-vector-databases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vector Databases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/04-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/05-agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/06-mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/07-production/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/08-model-landscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Landscape
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/09-multimodal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multimodal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/tradeoff-one-liners/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tradeoff One-Liners
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-intuition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The intuition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-it-exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why it exists
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-core-idea" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The core idea
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-actually-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it actually works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-flows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The flows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-worked-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A worked example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-drill-downs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common drill-downs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#production-concerns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Production concerns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test yourself
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#go-deeper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go deeper
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-this-connects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where this connects
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="the-mcp-protocol">The MCP Protocol<a class="headerlink" href="#the-mcp-protocol" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Client/host/server architecture, transports, tools vs resources vs prompts, lifecycle.</p>
+</blockquote>
+<div class="admonition info">
+<p class="admonition-title">Prerequisites</p>
+<ul>
+<li><a href="../../05-agents/tool-calling/">Tool Calling</a> — MCP is a distribution and lifecycle layer
+  <em>around</em> tool calling, not a replacement for how the model emits structured calls.</li>
+<li><a href="../../05-agents/agent-foundations/">Agent Foundations</a> — the agent loop is what mounts MCP
+  tools and consumes their results as observations.</li>
+<li><a href="../../05-agents/agent-reliability/">Agent Reliability</a> — human approval, tool hallucination,
+  and error compounding all apply once MCP tools enter the loop.</li>
+</ul>
+</div>
+<h2 id="the-intuition">The intuition<a class="headerlink" href="#the-intuition" title="Permanent link">&para;</a></h2>
+<p>Think of MCP the way USB-C works for peripherals. Before a common connector, every laptop brand
+needed a custom cable for every accessory — N devices × M accessories meant a drawer full of
+adapters. USB-C made each side implement one plug: any host talks to any device. MCP does the same
+for LLM applications and external capabilities. The host (Claude Desktop, an IDE, your agent
+product) is the laptop; each MCP server is a peripheral that exposes tools, documents, or prompt
+templates; the protocol is the shared plug and handshake.</p>
+<p>The critical subtlety is that the plug is <em>not</em> the same as the model’s native function-calling
+API. Function calling is how the model <em>asks</em> for a tool inside one vendor’s chat API. MCP is how
+the <em>application</em> discovers, connects to, and talks to tool providers that may live in other
+processes or on other machines. Once the host has a tool list from MCP, it usually flattens those
+definitions into ordinary function-calling schemas for the model. The model still never speaks
+JSON-RPC directly.</p>
+<div class="admonition tip">
+<p class="admonition-title">Key insight</p>
+<p>MCP standardizes the <strong>boundary between app and tool provider</strong> (discovery, transport,
+lifecycle, capability negotiation). It does not replace model-side function calling — it feeds
+it. The N×M integration problem collapses to N+M only when both sides speak the same protocol.</p>
+</div>
+<h2 id="why-it-exists">Why it exists<a class="headerlink" href="#why-it-exists" title="Permanent link">&para;</a></h2>
+<p>Without a shared protocol, every AI product reinvents connectors.</p>
+<ol>
+<li><strong>The integration matrix explodes.</strong> N applications each needing custom adapters to M tools
+   means N×M bespoke integrations — five agent apps × Jira, GitHub, Postgres, Slack is twenty
+   adapters, twenty auth stories, twenty places to fix the same bug.</li>
+<li><strong>Runtime discovery is hard.</strong> Hard-coded function lists in each app cannot pick up a new
+   server shipped by another team, or tools that appear and disappear during a session.</li>
+<li><strong>Trust and isolation need a process boundary.</strong> In-process tool functions share memory and
+   credentials with the host. Separate server processes (local subprocess or remote) give the host
+   a place to enforce consent, sandboxing, and per-server sessions.</li>
+<li><strong>Transports differ by deployment.</strong> A filesystem server on the developer’s laptop wants
+   stdin/stdout with no network surface; a multi-tenant ticket service wants HTTP, sessions, and
+   OAuth. One protocol must cover both without forking the conceptual model.</li>
+<li><strong>The protocol must evolve without breaking the world.</strong> Optional capabilities and date-based
+   version negotiation let features ship incrementally — sampling, elicitation, list-changed
+   notifications — without forcing every client and server to upgrade on the same day.</li>
+</ol>
+<p>Plain function calling loses on reuse and third-party supply: it is the right choice <em>inside</em> one
+app you fully own. Custom REST or gRPC bridges lose on interoperability — every host reimplements
+discovery, lifecycle, and error semantics. MCP is the USB-C / Language Server Protocol move for
+this domain: write the server once; any MCP host can use it.</p>
+<h2 id="the-core-idea">The core idea<a class="headerlink" href="#the-core-idea" title="Permanent link">&para;</a></h2>
+<p>The Model Context Protocol (MCP) is an open standard, released by Anthropic in November 2024, that
+standardizes how LLM applications connect to external tools and data. The problem it solves is the
+integration matrix: N AI applications each needing custom connectors to M tools means N×M bespoke
+integrations. With a shared protocol, each app implements MCP once and each tool exposes MCP once —
+N+M implementations, and any client can talk to any server. It's the same move USB-C or the Language
+Server Protocol made for their domains.</p>
+<p>Architecturally there are three roles, and the host/client distinction is the one that is easy to
+get wrong. The <strong>host</strong> is the LLM application itself (Claude Desktop, an IDE, your agent product): it
+owns the conversation, the model, consent UI, and security policy. The host spawns one <strong>client</strong>
+per server connection — a protocol adapter object living inside the host process that maintains a
+1:1 stateful session with one <strong>server</strong>. The server is a separate process (local or remote) that
+exposes capabilities. So a host with three integrations runs three clients talking to three servers.
+This isolation is deliberate: servers never see the whole conversation and can't see into each
+other; the host aggregates context and enforces boundaries.</p>
+<p>Servers expose three primitives, distinguished by who controls invocation: <strong>tools</strong> are
+model-controlled (the LLM decides to call them — executable actions with JSON Schema inputs),
+<strong>resources</strong> are application-controlled (the host decides which documents/data to inject as
+context), and <strong>prompts</strong> are user-controlled (templates a user explicitly picks, like slash
+commands). Clients expose primitives back to servers too — <strong>sampling</strong> (server asks the host's LLM
+to complete something, so servers don't need their own API keys), <strong>roots</strong> (filesystem scope), and
+<strong>elicitation</strong> (server requests structured input from the user mid-operation).</p>
+<p>Messages are JSON-RPC 2.0 over one of two standard transports: <strong>stdio</strong> for local subprocess
+servers, and <strong>Streamable HTTP</strong> for remote ones. A session starts with an <code>initialize</code> handshake
+that negotiates protocol version and capabilities, so both sides know exactly which optional
+features are on the table.</p>
+<h2 id="how-it-actually-works">How it actually works<a class="headerlink" href="#how-it-actually-works" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    HOST["Host&lt;br/&gt;LLM app + policy"] --&gt; C1["Client A"]
+    HOST --&gt; C2["Client B"]
+    HOST --&gt; C3["Client C"]
+    C1 --&gt; S1["Server A&lt;br/&gt;stdio"]
+    C2 --&gt; S2["Server B&lt;br/&gt;HTTP"]
+    C3 --&gt; S3["Server C&lt;br/&gt;HTTP"]
+    HOST --&gt; MODEL["Model&lt;br/&gt;function calling"]
+    MODEL --&gt;|"tool_use"| HOST
+    HOST --&gt;|"tools/call via client"| C1
+
+    classDef primary fill:#4C5BD4,stroke:#3644B0,color:#ffffff,stroke-width:2px
+    classDef support fill:#E8EAF8,stroke:#4C5BD4,color:#22242E,stroke-width:1px
+    classDef store   fill:#FFF4E6,stroke:#D08A2C,color:#22242E,stroke-width:1px
+    classDef danger  fill:#FDECEC,stroke:#C0453F,color:#22242E,stroke-width:1px
+    class HOST,MODEL primary
+    class C1,C2,C3 support
+    class S1,S2,S3 store</code></pre>
+<p><strong>Wire format.</strong> Everything is JSON-RPC 2.0, UTF-8: requests (have <code>id</code>, expect a response),
+responses (<code>result</code> or <code>error</code> with matching <code>id</code>), and notifications (no <code>id</code>, no reply). Methods
+are namespaced: <code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>, <code>resources/read</code>, <code>prompts/get</code>,
+<code>notifications/initialized</code>, <code>notifications/tools/list_changed</code>. A tool call:</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span><span class="nt">&quot;jsonrpc&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2.0&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;method&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;tools/call&quot;</span><span class="p">,</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w"> </span><span class="nt">&quot;params&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;get_weather&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;arguments&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;city&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Hyderabad&quot;</span><span class="p">}}}</span>
+</span></code></pre></div>
+<p>The result carries a <code>content</code> array (text/image/resource blocks), optional <code>structuredContent</code>
+matching the tool's declared <code>outputSchema</code>, and <code>isError</code> — tool execution failures are in-band
+results (so the model can read the error and self-correct), while protocol failures (unknown method,
+invalid params) are JSON-RPC errors with codes like <code>-32601</code>/<code>-32602</code>.</p>
+<p><strong>Lifecycle.</strong> Three phases. (1) <em>Initialization</em>: client sends <code>initialize</code> with
+<code>protocolVersion</code> (a date string, e.g. <code>"2025-11-25"</code>), its <code>capabilities</code>, and <code>clientInfo</code>; server
+replies with the agreed version, its own capabilities, <code>serverInfo</code>, and optional <code>instructions</code>;
+client then fires the <code>notifications/initialized</code> notification. Version negotiation: client sends
+its latest supported version; if the server supports it, it echoes it back, otherwise it proposes
+its own latest, and the client disconnects if incompatible. (2) <em>Operation</em>: both sides may only use
+negotiated capabilities — e.g. a server that didn't declare <code>tools.listChanged</code> must not emit that
+notification; a server can only request sampling if the client declared it. (3) <em>Shutdown</em>: no
+protocol message — stdio closes stdin then escalates SIGTERM→SIGKILL; HTTP just closes connections.</p>
+<p><strong>Capability negotiation</strong> is what lets the protocol evolve without breaking: servers declare
+<code>tools</code>, <code>resources</code> (with <code>subscribe</code>, <code>listChanged</code> sub-flags), <code>prompts</code>, <code>logging</code>,
+<code>completions</code>; clients declare <code>sampling</code>, <code>roots</code>, <code>elicitation</code>. Features are additive and opt-in.</p>
+<div class="admonition tip">
+<p class="admonition-title">Key insight</p>
+<p>After <code>initialize</code>, both sides must treat capability flags as a <strong>contract</strong>, not a wishlist.
+Emitting <code>notifications/tools/list_changed</code> without having declared <code>tools.listChanged</code>, or
+calling <code>sampling/createMessage</code> when the client never advertised sampling, is a protocol
+violation — hosts and servers that ignore this create silent half-features that only fail in
+mixed-version fleets.</p>
+</div>
+<p><strong>stdio transport.</strong> Client launches the server as a subprocess. Newline-delimited JSON-RPC on
+stdin/stdout — messages must not contain embedded newlines, and the server must write <em>nothing</em>
+non-protocol to stdout (a stray <code>print()</code> corrupts the stream — the classic first bug). Logging
+goes to stderr.</p>
+<p><strong>Streamable HTTP transport.</strong> One endpoint (e.g. <code>/mcp</code>) handling POST and GET. Every
+client→server message is a POST; the server answers with either a single <code>application/json</code> response
+or upgrades to a <code>text/event-stream</code> SSE stream, on which it can push progress notifications and
+server→client requests before the final response. A client may also GET to open a standing SSE
+stream for unsolicited server messages. Sessions are optional: the server may return an
+<code>MCP-Session-Id</code> header at initialize, which the client echoes on every request; the client must
+also send <code>MCP-Protocol-Version</code> on every request post-negotiation. Streams are resumable — SSE
+event IDs act as per-stream cursors, and a client reconnects with <code>Last-Event-ID</code> to get missed
+messages replayed.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common misconception</p>
+<p>Session IDs are <strong>not</strong> authentication. The spec forbids treating <code>Mcp-Session-Id</code> as proof of
+identity. They bind resumable streams and optional server-side state; credentials (or the
+absence of a network attack surface for stdio) are a separate concern. Predictable session IDs
+enable hijacking via resumable streams even when the attacker cannot forge auth tokens.</p>
+</div>
+<p><strong>Transport history (worth understanding one level down).</strong> 2024-11-05 shipped "HTTP+SSE": two endpoints, a
+mandatory long-lived SSE connection, no resumability — painful behind load balancers and
+serverless. 2025-03-26 replaced it with Streamable HTTP: one endpoint, plain request/response when
+streaming isn't needed, optional sessions, resumable streams. HTTP+SSE is deprecated but detectable
+for backwards compatibility (new clients POST <code>initialize</code> first; on 4xx they fall back to GET
+expecting the old <code>endpoint</code> event). Spec revisions since: 2025-06-18 (OAuth resource-server model,
+structured tool output, elicitation), 2025-11-25 (current stable: OpenID Connect discovery, URL
+elicitation, experimental tasks for durable long-running requests). A 2026-07-28 release is landing
+now whose headline is a <strong>stateless core</strong>: the initialize handshake and session header move into
+per-request <code>_meta</code>, so any server instance behind a round-robin load balancer can serve any request
+— fixing the sticky-session scaling pain of stateful Streamable HTTP.</p>
+<p>On <a href="../../#the-running-example">the governed enterprise platform</a>, agent mode typically mounts
+several MCP servers (ticketing, internal docs, write-capable ops tools) under a host that owns
+consent UI and model access through the gateway. The protocol is what keeps those servers isolated
+from each other while the host still presents a unified tool surface to the model.</p>
+<h2 id="the-flows">The flows<a class="headerlink" href="#the-flows" title="Permanent link">&para;</a></h2>
+<p>These are the operational sequences to hold in your head. Each is a named path you can trace on the
+wire.</p>
+<table>
+<thead>
+<tr>
+<th>Flow</th>
+<th>Sequence</th>
+<th>When it applies</th>
+<th>What breaks it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Initialize / capability negotiation</strong></td>
+<td>Client <code>initialize</code> with <code>protocolVersion</code>, <code>capabilities</code>, <code>clientInfo</code> → server response with negotiated version, server capabilities, <code>serverInfo</code> (+ optional <code>instructions</code>) → client <code>notifications/initialized</code></td>
+<td>Every new connection, before any tool traffic</td>
+<td>Incompatible versions (client must disconnect); using undeclared capabilities later; on HTTP, missing <code>MCP-Protocol-Version</code> / session header after negotiation</td>
+</tr>
+<tr>
+<td><strong>Tool discovery</strong></td>
+<td>Client <code>tools/list</code> (optionally paginated) → server returns name, description, <code>inputSchema</code>, optional <code>outputSchema</code> → host flattens into model tool definitions</td>
+<td>After init; again after <code>list_changed</code></td>
+<td>Mounting every server’s full catalog into one prompt (token bloat + worse tool selection); schema drift without re-list</td>
+</tr>
+<tr>
+<td><strong>Tool invocation</strong></td>
+<td>Model emits function call → host maps to server → client <code>tools/call</code> → result with <code>content</code> / optional <code>structuredContent</code> / <code>isError</code> → host returns as tool result to model</td>
+<td>Model-controlled actions with side effects or external data</td>
+<td>Treating tool failures as JSON-RPC errors (model never sees them); unbounded result payloads; no progress/cancel for long ops</td>
+</tr>
+<tr>
+<td><strong>Notification / change path</strong></td>
+<td>Server that declared <code>tools.listChanged</code> emits <code>notifications/tools/list_changed</code> → client re-fetches <code>tools/list</code> (same pattern for prompts/resources; resources may also <code>subscribe</code> → <code>notifications/resources/updated</code>)</td>
+<td>Hot-reload of tool surfaces without reconnect</td>
+<td>Emitting change notifications without the capability flag; rug-pull description swaps without host pinning/diff UI</td>
+</tr>
+<tr>
+<td><strong>Shutdown</strong></td>
+<td>No protocol teardown message — stdio: close stdin, then SIGTERM→SIGKILL; HTTP: close connections / drop session</td>
+<td>Process exit, host unload, idle teardown</td>
+<td>Stray stdout after partial close on stdio; assuming graceful <code>shutdown</code> RPC exists</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Happy path (stdio, one tool call) in order:</strong></p>
+<ol>
+<li>Host launches server subprocess; client opens newline-delimited JSON-RPC on stdin/stdout.</li>
+<li>Initialize + capability negotiation complete; <code>notifications/initialized</code> sent.</li>
+<li>Client calls <code>tools/list</code>; host injects schemas into the next model request.</li>
+<li>Model returns a structured tool call; host dispatches <code>tools/call</code> with matching <code>id</code>.</li>
+<li>Server returns in-band result (<code>isError: false</code> or <code>true</code>); host appends tool result; loop continues.</li>
+<li>On unload: stdin closed; process signaled if needed.</li>
+</ol>
+<p><strong>Failure branches worth designing for:</strong> version mismatch at step 2 (disconnect, surface a clear
+host error); unknown tool name at step 4 (JSON-RPC protocol error to the client — model does not
+see it unless the host translates); handler exception at step 5 (<code>isError: true</code> with guidance so
+the model can self-correct); network drop mid-SSE on HTTP (reconnect with <code>Last-Event-ID</code> if the
+stream was resumable).</p>
+<h2 id="a-worked-example">A worked example<a class="headerlink" href="#a-worked-example" title="Permanent link">&para;</a></h2>
+<p>Consider <a href="../../#the-running-example">the governed enterprise platform</a> mounting a remote
+<strong>ticket search</strong> MCP server over Streamable HTTP for an employee query:</p>
+<blockquote>
+<p><em>"Show open Sev1 tickets for the London warehouse."</em></p>
+</blockquote>
+<p><strong>1. Connection lifecycle (illustrative timings).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Wire / header</th>
+<th>Approx. cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST <code>initialize</code></td>
+<td>Body: <code>protocolVersion: "2025-11-25"</code>, client caps include nothing exotic; response: server caps <code>{ tools: { listChanged: true } }</code>, <code>MCP-Session-Id: sess_9f3a…</code>, <code>serverInfo.name: ticket-server</code></td>
+<td>~80–150 ms RTT + handshake</td>
+</tr>
+<tr>
+<td>Notification</td>
+<td>Client POST <code>notifications/initialized</code> → 202 Accepted</td>
+<td>~20–40 ms</td>
+</tr>
+<tr>
+<td>Discovery</td>
+<td><code>tools/list</code> → one tool <code>search_tickets</code> with ~120-token description + JSON Schema (~400–600 tokens once injected into the model prompt)</td>
+<td>~50–100 ms</td>
+</tr>
+<tr>
+<td>Model turn</td>
+<td>Host sends chat + tool defs; model emits function call <code>search_tickets({site:"LON-WH", severity:"Sev1", status:"open"})</code></td>
+<td>model latency (hundreds of ms–seconds)</td>
+</tr>
+<tr>
+<td>Invocation</td>
+<td><code>tools/call</code> id=7; server may SSE progress if the DB is slow; final result ~15 tickets ≈ 400–800 tokens of JSON in <code>content</code></td>
+<td>~100–300 ms tool + network</td>
+</tr>
+<tr>
+<td>Next model turn</td>
+<td>Host returns tool result; model answers in prose</td>
+<td>another model turn</td>
+</tr>
+</tbody>
+</table>
+<p><strong>2. What the <code>tools/call</code> request looks like (shape, abbreviated):</strong></p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span><span class="nt">&quot;jsonrpc&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2.0&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;method&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;tools/call&quot;</span><span class="p">,</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w"> </span><span class="nt">&quot;params&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;search_tickets&quot;</span><span class="p">,</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">            </span><span class="nt">&quot;arguments&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;site&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;LON-WH&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;severity&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Sev1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;open&quot;</span><span class="p">}}}</span>
+</span></code></pre></div>
+<p><strong>3. Two error layers, deliberately different:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>Wire shape</th>
+<th>Who sees it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Typo method <code>tool/call</code></td>
+<td>JSON-RPC <code>error</code> code <code>-32601</code></td>
+<td>Client / host only</td>
+</tr>
+<tr>
+<td>Valid call, <code>limit</code> over max</td>
+<td>Result with <code>isError: true</code>, text <code>"limit must be ≤ 100"</code></td>
+<td>Model (can retry)</td>
+</tr>
+<tr>
+<td>Handler throws</td>
+<td>Same in-band <code>isError: true</code> path (not a protocol error)</td>
+<td>Model</td>
+</tr>
+</tbody>
+</table>
+<p><strong>4. Mid-session tool surface change:</strong> ops deploys a new <code>search_tickets_v2</code>. Server emits
+<code>notifications/tools/list_changed</code>; client re-lists; host refreshes model tool defs on the next
+request (~one extra RTT, schemas may grow by a few hundred tokens).</p>
+<div class="admonition warning">
+<p class="admonition-title">What omitted stages look like in production</p>
+<ul>
+<li><strong>Skip initialize / capability discipline</strong> — clients assume <code>listChanged</code> and hang waiting
+  for notifications that never come; or servers emit them and clients ignore them.</li>
+<li><strong>Skip discovery refresh</strong> — model keeps calling a renamed tool; host gets protocol errors;
+  user sees a broken agent with no clear cause.</li>
+<li><strong>Collapse tool errors into protocol errors</strong> — model never reads <code>"limit must be ≤ 100"</code>;
+  it either loops or gives up instead of self-correcting.</li>
+<li><strong>Mount every internal server’s full catalog</strong> — tens of servers × dozens of tools floods
+  the context window and measurably hurts tool-selection accuracy.</li>
+<li><strong>Treat session ID as auth on HTTP</strong> — predictable or leaked IDs let attackers inject events
+  on resumable streams; real auth belongs in OAuth (see
+  <a href="../building-mcp-servers/">Building MCP Servers</a>).</li>
+</ul>
+</div>
+<h2 id="common-drill-downs">Common drill-downs<a class="headerlink" href="#common-drill-downs" title="Permanent link">&para;</a></h2>
+<p>These are the questions a careful engineer asks one level down — the details that separate a
+working sketch from a production integration.</p>
+<p><strong>What problem does MCP solve that function calling doesn't?</strong>
+Function calling defines how a model <em>requests</em> a call within one API; the app author still writes
+every integration. MCP standardizes the boundary between app and tool provider: N×M custom
+integrations become N+M protocol implementations, tools are discoverable at runtime
+(<code>tools/list</code>), and one server works across Claude Desktop, IDEs, and your own agent unchanged.</p>
+<p><strong>Host vs client vs server?</strong>
+Host = the LLM application; owns the model, conversation, consent, and policy. Client = a
+per-connection protocol object inside the host, 1:1 with one server. Server = the external process
+exposing tools/resources/prompts. One host, many clients, each to one server; servers are isolated
+from each other and from the conversation.</p>
+<p><strong>Tools vs resources vs prompts — why three primitives?</strong>
+Different invocation authority. Tools: model-controlled, executable, side-effecting. Resources:
+application-controlled context data addressed by URI, read not executed. Prompts: user-controlled
+templates explicitly invoked. Collapsing them into "just tools" loses the consent model — a host
+can auto-inject resources but require human approval for tool calls.</p>
+<p><strong>What is sampling and why does it exist?</strong>
+A server→client request (<code>sampling/createMessage</code>) asking the host's LLM to generate a completion.
+The server gets intelligence without embedding an API key or model dependency; the host keeps
+control (model choice, human-in-the-loop review, billing). Inverts the usual direction — proof that
+MCP is bidirectional, not client-server RPC.</p>
+<p><strong>Walk through what happens on the wire when a session starts.</strong>
+<code>initialize</code> request (protocolVersion, capabilities, clientInfo) → server response (negotiated
+version, its capabilities, serverInfo) → <code>notifications/initialized</code> from client. Only pings are
+allowed before the response; then normal operation typically opens with <code>tools/list</code>. On HTTP the
+initialize response may also set <code>MCP-Session-Id</code>, echoed on all later requests along with
+<code>MCP-Protocol-Version</code>.</p>
+<p><strong>Why did Streamable HTTP replace HTTP+SSE?</strong>
+Old transport forced a permanently open SSE connection on a second endpoint: no resumability, poor
+fit for serverless and load-balanced deployments, connection overhead even for simple
+request/response servers. Streamable HTTP uses one endpoint, streams only when needed, adds
+optional sessions and <code>Last-Event-ID</code> resumption. The 2026 revision goes further — fully stateless
+requests so plain round-robin scaling works.</p>
+<p><strong>A request is a JSON-RPC notification vs request — what's the difference and where does it matter?</strong>
+Requests carry an <code>id</code> and demand a response; notifications don't and can't be replied to.
+<code>initialized</code>, <code>cancelled</code>, progress, and <code>list_changed</code> are notifications. Over Streamable HTTP the
+distinction is visible: notifications POST → 202 Accepted, requests POST → JSON body or SSE stream.</p>
+<p><strong>How does a client learn a server's tools changed at runtime?</strong>
+Server declares <code>tools.listChanged</code> capability, emits <code>notifications/tools/list_changed</code>, client
+re-fetches <code>tools/list</code>. Same pattern for prompts and resources; resources additionally support
+per-URI <code>subscribe</code>/<code>notifications/resources/updated</code>.</p>
+<p><strong>How do MCP errors reach the model?</strong>
+Two layers. Protocol errors (JSON-RPC <code>error</code>: bad method/params) target the client — the model
+never sees them. Tool <em>execution</em> errors return a normal result with <code>isError: true</code> and the error
+text in <code>content</code>, deliberately, so the model can read the failure and retry with corrected
+arguments.</p>
+<h2 id="production-concerns">Production concerns<a class="headerlink" href="#production-concerns" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Stateful sessions don't horizontally scale by default.</strong> <code>Mcp-Session-Id</code> pins logical state to
+  a server instance; behind a load balancer you need sticky routing or a shared session store
+  (Redis) — this operational pain is exactly what the 2026 stateless revision removes. Until then:
+  keep remote servers stateless where possible and treat sessions as optional. See also
+  <a href="../../07-production/reliability/">Reliability</a> for timeouts, cancellation, and fallback patterns
+  around remote tool hops.</li>
+<li><strong>Session security.</strong> Session IDs must be cryptographically random and are <em>not</em> authentication —
+  the spec forbids using sessions for auth. Predictable IDs enable hijacking: an attacker who
+  guesses one can inject events that reach the victim's client via resumable streams. Full auth
+  design for remote servers is in <a href="../building-mcp-servers/">Building MCP Servers</a> and
+  <a href="../../07-production/security/">Security</a>.</li>
+<li><strong>DNS rebinding.</strong> HTTP servers must validate <code>Origin</code> (403 on mismatch) and bind localhost
+  servers to 127.0.0.1, not 0.0.0.0 — otherwise a malicious webpage can drive a local MCP server.</li>
+<li><strong>Context-window cost.</strong> Every connected server's tool definitions are serialized into the model
+  prompt. Tens of servers × dozens of tools bloats tokens and measurably degrades tool-selection
+  accuracy; production hosts filter, namespace, or dynamically load toolsets rather than mounting
+  everything. Token accounting and caching sit in <a href="../../07-production/cost/">Cost</a>.</li>
+<li><strong>Latency.</strong> stdio is in-machine and effectively free; remote HTTP adds a network round trip per
+  tool call inside an agent loop that already pays model latency per step. Long operations should
+  stream progress notifications (which can reset client timeouts) — clients must enforce a hard
+  timeout ceiling regardless and cancel via <code>notifications/cancelled</code>. Budget tool hops under
+  <a href="../../07-production/latency/">Latency</a>.</li>
+<li><strong>Version skew.</strong> Clients and servers in the wild span 2024-11-05 through 2025-11-25.
+  Date-based versioning plus capability flags make this survivable, but you must handle a server
+  that negotiates down, and HTTP servers assume <code>2025-03-26</code> when no version header arrives.</li>
+<li><strong>Trust boundary.</strong> Every server you mount is code with real permissions. Tool descriptions enter
+  the prompt, so a malicious server can attempt prompt injection through them; hosts mitigate with
+  consent-per-tool-call UI, allowlists, and sandboxing local servers (full treatment in
+  <a href="../building-mcp-servers/">building-mcp-servers.md</a>).</li>
+</ul>
+<h2 id="test-yourself">Test yourself<a class="headerlink" href="#test-yourself" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>A host mounts three MCP servers. After initialize, the model calls a tool that only exists on server B — but the host routes the call to server A. What went wrong in the architecture, and what should the host have done at discovery time?</summary>
+<p>The host/client/server model is 1:1: each client speaks only to its server. Tool names from
+different servers can collide (<code>search</code>, <code>get_status</code>). The host must namespace or otherwise
+disambiguate at discovery — e.g. prefix with server identity — and maintain a routing table from
+the names it shows the model back to the correct client. Routing a B-only tool to client A yields
+either a protocol error (unknown tool) or, worse, a wrong server’s tool with the same name.
+Discovery is not just <code>tools/list</code> once; it is <em>inventory + naming + routing policy</em> owned by
+the host, which is also where consent and allowlists live.</p>
+</details>
+<details class="question">
+<summary>You see JSON-RPC error <code>-32602</code> (invalid params) on a <code>tools/call</code> in host logs, but the model keeps arguing that the ticket search 'failed mysteriously.' Diagnose the layering bug.</summary>
+<p>Protocol errors terminate at the client/host — they never become model-visible tool results.
+Invalid params at the JSON-RPC layer often means the host constructed a bad request, the tool
+name is wrong, or the framing is malformed — not that the ticket DB returned empty. The model
+only self-corrects on in-band <code>isError: true</code> results with text in <code>content</code>. Fix: map only true
+<em>execution</em> failures into tool results with guidance; surface protocol failures as host/runtime
+errors (retry logic, telemetry, user-facing system message), not as silent model context. If the
+model must react, the host has to <em>translate</em> the protocol failure into an explicit tool-result
+or assistant-visible status — that translation is deliberate, not automatic.</p>
+</details>
+<details class="question">
+<summary>A remote MCP deployment works in staging with one replica but flakes under load with sticky sessions disabled. Initialize succeeds; later <code>tools/call</code> returns unknown session. What design assumption broke, and what are the two remediation paths?</summary>
+<p>Stateful Streamable HTTP with <code>Mcp-Session-Id</code> pins logical session state to the instance that
+handled initialize. Without sticky routing or a shared session store, the next request hits a
+different replica that does not recognize the session. Remediation path 1: sticky load balancing
+or Redis-backed session state. Path 2: prefer stateless request handling (SDK stateless HTTP
+modes; the 2026-07-28 direction moves handshake/session into per-request <code>_meta</code> so round-robin
+works). Until stateless is universal, treat sessions as optional operational cost — do not assume
+they scale for free.</p>
+</details>
+<details class="question">
+<summary>Why is collapsing resources into tools a consent-model regression, even if the model could 'just call read_document'?</summary>
+<p>Tools are model-controlled and usually side-effect-capable in the host’s approval UX; resources
+are application-controlled reads the host injects as context without implying the model chose
+an action. If everything is a tool, either the host over-prompts for approval on every document
+read (UX death) or it auto-approves a broad tool surface (security death). The three primitives
+encode <em>who decides</em>: model (tools), app (resources), user (prompts). That split is how a host
+can auto-attach a policy PDF while still requiring human approval for <code>create_ticket</code> or
+<code>run_migration</code>.</p>
+</details>
+<details class="question">
+<summary>A local stdio server logs with print() for debugging and 'randomly' fails to parse on the client. Why is this failure mode structural, not flaky?</summary>
+<p>stdio framing is newline-delimited JSON-RPC on stdout. Any non-protocol write — print, library
+banners, progress bars — injects bytes into the stream and desynchronizes the parser. The
+failures look intermittent because they depend on code paths that log. The structural rule:
+protocol on stdout only; logs on stderr (or the logging capability). This is the classic first
+production bug for local servers and is why "it works in my terminal when I run the binary by
+hand" is not a valid MCP test — hand runs do not share the client's strict framing.</p>
+</details>
+<h2 id="go-deeper">Go deeper<a class="headerlink" href="#go-deeper" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://modelcontextprotocol.io/specification/2025-11-25">MCP Specification (2025-11-25)</a> — the authoritative spec; start with
+  <a href="https://modelcontextprotocol.io/specification/2025-11-25/architecture">Architecture</a>,
+  <a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle">Lifecycle</a>, and
+  <a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/transports">Transports</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-11-25/changelog">Spec changelog</a> — what changed per revision; useful for the version-history question</li>
+<li><a href="https://blog.modelcontextprotocol.io/posts/2026-07-28-release-candidate/">The 2026-07-28 release candidate</a> — the stateless-core redesign, extensions framework, tasks</li>
+<li><a href="https://www.anthropic.com/news/model-context-protocol">Anthropic's MCP announcement</a> — the original framing of the N×M problem (Nov 2024)</li>
+<li><a href="https://github.com/modelcontextprotocol/python-sdk">MCP Python SDK</a> — official SDK; reading its transport code is the fastest way to internalize the wire protocol</li>
+<li><a href="https://www.youtube.com/watch?v=kQmXtrmQ5Zg">Building Agents with Model Context Protocol — Full Workshop with Mahesh Murag of Anthropic — AI Engineer</a> — the canonical deep walkthrough by MCP's co-creator team</li>
+<li><a href="https://www.youtube.com/watch?v=7j_NE6Pjv-E">Model Context Protocol (MCP), clearly explained (why it matters) — Greg Isenberg</a> — widely-shared conceptual explainer of the why</li>
+</ul>
+<h2 id="where-this-connects">Where this connects<a class="headerlink" href="#where-this-connects" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../building-mcp-servers/">Building MCP Servers</a> — once the wire protocol is clear, the next
+  problem is implementing tools, choosing stdio vs HTTP, and getting remote OAuth right.</li>
+<li><a href="../../05-agents/tool-calling/">Tool Calling</a> — how the host presents MCP-discovered schemas to
+  the model and handles parallel calls and tool-result errors inside the agent loop.</li>
+<li><a href="../../07-production/security/">Security</a> — prompt injection via tool descriptions and results,
+  and why untrusted servers are code inside your decision loop.</li>
+<li><a href="../../10-system-design/design-llm-gateway/">Design: LLM Gateway</a> — governed model access pairs
+  naturally with governed tool access; the same quotas, audit, and policy instincts apply.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: MCP">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                MCP
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../building-mcp-servers/" class="md-footer__link md-footer__link--next" aria-label="Next: Building MCP Servers">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Building MCP Servers
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT licensed. Corrections and better sources welcome via issues and PRs.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/karthikreddy-7" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["announce.dismiss", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "content.code.copy", "content.tooltips", "search.suggest", "search.highlight", "search.share"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

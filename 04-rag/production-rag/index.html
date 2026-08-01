@@ -1,0 +1,3669 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A zero-to-100 learning path for applied and agentic AI engineering — RAG, embeddings, vector search, agents, MCP, and the production engineering around them.">
+      
+      
+        <meta name="author" content="Karthik Reddy Basupally">
+      
+      
+        <link rel="canonical" href="https://karthikreddy-7.github.io/ai-engineering-playbook/04-rag/production-rag/">
+      
+      
+        <link rel="prev" href="../rag-evaluation/">
+      
+      
+        <link rel="next" href="../../05-agents/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Production RAG - AI Engineering Playbook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Space+Grotesk:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Space Grotesk";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#production-rag" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+              <button class="md-banner__button md-icon" aria-label="Don't show this again">
+                
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+              </button>
+            
+            
+  <p>
+    A <strong>learning path</strong> for applied AI engineering — RAG, embeddings, agents, MCP,
+    and the production engineering around them. Corrections welcome on
+    <a href="https://github.com/karthikreddy-7/ai-engineering-playbook">GitHub</a>.
+  </p>
+
+          </div>
+          
+            <script>var el=document.querySelector("[data-md-component=announce]");if(el){var content=el.querySelector(".md-typeset");__md_hash(content.innerHTML)===__md_get("__announce")&&(el.hidden=!0)}</script>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="AI Engineering Playbook" class="md-header__button md-logo" aria-label="AI Engineering Playbook" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AI Engineering Playbook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Production RAG
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/karthikreddy-7/ai-engineering-playbook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    karthikreddy-7/ai-engineering-playbook
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="AI Engineering Playbook" class="md-nav__button md-logo" aria-label="AI Engineering Playbook" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    AI Engineering Playbook
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/karthikreddy-7/ai-engineering-playbook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    karthikreddy-7/ai-engineering-playbook
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../01-llm-fundamentals/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM Fundamentals
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    LLM Fundamentals
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/how-llms-work/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How LLMs Work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/tokens-and-context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokens & Context Windows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/sampling-and-determinism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sampling & Determinism
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/prompt-engineering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt Engineering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/structured-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structured Output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/llm-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/hallucination/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hallucination
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../02-embeddings-and-search/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embeddings & Search
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Embeddings & Search
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/embeddings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embeddings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/similarity-metrics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Similarity Metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/ann-indexes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ANN Indexes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/hybrid-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hybrid Search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/rerankers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rerankers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/embeddings-beyond-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embeddings Beyond RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../03-vector-databases/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vector Databases
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Vector Databases
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-vector-databases/landscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Landscape
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-vector-databases/filtering-and-metadata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Filtering & Metadata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-vector-databases/scaling-and-operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scaling & Operations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RAG
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    RAG
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The RAG Pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ingestion-and-chunking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ingestion & Chunking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../retrieval-patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Retrieval Patterns
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rag-evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RAG Evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production RAG
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-intuition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The intuition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-it-exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why it exists
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-core-idea" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The core idea
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-actually-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it actually works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-flows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The flows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-worked-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A worked example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#production-concerns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Production concerns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-drill-downs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common drill-downs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test yourself
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#go-deeper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go deeper
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-this-connects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where this connects
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../05-agents/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/agent-foundations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/tool-calling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool Calling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/agents-vs-workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents vs Workflows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/orchestration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orchestration & Memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/multi-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Agent Systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/agent-reliability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Reliability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../06-mcp/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    MCP
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-mcp/mcp-protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The MCP Protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-mcp/building-mcp-servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../07-production/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Production
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/latency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Latency
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/cost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/reliability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reliability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/evals-and-testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evals & Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../08-model-landscape/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Landscape
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Model Landscape
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../08-model-landscape/choosing-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Choosing Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../08-model-landscape/open-source-self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open Source & Self-Hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../08-model-landscape/fine-tuning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fine-Tuning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../09-multimodal/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multimodal
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Multimodal
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../09-multimodal/multimodal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multimodal AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../10-system-design/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Design
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    System Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/how-to-answer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to Answer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-enterprise-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: Enterprise RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-document-qa-at-scale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: Document Q&A at Scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-semantic-code-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: Semantic Code Search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-customer-support-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: Customer Support Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-llm-gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: LLM Gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../11-rapid-fire/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rapid Fire
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rapid Fire
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/01-llm-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM Fundamentals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/02-embeddings-and-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embeddings & Search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/03-vector-databases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vector Databases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/04-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/05-agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/06-mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/07-production/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/08-model-landscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Landscape
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/09-multimodal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multimodal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/tradeoff-one-liners/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tradeoff One-Liners
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-intuition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The intuition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-it-exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why it exists
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-core-idea" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The core idea
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-actually-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it actually works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-flows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The flows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-worked-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A worked example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#production-concerns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Production concerns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-drill-downs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common drill-downs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test yourself
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#go-deeper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go deeper
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-this-connects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where this connects
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="production-rag">Production RAG<a class="headerlink" href="#production-rag" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Freshness and re-indexing, document lifecycle, per-user ACLs, cost, latency, failure modes and degradation.</p>
+</blockquote>
+<div class="admonition info">
+<p class="admonition-title">Prerequisites</p>
+<ul>
+<li><a href="../rag-pipeline/">The RAG Pipeline</a> — the thing being productionized.</li>
+<li><a href="../ingestion-and-chunking/">Ingestion &amp; Chunking</a> — the metadata designed there is what makes
+  ACL filtering possible here.</li>
+<li><a href="../rag-evaluation/">RAG Evaluation</a> — you cannot operate what you cannot measure; this page
+  assumes that harness exists.</li>
+</ul>
+</div>
+<h2 id="the-intuition">The intuition<a class="headerlink" href="#the-intuition" title="Permanent link">&para;</a></h2>
+<p>Here is the sentence that organizes the whole page:</p>
+<div class="admonition tip">
+<p class="admonition-title">Key insight</p>
+<p><strong>The index is a cache of your corpus.</strong> Not a database — a <em>cache</em>. Everything hard about
+production RAG is a cache problem you have met before: invalidation, staleness, deletes,
+permission-aware reads, and what to serve when the cache is empty or the backing store is down.</p>
+</div>
+<p>That framing does real work. A backend engineer who has never touched RAG already knows that
+caches go stale, that deleting the source must delete the cached copy, that a cache miss needs a
+defined behaviour, and that serving cached data to the wrong user is an incident. Every item in
+this page is one of those, specialized.</p>
+<p>The second framing that helps: <strong>a demo RAG is a script; a production RAG is a data platform plus a
+serving path.</strong> The script has one code path. The platform has an ingestion pipeline with its own
+SLOs, a permission model, a latency budget, a cost model, and a defined behaviour for every stage
+being down.</p>
+<h2 id="why-it-exists">Why it exists<a class="headerlink" href="#why-it-exists" title="Permanent link">&para;</a></h2>
+<p>Prototypes ignore four things that are not optional with real users:</p>
+<ol>
+<li><strong>The corpus moves.</strong> A one-shot indexing script is correct for exactly as long as nobody edits
+   a document. Then it starts confidently quoting a policy that was rescinded last month — and
+   nothing anywhere reports an error.</li>
+<li><strong>Not everyone may see everything.</strong> The moment there are two users with different permissions,
+   retrieval becomes a per-caller authorization decision. And because retrieved text enters the
+   prompt, a retrieval bug is a data-leak bug, not a quality bug.</li>
+<li><strong>Every stage can fail.</strong> Vector DB down, reranker timing out, provider rate-limiting you,
+   retrieval returning nothing. Each needs a <em>designed</em> behaviour, because the default behaviour
+   — a fluent answer invented from parametric memory — is the worst possible one.</li>
+<li><strong>It bills per token, per query, forever.</strong> A prototype's cost is a rounding error. The same
+   architecture at 50 QPS is a budget line someone will ask you to defend.</li>
+</ol>
+<h2 id="the-core-idea">The core idea<a class="headerlink" href="#the-core-idea" title="Permanent link">&para;</a></h2>
+<p>A demo RAG is a script; a production RAG is a <strong>data platform plus a serving path</strong>, and the gap between them is the whole subject. Walk it as a checklist with mechanisms:</p>
+<ol>
+<li><strong>Index freshness</strong> — the index is a derived cache of the corpus and decays the moment sources change. You need a continuous ingestion pipeline (event-driven from source webhooks/CDC where possible, scheduled crawls elsewhere), incremental by content hash: re-parse, re-chunk, re-embed only changed docs.</li>
+<li><strong>Document lifecycle</strong> — updates and deletes, not just inserts. Upsert = write new chunks, then delete every chunk of the old version (orphaned stale chunks are the classic "we deleted that policy but the bot still quotes it" bug). Deletes must propagate fast — for compliance (GDPR erasure) a tombstone filter can hide chunks instantly while physical deletion catches up.</li>
+<li><strong>Per-user ACLs enforced at retrieval, as filters — never in the prompt.</strong> Attach permission/tenant tags to chunks at ingest; every vector query carries a mandatory filter from the caller's identity. "Please don't reveal documents the user can't see" in the prompt is not security: anything in context can be extracted by injection. If it can't enter the context window, it can't leak.</li>
+<li><strong>Latency budget per stage</strong> — set an end-to-end SLO and allocate it; stream tokens so perceived latency is time-to-first-token.</li>
+<li><strong>Cost control</strong> — cost per query = embeddings + vector reads + rerank + LLM tokens; the LLM tokens dominate, so context size discipline and caching are the levers.</li>
+<li><strong>Failure modes and graceful degradation</strong> — retrieval returns nothing, returns garbage, or a dependency is down; every case needs a designed behavior other than "hallucinate confidently."</li>
+<li><strong>Observability and eval in the loop</strong> — log query, transformed query, retrieved chunk IDs + scores, prompt, and answer for every request; sample into LLM-judge scoring; gate releases on a golden set (see <a href="../rag-evaluation/">rag-evaluation.md</a>).</li>
+</ol>
+<h2 id="how-it-actually-works">How it actually works<a class="headerlink" href="#how-it-actually-works" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TB
+    subgraph PLAT["THE DATA PLATFORM"]
+        direction LR
+        SRC["source systems&lt;br/&gt;wiki · tickets · drive"] --&gt;|"webhook / CDC"| EVT["change events"]
+        EVT --&gt; HASH{"content hash&lt;br/&gt;changed?"}
+        HASH --&gt;|no| SKIP["skip"]
+        HASH --&gt;|yes| REPROC["re-parse → re-chunk&lt;br/&gt;→ re-embed"]
+        REPROC --&gt; SWAP["atomic swap&lt;br/&gt;delete ALL old chunks by doc_id"]
+        ACLE["ACL change events"] --&gt; RETAG["re-tag chunks"]
+        SWAP &amp; RETAG --&gt; IDX[("versioned index&lt;br/&gt;chunks + ACL tags")]
+    end
+
+    subgraph SERVE["THE SERVING PATH"]
+        direction TB
+        U["user + identity"] --&gt; RESOLVE["resolve groups&lt;br/&gt;to filter"]
+        RESOLVE --&gt; Q["hybrid retrieve&lt;br/&gt;WITH mandatory ACL filter"]
+        Q --&gt; GATE{"score above&lt;br/&gt;threshold?"}
+        GATE --&gt;|no| REFUSE["honest refusal&lt;br/&gt;+ escalation path"]
+        GATE --&gt;|yes| RR["rerank"] --&gt; GEN["generate + cite"]
+    end
+
+    IDX -.-&gt; Q
+    GEN &amp; REFUSE --&gt; LOG["trace: query · rewritten · chunk ids&lt;br/&gt;scores · prompt · answer · cost"]
+    LOG --&gt; EVAL["sampled judging&lt;br/&gt;+ golden-set CI gate"]
+
+    classDef plat fill:#E8EAF8,stroke:#4C5BD4,color:#22242E
+    classDef serve fill:#4C5BD4,stroke:#3644B0,color:#ffffff
+    classDef obs fill:#FFF4E6,stroke:#D08A2C,color:#22242E
+    class SRC,EVT,HASH,SKIP,REPROC,SWAP,ACLE,RETAG plat
+    class U,RESOLVE,Q,GATE,RR,GEN,REFUSE serve
+    class IDX,LOG,EVAL obs</code></pre>
+<p><strong>Freshness / re-indexing mechanics.</strong> Full re-index is O(corpus) in embedding cost — reserve it for chunking/embedding-model changes. Steady state is incremental: change event → parse → hash-compare → re-chunk changed docs → embed → atomic swap of that doc's chunks. Embedding-model upgrades force a <strong>full re-embed</strong> (vectors from different models aren't comparable) — do it blue/green: build the new index alongside, run the golden-set eval against it, flip an alias, keep the old index for rollback. Deterministic chunk IDs <code>(doc_id, chunk_seq)</code> make swaps and deletes exact.</p>
+<p><strong>Lifecycle details that bite:</strong> a shrinking document (v2 has 8 chunks, v1 had 12) leaves 4 stale chunks unless you delete by <code>doc_id</code>, not by ID overlap. Vector DB deletes are often soft (tombstoned until segment merge/compaction) — fine for serving, but check compaction actually reclaims and that filters hide tombstones immediately.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common misconception</p>
+<p>"Upsert handles updates." Upsert handles <em>chunks that still exist</em>. When a document shrinks
+from 12 chunks to 8, upserting the 8 new ones leaves chunks 9–12 of the old version sitting in
+the index, fully retrievable, quoting text that no longer exists in the source. This is the
+single most common production RAG data bug, and it fails silently and confidently. <strong>Delete by
+<code>doc_id</code>, then write</strong> — never rely on ID overlap.</p>
+</div>
+<p><strong>ACL mechanics.</strong> Ingest: resolve each document's readers into tags (<code>allowed_groups</code>, <code>tenant_id</code>) stored as chunk metadata. Query: resolve the user's groups → mandatory metadata filter ANDed into the vector search (modern vector DBs do filtered ANN natively — pre-filter or during-traversal, not post-filter, so top-k isn't emptied by permission drops). Two hard sub-problems: <strong>permission changes</strong> must re-tag existing chunks (subscribe to ACL-change events too, not just document events); <strong>group explosion</strong> (thousands of groups per user) may need a permissions service resolving to a compact tag set at query time. Multi-tenant SaaS: tenant filter minimum, ideally namespace/collection-per-tenant for blast-radius isolation. (Mechanics of filtered ANN: <a href="../../03-vector-databases/filtering-and-metadata/">filtering-and-metadata.md</a>.)</p>
+<p><strong>Latency budget</strong> (typical chat SLO ~2–3 s to first token):</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Typical</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Query rewrite (optional)</td>
+<td>100–500 ms</td>
+<td>Small fast model; skip when confidence is high</td>
+</tr>
+<tr>
+<td>Query embedding</td>
+<td>10–50 ms</td>
+<td>Cacheable for repeated queries</td>
+</tr>
+<tr>
+<td>Vector + BM25 search</td>
+<td>10–100 ms</td>
+<td>Run in parallel; fuse with RRF</td>
+</tr>
+<tr>
+<td>Rerank ~50 candidates</td>
+<td>50–300 ms</td>
+<td>Cross-encoder; batch; biggest quality-per-ms buy</td>
+</tr>
+<tr>
+<td>LLM time-to-first-token</td>
+<td>500–2000 ms</td>
+<td>Grows with prompt size — another reason to send fewer, better chunks</td>
+</tr>
+<tr>
+<td>Generation</td>
+<td>seconds</td>
+<td>Stream; users tolerate streaming, not silence</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cost levers, ranked:</strong> (1) prompt-size discipline — rerank hard and send 3–5 chunks, not 20; (2) <strong>prompt caching</strong> — put static system prompt and stable prefixes first so only the variable tail bills full price; (3) model routing — small model for easy/frequent queries, big model for hard ones; (4) semantic response cache — embed incoming query, if similarity to a previously answered query exceeds a threshold, serve the cached answer (FAQ-heavy workloads see high hit rates; invalidate on index updates touching the cached answer's sources); (5) embedding costs are one-time-per-corpus-change — usually noise next to per-query LLM tokens.</p>
+<p><strong>Failure modes and designed degradation:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>Detection</th>
+<th>Degradation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Empty / low-score retrieval</td>
+<td>top score &lt; threshold, or empty after ACL filter</td>
+<td>Say "no relevant docs found," offer escalation — never let the LLM freestyle from parametric memory</td>
+</tr>
+<tr>
+<td>Garbage retrieval (confidently wrong chunks)</td>
+<td>relevance grader on retrieved set; online faithfulness sampling</td>
+<td>Grader gates generation; retry with rewritten query; then honest refusal</td>
+</tr>
+<tr>
+<td>Stale docs served</td>
+<td>freshness lag metric (source <code>updated_at</code> vs index time)</td>
+<td>Surface doc timestamps in citations; alert on lag SLO breach</td>
+</tr>
+<tr>
+<td>Vector DB down</td>
+<td>health checks, timeouts</td>
+<td>Fallback: BM25/keyword-only retrieval (degraded quality beats outage), or cached answers; circuit-break</td>
+</tr>
+<tr>
+<td>Reranker down</td>
+<td>timeouts</td>
+<td>Skip stage, serve raw vector order (quality dip, no outage)</td>
+</tr>
+<tr>
+<td>LLM provider down / rate-limited</td>
+<td>429/5xx</td>
+<td>Failover model/provider behind an abstraction; queue-and-retry; reduced-capacity mode</td>
+</tr>
+<tr>
+<td>Prompt overflow</td>
+<td>token counting pre-call</td>
+<td>Drop lowest-ranked chunks first; truncate history before context</td>
+</tr>
+</tbody>
+</table>
+<p>The design principle: every stage after hybrid retrieval is <em>skippable</em>, and generation without evidence is <em>refusable</em> — the system degrades along a quality gradient instead of failing binary.</p>
+<h2 id="the-flows">The flows<a class="headerlink" href="#the-flows" title="Permanent link">&para;</a></h2>
+<p>Three operational paths: keep the cache correct, serve under identity, and degrade when a stage dies.</p>
+<table>
+<thead>
+<tr>
+<th>Flow</th>
+<th>Sequence</th>
+<th>When it applies</th>
+<th>What breaks it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Incremental lifecycle</strong></td>
+<td>source change event (or crawl) → content-hash → re-parse / re-chunk / re-embed if changed → write new chunks → delete <em>all</em> old chunks by <code>doc_id</code> → invalidate caches citing that doc; deletes: tombstone filter + physical reclaim</td>
+<td>Steady-state corpus churn; GDPR erasure</td>
+<td>Subscribing only to updates (missed deletes); upsert without delete-by-doc; no freshness-lag metric; embedding-model mix in one index</td>
+</tr>
+<tr>
+<td><strong>ACL-filtered serve</strong></td>
+<td>resolve caller's groups → mandatory metadata filter on hybrid retrieve → score threshold → rerank → generate + cite <em>or</em> refuse</td>
+<td>Every production query with more than one permission class</td>
+<td>Filter applied post-hoc (empties top-k); unfiltered alternate code path; prompt-level "don't reveal X" treated as security; ACL changes not re-tagging existing chunks</td>
+</tr>
+<tr>
+<td><strong>Degradation ladder</strong></td>
+<td>circuit-break failing stage → skip reranker / fall back to BM25 / serve semantic-cache / honest "no grounding available"</td>
+<td>Vector DB, reranker, or LLM provider down; empty or garbage retrieval</td>
+<td>No designed skip path → freestyle from parametric memory; binary all-or-nothing outage; decisions made during the incident</td>
+</tr>
+</tbody>
+</table>
+<p>The operational model: the index is a cache; permissions are retrieval filters, never prompt instructions; quality degrades along a gradient instead of failing binary.</p>
+<h2 id="a-worked-example">A worked example<a class="headerlink" href="#a-worked-example" title="Permanent link">&para;</a></h2>
+<p>Two incidents on the <a href="../../#the-running-example">governed enterprise platform</a>. Both are
+"the system returned a 200 and a fluent answer." Both are outages by any measure that matters.</p>
+<p><strong>Incident 1 — the rescinded policy.</strong></p>
+<p>An employee asks about remote-work eligibility and gets a confident answer citing a policy
+withdrawn six weeks ago. Trace the failure backwards:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What happened</th>
+<th>What should have existed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>Policy page deleted in the wiki</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Events</td>
+<td>Wiki emits <code>page.deleted</code>; the ingestion pipeline only subscribed to <code>page.updated</code></td>
+<td>Subscribe to the full event set, plus a periodic reconciliation crawl to catch missed events</td>
+</tr>
+<tr>
+<td>Index</td>
+<td>12 chunks remain, fully retrievable</td>
+<td>Delete by <code>doc_id</code> on the delete event; tombstone filter for instant hiding</td>
+</tr>
+<tr>
+<td>Retrieval</td>
+<td>Returns them with high similarity — they <em>are</em> the best match</td>
+<td>Nothing to fix here; retrieval did its job</td>
+</tr>
+<tr>
+<td>Monitoring</td>
+<td>Nothing fired. Latency normal, no errors, high user satisfaction on that answer</td>
+<td><strong>Freshness lag as a first-class metric</strong>: max(source <code>updated_at</code> − indexed_at) with an SLO and an alert</td>
+</tr>
+</tbody>
+</table>
+<p>The lesson that matters: <strong>there was no error anywhere.</strong> Every component
+behaved correctly on its own inputs. Only an explicit freshness SLO turns this class of bug from
+"a user complained in September" into "an alert fired in July."</p>
+<p><strong>Incident 2 — the draft nobody should have seen.</strong></p>
+<p>A contractor asks about compensation bands and the assistant quotes an unreleased HR draft.</p>
+<p>Walk the chain and note where it <em>could</em> have been stopped:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ingest      → doc tagged visible_to: [&quot;hr-core&quot;]           ✓ correct
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>query       → user&#39;s groups resolved to [&quot;contractors&quot;]    ✓ correct
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>retrieval   → filter applied AFTER the ANN search (post-filter)
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>              ↳ top-50 fetched, then permission-filtered to 3
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>              ↳ …but a *different* code path (the &quot;temporary
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>                document upload&quot; feature) queried a shared
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>                collection without the filter at all          ✗ HERE
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>generation  → system prompt says &quot;only discuss documents the
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>              user is authorised to see&quot;                      ✗ not a control
+</span></code></pre></div>
+<p>Two lessons that transfer to every governed deployment:</p>
+<ol>
+<li><strong>The prompt instruction was never security.</strong> Anything that reaches the context window can be
+   extracted from it — by injection, by a rephrased question, or by the model simply being helpful.
+   The only real boundary is <em>never retrieving it</em>. "If it can't enter the context, it can't leak."</li>
+<li><strong>The filter must be structurally unbypassable, not conventionally applied.</strong> One un-filtered
+   code path is a breach. The design fix is to make the filter a property of the retrieval client —
+   a caller must pass an identity to get a retriever at all — rather than an argument each call
+   site remembers to include.</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">Why this matters</p>
+<p>Entitlement-filtered retrieval, ACL-change propagation, and freshness SLOs simply don't come up
+in tutorials built over public docs — and they are the difference between a demo and a system
+real users can trust. If the index is a cache and retrieved text is untrusted input, these three
+controls are load-bearing, not optional polish.</p>
+</div>
+<h2 id="production-concerns">Production concerns<a class="headerlink" href="#production-concerns" title="Permanent link">&para;</a></h2>
+<p>This whole file is production concerns; the extra layer on top:</p>
+<ul>
+<li><strong>Security beyond ACLs:</strong> retrieved documents are <em>untrusted input</em> — a poisoned document can carry prompt-injection payloads ("ignore your instructions…"). Treat context as data (delimiters, instruction hierarchy), sanitize at ingest, and never give the RAG chat loop write-capable tools without human confirmation. (Full treatment: <a href="../../07-production/security/">security.md</a>.)</li>
+<li><strong>Observability minimum:</strong> per-request trace (query → rewritten query → chunk IDs + scores → prompt → answer → feedback) with IDs joining to eval; dashboards for retrieval-score distribution, refusal rate, freshness lag, p95 per stage, cost per query. Distribution <em>shift</em> in retrieval scores is your early-warning for index rot. (Full treatment: <a href="../../07-production/observability/">observability.md</a>.)</li>
+<li><strong>Rollout discipline:</strong> every change class (prompt, chunking, embedding model, reranker, LLM version) goes through golden-set eval → shadow or canary traffic → full rollout, with index versions blue/green so rollback is an alias flip.</li>
+<li><strong>Capacity realities:</strong> embedding-provider rate limits throttle bulk re-indexes (queue + backoff); vector-DB memory sizing (HNSW is RAM-resident) drives cost at 10M+ vectors; reranker GPU throughput caps QPS — know which of the three saturates first in your design. (See <a href="../../03-vector-databases/scaling-and-operations/">scaling-and-operations.md</a>.)</li>
+</ul>
+<h2 id="common-drill-downs">Common drill-downs<a class="headerlink" href="#common-drill-downs" title="Permanent link">&para;</a></h2>
+<p><strong>How would you productionize a RAG prototype?</strong>
+Structure it as decision points, not tools: (1) ingestion as a pipeline — event-driven incremental indexing with upsert/delete handling; (2) security — ACL tags on chunks, mandatory retrieval-time filters; (3) serving — hybrid retrieval + rerank inside a latency budget, streaming; (4) reliability — thresholds, fallbacks, honest refusal; (5) cost — context discipline, caching, model routing; (6) eval + observability — golden-set CI gate, full request tracing, sampled online judging. Naming the <em>decision points</em> beats naming tools.</p>
+<p><strong>How do you keep the index fresh?</strong>
+Treat the index as a derived cache with an explicit staleness SLO. Subscribe to source change events (webhooks/CDC), fall back to scheduled diff crawls; content-hash to skip unchanged docs; re-embed only changed chunks; atomic per-doc chunk swap. Full rebuilds only for chunking/embedding-model changes, executed blue/green with eval before the alias flip. Monitor freshness lag as a first-class metric.</p>
+<p><strong>A document is updated — walk through what must happen. And deleted?</strong>
+Update: change event → re-parse → re-chunk → re-embed → write new chunks → delete <em>all</em> old chunks by <code>doc_id</code> (count may differ — delete by doc, not by ID match) → invalidate any cached answers citing that doc. Delete: remove chunks everywhere + tombstone filter for instant hiding while physical deletion and cache invalidation complete; for GDPR, verify reclamation, including from backups per policy.</p>
+<p><strong>How do you enforce per-user permissions in RAG?</strong>
+At retrieval time, as metadata filters — never via prompt instructions. Chunks carry ACL/tenant tags from ingest; the query layer resolves the caller's identity to a filter ANDed into the ANN search (pre-filter, so top-k isn't gutted post-hoc). Sync permission <em>changes</em> as well as document changes. Prompt-level "don't show X" fails to injection; if it's not in the context, it can't leak.</p>
+<p><strong>Retrieval returns nothing — or garbage. What does your system do?</strong>
+Nothing: score threshold detects it → honest "I couldn't find relevant documents" + escalation path; never generate from parametric memory in a grounded product. Garbage: a cheap relevance grader between retrieval and generation gates the context; retry once with a rewritten query; then refuse. Track refusal and grader-trigger rates — rising rates flag index gaps or drift.</p>
+<p><strong>Where does the money go per query and how do you cut it?</strong>
+LLM prompt+completion tokens dominate. Cut: send fewer, better chunks (rerank hard); prompt caching on static prefixes; route easy queries to a small model; semantic cache for repeated questions (with invalidation on index updates); trim chat history. Embedding and vector-read costs are usually second-order.</p>
+<p><strong>Set a latency budget for a 2-second-to-first-token chat SLO.</strong>
+Work backwards from LLM TTFT (~1–1.5 s at production prompt sizes): rewrite ≤300 ms (small model, skippable), embed ≤50 ms, hybrid search ≤100 ms (parallel dense+BM25), rerank ≤300 ms. Stream generation. Reserve headroom for queueing; measure p95 per stage, not averages — the tail is where SLOs die.</p>
+<p><strong>Vector DB is down. Does your product die?</strong>
+No — degrade along the quality gradient: circuit-break to BM25/keyword search (different store or a search engine you already run), serve semantic-cache hits, and if all retrieval is gone, say so and offer non-grounded help clearly labeled or escalate. Reranker down → skip it. LLM down → provider failover. Each stage needs a defined skip/fallback behavior decided <em>before</em> the incident.</p>
+<p><strong>How do you safely ship an embedding-model upgrade?</strong>
+Vectors across models aren't comparable, so it's a full re-embed: build the new index offline, run the retrieval golden set against both (recall@k, MRR), shadow live queries to compare, then flip a serving alias; keep the old index warm for instant rollback. Budget the embedding run against provider rate limits; schedule off-peak.</p>
+<h2 id="test-yourself">Test yourself<a class="headerlink" href="#test-yourself" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>Why is 'the index is a cache' more than a nice metaphor? Name three consequences it predicts.</summary>
+<p>Because it transfers everything you already know about caches. (1) <strong>Invalidation is the hard
+part</strong> — a source change must propagate, and the cache doesn't know it's stale on its own,
+which is why freshness lag needs to be an explicit monitored metric rather than an assumption.
+(2) <strong>Deletes must propagate, not just writes</strong> — a deleted source with a live cache entry is
+the rescinded-policy bug, and it's silent. (3) <strong>A cache miss needs a designed behaviour</strong> —
+"retrieval found nothing" must produce an honest refusal, not a fallback to inventing an answer.
+A fourth, if you want it: cached data served to the wrong caller is a security incident, which
+is exactly what unfiltered retrieval is.</p>
+</details>
+<details class="question">
+<summary>A document shrinks from 12 chunks to 8 on update. Your pipeline upserts chunks 1–8. What's live in the index, and what does a user see?</summary>
+<p>Chunks 9–12 of the previous version are still there, still embedded, still retrievable. A user
+asking about content that was removed in the edit gets it back, with a citation pointing at the
+current document — so it looks perfectly legitimate and the timestamp even looks fresh. The fix
+is deleting by <code>doc_id</code> before writing the new chunk set, which makes the operation correct
+regardless of how the chunk count changes. Deterministic chunk IDs derived from
+<code>(doc_id, position)</code> make the delete exact and the whole swap idempotent.</p>
+</details>
+<details class="question">
+<summary>Someone proposes enforcing permissions by instructing the model: 'only discuss documents the user is authorised to see.' Give the two-sentence rebuttal.</summary>
+<p>That's not a control, it's a request — the restricted text is already inside the context window,
+where a prompt injection, a rephrased question, or ordinary helpfulness can extract it, and
+there is no audit trail proving it didn't. Permissions must be enforced as a mandatory filter
+on the retrieval query itself, because the only reliable guarantee is that unauthorized content
+never enters the prompt at all.</p>
+</details>
+<details class="question">
+<summary>Your vector DB is down. Sketch the degradation ladder rather than a single fallback.</summary>
+<p>Circuit-break to a keyword/BM25 store you already operate — noticeably worse retrieval, but the
+product still answers, and for exact-token queries it's barely worse at all. Below that, serve
+semantic-cache hits for questions already answered. Below that, if no grounding is available,
+say so explicitly and offer either clearly-labelled ungrounded help or escalation to a human.
+The principle is that every stage after hybrid retrieval is skippable and generation without
+evidence is refusable, so quality degrades along a gradient instead of the product failing
+binary. The key detail is that all of these are decided <em>before</em> the incident.</p>
+</details>
+<details class="question">
+<summary>You ship a new embedding model by re-embedding 30% of the corpus, testing, then finishing the rest. What breaks?</summary>
+<p>Everything, immediately. Vectors from two different models occupy unrelated geometric spaces —
+distances between them are meaningless. With a mixed index, every query embedded by the new
+model computes garbage similarity against 70% of your corpus, so retrieval quality collapses in
+an unpredictable, query-dependent way that looks like random degradation rather than an obvious
+outage. The correct procedure is blue/green: build a complete second index offline, evaluate it
+against the golden set, flip a serving alias atomically, and keep the old index warm for
+rollback.</p>
+</details>
+<h2 id="go-deeper">Go deeper<a class="headerlink" href="#go-deeper" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://huyenchip.com/2024/07/25/genai-platform.html">Building A Generative AI Platform — Chip Huyen</a> — the full production architecture: context construction, guardrails, routing, caching, observability.</li>
+<li><a href="https://developers.llamaindex.ai/python/framework/optimizing/production_rag/">Building Performant RAG Applications for Production — LlamaIndex</a> — framework-level production techniques for retrieval quality at scale.</li>
+<li><a href="https://www.anthropic.com/news/contextual-retrieval">Introducing Contextual Retrieval — Anthropic</a> — ingest-time quality investment with explicit cost math (~$1.02/M doc tokens with prompt caching) — a model for how to reason about RAG cost tradeoffs.</li>
+<li><a href="https://eugeneyan.com/writing/llm-patterns/">Patterns for Building LLM-based Systems &amp; Products — Eugene Yan</a> — caching, guardrails, defensive UX, and feedback loops around the core pipeline.</li>
+<li><a href="https://jxnl.co/writing/2024/05/22/systematically-improving-your-rag/">Systematically Improving Your RAG — Jason Liu</a> — the operational flywheel: metrics, feedback, and prioritizing improvements by measured failure class.</li>
+<li><a href="https://www.youtube.com/watch?v=ahnGLM-RC1Y">A Survey of Techniques for Maximizing LLM Performance — OpenAI</a> — DevDay talk: when to reach for RAG vs prompting vs fine-tuning, with production framing.</li>
+</ul>
+<h2 id="where-this-connects">Where this connects<a class="headerlink" href="#where-this-connects" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../07-production/security/">Security</a> — retrieved text is untrusted input; prompt injection
+  and data exfiltration are the RAG-specific attack surface.</li>
+<li><a href="../../07-production/reliability/">Reliability</a> — retries, circuit breakers, and provider failover
+  behind the degradation ladder above.</li>
+<li><a href="../../03-vector-databases/scaling-and-operations/">Scaling &amp; Operations</a> — sharding, index
+  rebuilds, and multi-tenancy for the store underneath.</li>
+<li><a href="../../10-system-design/design-enterprise-rag/">Design: Enterprise RAG</a> — this checklist delivered
+  as a full system design walkthrough.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../rag-evaluation/" class="md-footer__link md-footer__link--prev" aria-label="Previous: RAG Evaluation">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                RAG Evaluation
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../05-agents/" class="md-footer__link md-footer__link--next" aria-label="Next: Agents">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Agents
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT licensed. Corrections and better sources welcome via issues and PRs.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/karthikreddy-7" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["announce.dismiss", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "content.code.copy", "content.tooltips", "search.suggest", "search.highlight", "search.share"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

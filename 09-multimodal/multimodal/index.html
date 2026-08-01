@@ -1,0 +1,3825 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A zero-to-100 learning path for applied and agentic AI engineering — RAG, embeddings, vector search, agents, MCP, and the production engineering around them.">
+      
+      
+        <meta name="author" content="Karthik Reddy Basupally">
+      
+      
+        <link rel="canonical" href="https://karthikreddy-7.github.io/ai-engineering-playbook/09-multimodal/multimodal/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../../10-system-design/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Multimodal AI - AI Engineering Playbook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Space+Grotesk:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Space Grotesk";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#multimodal-ai" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+              <button class="md-banner__button md-icon" aria-label="Don't show this again">
+                
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+              </button>
+            
+            
+  <p>
+    A <strong>learning path</strong> for applied AI engineering — RAG, embeddings, agents, MCP,
+    and the production engineering around them. Corrections welcome on
+    <a href="https://github.com/karthikreddy-7/ai-engineering-playbook">GitHub</a>.
+  </p>
+
+          </div>
+          
+            <script>var el=document.querySelector("[data-md-component=announce]");if(el){var content=el.querySelector(".md-typeset");__md_hash(content.innerHTML)===__md_get("__announce")&&(el.hidden=!0)}</script>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="AI Engineering Playbook" class="md-header__button md-logo" aria-label="AI Engineering Playbook" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AI Engineering Playbook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Multimodal AI
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/karthikreddy-7/ai-engineering-playbook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    karthikreddy-7/ai-engineering-playbook
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="AI Engineering Playbook" class="md-nav__button md-logo" aria-label="AI Engineering Playbook" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    AI Engineering Playbook
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/karthikreddy-7/ai-engineering-playbook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    karthikreddy-7/ai-engineering-playbook
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../01-llm-fundamentals/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM Fundamentals
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    LLM Fundamentals
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/how-llms-work/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How LLMs Work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/tokens-and-context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokens & Context Windows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/sampling-and-determinism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sampling & Determinism
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/prompt-engineering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt Engineering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/structured-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structured Output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/llm-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-llm-fundamentals/hallucination/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hallucination
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../02-embeddings-and-search/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embeddings & Search
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Embeddings & Search
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/embeddings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embeddings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/similarity-metrics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Similarity Metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/ann-indexes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ANN Indexes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/hybrid-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hybrid Search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/rerankers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rerankers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-embeddings-and-search/embeddings-beyond-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embeddings Beyond RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../03-vector-databases/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vector Databases
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Vector Databases
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-vector-databases/landscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Landscape
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-vector-databases/filtering-and-metadata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Filtering & Metadata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-vector-databases/scaling-and-operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scaling & Operations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../04-rag/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RAG
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    RAG
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/rag-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The RAG Pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/ingestion-and-chunking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ingestion & Chunking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/retrieval-patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Retrieval Patterns
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/advanced-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/rag-evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RAG Evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-rag/production-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../05-agents/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/agent-foundations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/tool-calling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool Calling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/agents-vs-workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents vs Workflows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/orchestration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orchestration & Memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/multi-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Agent Systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-agents/agent-reliability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Reliability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../06-mcp/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    MCP
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-mcp/mcp-protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The MCP Protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-mcp/building-mcp-servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../07-production/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Production
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/latency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Latency
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/cost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/reliability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reliability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/evals-and-testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evals & Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-production/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../08-model-landscape/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Landscape
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Model Landscape
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../08-model-landscape/choosing-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Choosing Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../08-model-landscape/open-source-self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open Source & Self-Hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../08-model-landscape/fine-tuning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fine-Tuning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multimodal
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Multimodal
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multimodal AI
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multimodal AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-intuition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The intuition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-it-exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why it exists
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-core-idea" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The core idea
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-actually-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it actually works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-flows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The flows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-worked-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A worked example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-drill-downs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common drill-downs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#production-concerns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Production concerns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test yourself
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#go-deeper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go deeper
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-this-connects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where this connects
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../10-system-design/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Design
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    System Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/how-to-answer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to Answer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-enterprise-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: Enterprise RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-document-qa-at-scale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: Document Q&A at Scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-semantic-code-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: Semantic Code Search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-customer-support-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: Customer Support Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-system-design/design-llm-gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design: LLM Gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../11-rapid-fire/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rapid Fire
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rapid Fire
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/01-llm-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM Fundamentals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/02-embeddings-and-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embeddings & Search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/03-vector-databases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vector Databases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/04-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/05-agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/06-mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/07-production/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/08-model-landscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Landscape
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/09-multimodal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multimodal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-rapid-fire/tradeoff-one-liners/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tradeoff One-Liners
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-intuition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The intuition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-it-exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why it exists
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-core-idea" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The core idea
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-actually-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it actually works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-flows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The flows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-worked-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A worked example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-drill-downs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common drill-downs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#production-concerns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Production concerns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test yourself
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#go-deeper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go deeper
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-this-connects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where this connects
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="multimodal-ai">Multimodal AI<a class="headerlink" href="#multimodal-ai" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Vision in pipelines, ingesting PDFs with charts, speech to and from text — survival depth.</p>
+</blockquote>
+<div class="admonition info">
+<p class="admonition-title">Prerequisites</p>
+<ul>
+<li><a href="../../01-llm-fundamentals/tokens-and-context/">Tokens &amp; Context Windows</a> — images bill as
+  tokens and compete for the same context budget as text.</li>
+<li><a href="../../02-embeddings-and-search/embeddings/">Embeddings</a> — multimodal search is the same
+  geometry with a shared image/text space.</li>
+<li><a href="../../04-rag/ingestion-and-chunking/">Ingestion &amp; Chunking</a> — most real multimodal work
+  lands in the ingest pipeline, not at query time.</li>
+<li><a href="../../04-rag/rag-pipeline/">The RAG Pipeline</a> — vision-at-ingestion and ColPali both plug
+  into the same offline/online split.</li>
+</ul>
+</div>
+<h2 id="the-intuition">The intuition<a class="headerlink" href="#the-intuition" title="Permanent link">&para;</a></h2>
+<p>A text-only pipeline is like a librarian who can only read the words on a page and must pretend
+the diagrams, photos, and margin notes do not exist. Hand them a financial report and they will
+index every paragraph carefully — and silently drop the bar chart that holds the only number that
+matters.</p>
+<p>Multimodal work is teaching that librarian to <em>look</em>. An image is not a special side channel; once
+a vision encoder has turned it into patches and projected those patches into the model's
+embedding space, the image is just another stretch of tokens in the context window — billed like
+text, attended like text, subject to the same context budget. Speech is the same idea in reverse:
+sound becomes text, text becomes a reply, the reply becomes sound again, and the whole chain has
+to finish before the other person feels the conversation lag.</p>
+<p>The engineering question is almost never "can the model see?" — modern VLMs can. It is <em>where</em>
+you spend the vision pass (once at ingestion vs every query), <em>how many</em> visual tokens you buy
+with resolution, and <em>which</em> failure mode you prefer when the chart is hard to read.</p>
+<div class="admonition tip">
+<p class="admonition-title">Key insight</p>
+<p>The highest-leverage multimodal move in most enterprise RAG systems is not multimodal
+retrieval at all. It is <strong>using a vision model at ingestion</strong> to turn charts, tables, and
+scanned pages into rich text, then indexing that text like everything else. One retrieval
+path, one eval story — and the corpus stops losing half its signal.</p>
+</div>
+<h2 id="why-it-exists">Why it exists<a class="headerlink" href="#why-it-exists" title="Permanent link">&para;</a></h2>
+<p>Text-only pipelines lose on corpora that real organizations actually own. The pain is concrete:</p>
+<ol>
+<li><strong>Meaning lives outside the text layer.</strong> Charts, architecture diagrams, forms where position
+   encodes fields, tables with merged headers — a PDF parser returns empty or mangled strings and
+   the index never sees the answer.</li>
+<li><strong>OCR is not a free lunch.</strong> Scans get <em>some</em> text, but errors embed cleanly, retrieve
+   confidently, and poison answers without looking broken. Complex tables still collapse.</li>
+<li><strong>Cross-modal search is a product need.</strong> "Find slides that look like this mockup" or "images
+   of red safety equipment" cannot be answered by a text embedder alone.</li>
+<li><strong>Voice interfaces have a hard latency budget.</strong> Users judge a voice agent as natural under
+   roughly 800 ms voice-to-voice. Cascaded STT → LLM → TTS and native speech-to-speech are
+   different answers to the same budget, with different control and cost tradeoffs.</li>
+</ol>
+<p>The alternatives lose in practice. <strong>Ignoring non-text</strong> caps recall no reranker can lift.
+<strong>OCR-everything</strong> is cheap until charts and layout-dependent meaning appear. <strong>Sending every
+page to a VLM at query time</strong> works for demos and dies on cost and latency at corpus scale.
+<strong>Native speech-to-speech for every channel</strong> sounds ideal until telephony (8 kHz PSTN) erases
+the audio-quality advantage while the audio-token premium remains.</p>
+<p>Multimodal techniques exist so each of those constraints gets a deliberate path — not a hope that
+the text layer was enough.</p>
+<h2 id="the-core-idea">The core idea<a class="headerlink" href="#the-core-idea" title="Permanent link">&para;</a></h2>
+<p>Multimodal, for an applied AI engineer, means four practical capabilities: sending images to an
+LLM, ingesting documents whose meaning lives in charts and tables, retrieving across image and
+text with shared embeddings, and moving between speech and text for voice interfaces.</p>
+<p><strong>Images are just tokens.</strong> A vision-language model (VLM) runs the image through a vision encoder
+(a Vision Transformer) that cuts it into fixed-size pixel patches, turns each patch into an
+embedding, and projects those embeddings into the same space as text token embeddings. From the
+LLM's perspective the image is a block of a few hundred to a few thousand "visual tokens" sitting
+in the context window like any other tokens — billed like input tokens, consuming context budget,
+and attended to by the same transformer. Token count scales with resolution (roughly
+quadratically), so resolution is the cost dial: downscale and you save tokens but small text
+becomes illegible; send full resolution and a single 4K page can cost ~5,000 tokens.</p>
+<p><strong>The RAG-relevant use case is PDF ingestion.</strong> Text extraction (parsers plus OCR for scans) is
+cheap and exact for body text, but it returns nothing for charts and diagrams and mangles complex
+tables — a large fraction of the signal in enterprise documents silently never reaches the index.
+The fix is either a vision pass at ingestion (render each page to an image, have a VLM transcribe
+tables to Markdown and describe figures, index that text) or vision-native retrieval
+(ColPali-style: embed the page <em>image</em> directly and skip parsing entirely). Most production
+systems run a hybrid: text pipeline for prose, vision pipeline for figure/table regions.</p>
+<p><strong>Multimodal embeddings</strong> (CLIP and successors) map images and text into one vector space via
+contrastive training, so "text query, image results" is just nearest-neighbor search — the same
+vector-DB machinery as <a href="../../04-rag/rag-pipeline/">text RAG</a>, with a different encoder.</p>
+<p><strong>Voice</strong> is two conversions: speech-to-text (Whisper-class models, or streaming APIs when
+latency matters) and text-to-speech. A voice agent is either a cascaded pipeline
+(STT → LLM → TTS, each streaming into the next) or a native speech-to-speech model that takes
+audio in and emits audio out. The cascade gives control and observability; native speech-to-speech
+gives lower latency and preserved prosody. The whole game is the latency budget: users perceive a
+voice agent as natural under roughly 800 ms voice-to-voice, and the LLM's time-to-first-token is
+usually the largest line item.</p>
+<h2 id="how-it-actually-works">How it actually works<a class="headerlink" href="#how-it-actually-works" title="Permanent link">&para;</a></h2>
+<p>The four capabilities share one pattern: convert a non-text modality into something the rest of
+the stack already knows (tokens, embeddings, or both), then apply ordinary retrieval, generation,
+and cost controls.</p>
+<pre class="mermaid"><code>flowchart TD
+    subgraph PDF["PDF / document path"]
+        PAGE["page render&lt;br/&gt;or digital PDF"] --&gt; ROUTE{"content&lt;br/&gt;type"}
+        ROUTE --&gt;|"prose"| TEXT["text extract&lt;br/&gt;parser + OCR"]
+        ROUTE --&gt;|"charts · tables&lt;br/&gt;scans"| VLM["VLM at ingest&lt;br/&gt;Markdown + captions"]
+        TEXT --&gt; CHUNKS["text chunks"]
+        VLM --&gt; CHUNKS
+        CHUNKS --&gt; IDX[("text index&lt;br/&gt;dense + BM25")]
+        PAGE --&gt; COL["ColPali path&lt;br/&gt;patch multi-vectors"]
+        COL --&gt; VIDX[("page-image&lt;br/&gt;multi-vector store")]
+    end
+
+    subgraph QUERY["query-time generation"]
+        Q["user question"] --&gt; RET["retrieve chunks&lt;br/&gt;or page images"]
+        IDX --&gt; RET
+        VIDX --&gt; RET
+        RET --&gt; GEN["LLM or VLM&lt;br/&gt;grounded answer"]
+        FAIL["illegible chart&lt;br/&gt;or OCR poison"] -.-&gt;|"wrong or&lt;br/&gt;false precision"| GEN
+    end
+
+    classDef primary fill:#4C5BD4,stroke:#3644B0,color:#ffffff,stroke-width:2px
+    classDef support fill:#E8EAF8,stroke:#4C5BD4,color:#22242E,stroke-width:1px
+    classDef store   fill:#FFF4E6,stroke:#D08A2C,color:#22242E,stroke-width:1px
+    classDef danger  fill:#FDECEC,stroke:#C0453F,color:#22242E,stroke-width:1px
+    class PAGE,VLM,GEN primary
+    class TEXT,COL,Q,RET,ROUTE support
+    class CHUNKS,IDX,VIDX store
+    class FAIL danger</code></pre>
+<p><strong>Image → tokens, per provider (mid-2026).</strong> Same idea, different arithmetic — know one cold and
+name the others:</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Mechanism</th>
+<th>Numbers to quote</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anthropic (Claude)</td>
+<td>28×28-px patches; tokens = ⌈w/28⌉ × ⌈h/28⌉</td>
+<td>1000×1000 px ≈ 1,296 tokens; standard tier downscales past 1,568 px long edge (≈1,568-token cap); high-res tier allows 2,576 px / 4,784 tokens</td>
+</tr>
+<tr>
+<td>OpenAI (GPT-5.x)</td>
+<td>32×32-px patches with a per-model patch budget (1,536–10,000); multiplier (~1.6–2.5×) converts patches to billed tokens</td>
+<td><code>detail: low</code> = fixed small cost at 512×512; <code>high</code>/<code>original</code> scale with size; older GPT-4o used 512-px <em>tiles</em> + base tokens</td>
+</tr>
+<tr>
+<td>Google (Gemini)</td>
+<td>Tile grid</td>
+<td>Flat ~258-token minimum for small images</td>
+</tr>
+</tbody>
+</table>
+<p>Consequences: (1) cost varies several-fold across providers for the same JPEG; (2) providers
+auto-downscale oversized images, so a dense spreadsheet screenshot may silently lose legibility —
+pre-resize yourself so you control what the model actually sees; (3) in multi-turn agent loops,
+every prior image is resent with the conversation each turn, so image-heavy histories inflate
+per-turn cost until you evict or replace images with their extracted text. Token accounting
+connects directly to <a href="../../01-llm-fundamentals/tokens-and-context/">tokens and context windows</a>
+and <a href="../../07-production/cost/">cost</a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common misconception</p>
+<p>"The model received a 3,000-px-wide scan, so it can read the fine print" is often false.
+Providers auto-downscale past a long-edge cap. The silent failure mode is confabulation from a
+soft, unreadable image — not a hard API error. Detect by testing densest real documents, not
+clean samples.</p>
+</div>
+<p><strong>PDF ingestion — three architectures:</strong></p>
+<ol>
+<li><strong>Text-first:</strong> PDF parser for digital text, OCR for scans, layout-aware tools (Docling,
+   Unstructured, Azure Document Intelligence) to recover reading order and table structure. Cheap,
+   fast, near-deterministic. Fails on: charts/diagrams (no text to extract), tables with merged
+   cells or multi-row headers, layout-dependent meaning, low-quality scans where OCR errors
+   propagate into the index. See <a href="../../04-rag/ingestion-and-chunking/">ingestion and chunking</a>.</li>
+<li><strong>Vision-at-ingestion:</strong> render each page at ~150–200 DPI, prompt a VLM to emit structured
+   output — tables as Markdown/HTML, figures as dense captions with the numbers read off, prose
+   transcribed. Index the result as ordinary text chunks; keep a pointer to the page image so the
+   generator (or a human) can re-inspect the original. Costs 1.5k–6k input tokens per page and
+   seconds of latency, so it's an offline batch job. Structured emission pairs well with
+   <a href="../../01-llm-fundamentals/structured-output/">structured output</a>.</li>
+<li><strong>Vision-native retrieval (ColPali):</strong> embed each page image as a <em>grid of patch embeddings</em>
+   (multi-vector, one per patch) using a VLM, embed the query as token embeddings, score with
+   late interaction (ColBERT-style MaxSim). No OCR, no chunking, no parsing pipeline to maintain.
+   On visually rich corpora it wins outright — one benchmark on financial PDFs: 62% recall for
+   dense text embeddings vs 84% for a ColPali-family model — and on heavily scanned corpora it
+   beats even hybrid pipelines because OCR errors never enter the system. Costs: multi-vector
+   storage is ~100× a single vector per page, and retrieved "chunks" are page images, so the
+   generator must also be a VLM and generation input costs rise.</li>
+</ol>
+<p><strong>When does a vision model reading the page beat text extraction?</strong> When the answer is <em>in</em> the
+visual: a trend in a line chart, a value in a bar chart with no data labels, a table whose header
+spans rows, an architecture diagram, a form where position encodes meaning. When the document is
+born-digital prose, text extraction is strictly better: cheaper, exact, no hallucination risk.</p>
+<div class="admonition tip">
+<p class="admonition-title">Key insight</p>
+<p>Route by page content, do not send every page to a VLM. Vision earns its cost only where
+meaning is visual; born-digital prose should stay on the cheap, exact text path.</p>
+</div>
+<p><strong>CLIP mechanics (survival depth):</strong> two encoders — image ViT, text transformer — trained
+contrastively on ~400M web image-caption pairs: maximize cosine similarity of matched pairs,
+minimize it for the other pairs in the batch. Result: one shared space where text and image
+vectors are directly comparable, enabling zero-shot classification and cross-modal retrieval.
+Known weaknesses to name: the text encoder is short-context (77 tokens), it reads text <em>inside</em>
+images poorly, and it behaves bag-of-words-ish on composition ("a red cube on a blue cube" vs the
+reverse). Successors (SigLIP, provider multimodal-embedding APIs) improve training loss and text
+handling; ColPali is the multi-vector evolution for documents. Similarity arithmetic is the same
+as in <a href="../../02-embeddings-and-search/similarity-metrics/">similarity metrics</a>; storage and ANN
+concerns sit in <a href="../../03-vector-databases/landscape/">vector databases</a>.</p>
+<p><strong>Speech-to-text:</strong> Whisper is the open-source reference — an encoder-decoder transformer over
+30-second log-mel spectrogram windows, sizes from tiny (39M) to large (1.55B) plus turbo (809M),
+robust across accents/noise because it trained on 680k hours of weakly supervised audio. Metric
+is WER (word error rate); frontier APIs sit around 6–9% on clean benchmarks but degrade sharply
+on domain jargon and long-form audio. Whisper is <em>batch</em> — it has no native streaming; real-time
+products use streaming APIs (Deepgram, AssemblyAI, ElevenLabs Scribe) that emit partial
+transcripts with 150–300 ms first-partial latency, then finalize. Accuracy-vs-latency is the
+axis: batch models re-attend over the whole clip; streaming models commit early and correct.</p>
+<p><strong>Text-to-speech:</strong> streaming TTS engines return first audio in ~100–300 ms and synthesize ahead
+of playback; quality knobs are prosody/naturalness vs speed vs price. TTS consumes the LLM's
+output stream sentence-by-sentence — you don't wait for the full completion.</p>
+<p><strong>Voice agent shapes:</strong></p>
+<ul>
+<li><strong>Cascade (STT → LLM → TTS):</strong> every stage streams concurrently. You own turn detection
+  (VAD + semantic endpointing: has the user <em>finished the thought</em>?), interruption handling
+  (user barge-in must cancel LLM generation and flush the TTS buffer), and transcripts fall out
+  for free — which means logging, evals, guardrails, and swapping any component independently.</li>
+<li><strong>Native speech-to-speech</strong> (OpenAI <code>gpt-realtime</code> over WebRTC/WebSocket/SIP, Gemini Live):
+  one model, audio-in/audio-out. Lower floor latency, hears tone and hesitation, natural prosody
+  out. Costs you: less mid-stream control (no text to inspect before it's spoken), harder evals,
+  premium audio-token pricing — and over ordinary phone lines (8 kHz PSTN) the audio-quality
+  advantage largely evaporates while the price premium remains, which is why telephony
+  deployments often stay cascaded.</li>
+<li><strong>Latency budget:</strong> target ≤800 ms voice-to-voice (human turn-taking gaps are ~200–300 ms;
+  beyond ~1 s feels broken). A realistic failing breakdown: 280 ms STT finalization + 600 ms LLM
+  time-to-first-token + 320 ms TTS first audio + 200 ms transport ≈ 1.4 s. The lever ordering:
+  LLM TTFT dominates (use a small/fast model, trim the prompt, start TTS on the first sentence),
+  then endpointing delay, then TTS TTFB. Full latency tactics:
+  <a href="../../07-production/latency/">latency</a>.</li>
+</ul>
+<h2 id="the-flows">The flows<a class="headerlink" href="#the-flows" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Flow</th>
+<th>Ordered sequence</th>
+<th>When it applies</th>
+<th>What breaks it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Vision-at-query</strong></td>
+<td>Image (or page render) → optional resize/crop → VLM with text prompt → answer / structured extract</td>
+<td>Interactive "what's in this screenshot?", one-off chart questions, agent tool that reads a single attachment</td>
+<td>Auto-downscale erases fine print; multi-turn history re-bills every image every turn</td>
+</tr>
+<tr>
+<td><strong>Hybrid PDF ingest</strong></td>
+<td>Parse prose → detect figure/table regions → render ~150–200 DPI → VLM to Markdown/captions → chunk + embed + index; keep page-image pointer</td>
+<td>Enterprise corpora mixing born-digital text with charts/tables</td>
+<td>OCR noise on scans; VLM hallucinating plausible table cells; skipping sample-audit of extractions</td>
+</tr>
+<tr>
+<td><strong>ColPali / vision-native retrieval</strong></td>
+<td>Render pages → multi-vector patch embed → store grid per page → query as token embeddings → MaxSim late interaction → VLM generation over page images</td>
+<td>Figure-heavy or heavily scanned corpora where parsing is the bottleneck</td>
+<td>~100× storage vs single vector/page; generator must be a VLM; generation input costs rise</td>
+</tr>
+<tr>
+<td><strong>CLIP-style cross-modal search</strong></td>
+<td>Offline: embed images (and optional captions) into shared space → Online: embed text query → ANN over image vectors</td>
+<td>"Text query, image results" product surfaces, zero-shot label matching</td>
+<td>Weak on text-in-image and compositional queries; 77-token text encoder limit on classic CLIP</td>
+</tr>
+<tr>
+<td><strong>Cascaded voice agent</strong></td>
+<td>Mic → VAD/endpointing → streaming STT partials → finalize → LLM (stream) → sentence-level TTS → speaker; barge-in cancels gen + flushes TTS</td>
+<td>Telephony, regulated logging, component swaps, guardrails on text</td>
+<td>Endpointing too aggressive/slow; STT errors on names/IDs; serial stages push voice-to-voice past ~1 s</td>
+</tr>
+<tr>
+<td><strong>Native speech-to-speech</strong></td>
+<td>Audio in → single model → audio out over WebRTC/WebSocket/SIP</td>
+<td>Lowest-latency conversational UX where mid-stream text control is less critical</td>
+<td>Harder evals; premium audio tokens; PSTN quality erases much of the prosody advantage</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-worked-example">A worked example<a class="headerlink" href="#a-worked-example" title="Permanent link">&para;</a></h2>
+<p>Trace hybrid PDF ingestion and a chart question through
+<a href="../../#the-running-example">the governed enterprise platform</a>. A regulated firm indexes
+~10k internal policy and financial PDFs for ~10–15k daily users. An employee asks:</p>
+<blockquote>
+<p><em>"What was Q3 operating margin on the regional performance pack?"</em></p>
+</blockquote>
+<p>The answer lives in a bar chart on page 7 of a slide deck — no data labels in the text layer.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Offline — hybrid ingest</label><label for="__tabbed_1_2">Online — query</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Concretely</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Parse</td>
+<td>Digital text + layout tools for prose pages</td>
+<td>Pages 1–6 body text → clean chunks; cheap path</td>
+</tr>
+<tr>
+<td>2. Detect</td>
+<td>Figure/table region finder flags page 7 chart + table</td>
+<td>Route only those regions to vision, not the whole deck</td>
+</tr>
+<tr>
+<td>3. Render</td>
+<td>Page 7 at ~180 DPI</td>
+<td>PNG ~1.2–2 MB uncompressed-class payload; long edge managed before API</td>
+</tr>
+<tr>
+<td>4. VLM extract</td>
+<td>Structured prompt: tables → Markdown; chart → dense caption with numbers</td>
+<td>~2.5k–4k vision input tokens; offline batch (~seconds, not user-path)</td>
+</tr>
+<tr>
+<td>5. Index</td>
+<td>Caption + Markdown as text chunks; metadata <code>{doc_id, page: 7, source_image_uri, parse_confidence}</code></td>
+<td>Ordinary dense + BM25 index; pointer retained for verification</td>
+</tr>
+<tr>
+<td>6. Evict raw</td>
+<td>Do not keep the full-res image in chat history later</td>
+<td>Once text exists, replace image-in-context with extracted text to stop re-billing</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="tabbed-block">
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Concretely</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Retrieve</td>
+<td>Text query over the hybrid index</td>
+<td>Dense match on "operating margin" caption; BM25 hits "Q3" in table Markdown</td>
+</tr>
+<tr>
+<td>2. Augment</td>
+<td>Top chunks include the VLM-produced chart caption and table rows</td>
+<td>Generator is a text LLM — no page image required for the happy path</td>
+</tr>
+<tr>
+<td>3. Generate</td>
+<td>Grounded answer with citation to page 7</td>
+<td><em>"Q3 operating margin was 14.2% on the regional pack [page 7]."</em></td>
+</tr>
+<tr>
+<td>4. Optional verify</td>
+<td>High-stakes number → show source page image or second VLM pass</td>
+<td>User or auditor re-inspects the original chart</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p><strong>Token arithmetic if the page had been sent raw at query time instead</strong> (Claude-style 28-px
+patches, order of magnitude): a ~1000×1000 render ≈ 1,296 visual tokens; a denser full page
+toward ~5k. At batch ingest you pay once per page version; at query time you pay on every ask
+and still risk provider downscaling.</p>
+<div class="admonition warning">
+<p class="admonition-title">What each omitted stage looks like in production</p>
+<ul>
+<li><strong>Text-only ingest, no vision pass</strong> → retrieval never sees the chart; the model answers from
+  parametric memory or adjacent prose and sounds confident. <em>Silent recall failure.</em></li>
+<li><strong>OCR-only on a scan</strong> → wrong digits embed and retrieve; nothing looks broken until a human
+  compares to the PDF.</li>
+<li><strong>Vision transcription without audit</strong> → a plausible "14.8%" that was never on the chart;
+  worse than a missing value because downstream systems trust it.</li>
+<li><strong>No resolution control</strong> → auto-downscale makes axis labels unreadable; the model
+  interpolates "about 14" into false precision "14.2".</li>
+<li><strong>No page-image pointer</strong> → cannot verify or re-run vision; audit trail dies at the chunk.</li>
+<li><strong>Sending every page to a VLM</strong> → 1.5k–6k tokens × whole corpus turns ingest into a cost
+  incident for born-digital prose that never needed vision.</li>
+</ul>
+</div>
+<h2 id="common-drill-downs">Common drill-downs<a class="headerlink" href="#common-drill-downs" title="Permanent link">&para;</a></h2>
+<p>These are the questions worth asking one level down once the core idea is solid.</p>
+<p><strong>How does an LLM "see" an image?</strong>
+A vision encoder (ViT) splits it into fixed pixel patches, embeds each patch, and a projection
+layer maps those into the LLM's token-embedding space. The image becomes a block of visual tokens
+in the context — billed and attended like text. Token count scales with resolution, which is why
+providers cap or downscale large images.</p>
+<p><strong>You're building RAG over financial reports full of charts and tables. Text extraction misses
+them — what do you do?</strong>
+Hybrid ingestion: keep text extraction for prose; detect figure/table regions and run a VLM pass
+that transcribes tables to Markdown and captions charts with the actual numbers, then index that
+text with a pointer back to the page image. If the corpus is heavily scanned or figure-dense,
+consider ColPali-style visual retrieval instead — embed page images directly and skip parsing.</p>
+<p><strong>What is ColPali and when would you choose it?</strong>
+A VLM that embeds each document-page <em>image</em> as a grid of patch embeddings and retrieves with
+late-interaction (MaxSim) scoring — no OCR, no chunking. Choose it for figure-heavy or scanned
+corpora where parsing is the bottleneck or OCR errors poison the index; accept multi-vector
+storage costs and a VLM requirement at generation time.</p>
+<p><strong>How does CLIP enable text-to-image search?</strong>
+Contrastive training on hundreds of millions of image-caption pairs pushes matched image and text
+vectors together in one shared space. Embed the query text, nearest-neighbor over image vectors —
+standard vector search, cross-modal. Caveats: weak on text inside images and on compositional
+queries.</p>
+<p><strong>Cascaded voice pipeline vs a speech-to-speech model — how do you choose?</strong>
+Cascade (STT → LLM → TTS) when you need control: transcripts for logging/evals/guardrails,
+component swaps, telephony (where S2S's audio advantage dies over PSTN). Native S2S when latency
+and naturalness dominate — one model, hears prosody, speaks with it — at the price of less
+mid-stream control and costlier audio tokens.</p>
+<p><strong>What's your latency budget for a voice agent and where does it go?</strong>
+Target ≤800 ms voice-to-voice; ~1 s+ feels broken. Typical spend: STT finalization ~200–300 ms,
+LLM time-to-first-token (the biggest item, often 400–800 ms), TTS first audio ~100–300 ms,
+transport ~100–200 ms. Optimize the LLM first: smaller model, shorter prompt, stream TTS from the
+first sentence.</p>
+<p><strong>Why doesn't vanilla Whisper work for a live voice agent?</strong>
+It's a batch model over 30-second windows with no native streaming — you'd add seconds of
+turn latency. Live agents use streaming STT that emits partials in ~150–300 ms and finalizes on
+endpoint detection; Whisper-class batch models fit transcription jobs, not conversations.</p>
+<p><strong>The model read a bar chart and gave you a precise number. Do you trust it?</strong>
+No — models interpolate off axes and report false precision. Require it to state whether the value
+was a printed data label or an estimate, give it a "not legible" out, sanity-check against totals
+or adjacent text, and for high-stakes figures cross-check with a second pass or second model and
+surface the source image.</p>
+<p><strong>How do image inputs change your token costs, concretely?</strong>
+A ~1-megapixel image is ~1,300 tokens on Claude (28-px patches) and similar order on OpenAI
+(32-px patches with a per-model budget and multiplier); a full-resolution page can hit ~5k. The
+same image can cost several times more on one provider than another, and in agent loops each image
+is re-billed every turn it stays in history — so resize, crop, choose detail level, and evict.</p>
+<p><strong>When is text extraction strictly better than a vision model for PDFs?</strong>
+Born-digital prose documents: extraction is near-free, exact, and cannot hallucinate. Vision earns
+its cost only where meaning is visual — charts, diagrams, complex tables, scans — so route by page
+content, don't send every page to a VLM.</p>
+<h2 id="production-concerns">Production concerns<a class="headerlink" href="#production-concerns" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Cost control for images:</strong> pre-resize to the smallest resolution where the task still works
+  (chart reading needs legible axis labels, not 4K); crop to the region of interest instead of
+  sending the full page; use the provider's low-detail mode for classification-grade tasks. Batch
+  ingestion jobs through batch APIs (~50% discount). Watch multi-turn loops: images in history are
+  re-billed every turn — replace an image with its extracted text once extraction succeeds.
+  Full treatment: <a href="../../07-production/cost/">cost</a>.</li>
+<li><strong>Latency:</strong> vision requests add encoder time plus payload upload (a base64 page image is
+  hundreds of KB); time-to-first-token on image-heavy prompts is noticeably worse than text-only.
+  For voice, every serial stage adds latency — colocate services, stream everything, and measure
+  p95 voice-to-voice, not component averages. Full treatment:
+  <a href="../../07-production/latency/">latency</a>.</li>
+<li><strong>Ingestion failure modes:</strong> OCR noise poisons the index silently (garbage text embeds fine and
+  retrieves wrong); vision transcription hallucinates <em>plausible</em> table values, which is worse
+  than missing values because nothing looks broken. Sample-audit extracted tables against source
+  pages; track per-document parse-confidence and route low-confidence pages to the vision (or
+  human) path. See <a href="../../04-rag/production-rag/">production RAG</a> and
+  <a href="../../07-production/reliability/">reliability</a>.</li>
+<li><strong>Chart/table misreads at query time:</strong> models interpolate values off axes ("about 42" becomes
+  "42.3"), confuse legend colors, misalign table cells across merged headers, and are unreliable
+  at counting objects. Mitigations: force structured output with an explicit "not legible" escape
+  hatch; require the model to quote the cell/label it read; run numeric sanity checks (row sums,
+  totals, units); for high-stakes numbers, run two models or two passes and flag disagreement;
+  always retain the source page image for verification.</li>
+<li><strong>Resolution truncation:</strong> provider auto-downscaling is the silent killer — a 3,000-px-wide
+  scanned page gets shrunk below legibility and the model confabulates instead of failing. Detect
+  by testing your densest real documents, not clean samples.</li>
+<li><strong>Voice reliability:</strong> turn detection is the top complaint source (agent interrupts the user, or
+  waits awkwardly); tune endpointing per use case. Handle STT errors on names/IDs with explicit
+  confirmation ("Did you say A-C-M-E?"). Plan interruption semantics: on barge-in, cancel
+  generation, flush audio buffers, and keep the transcript consistent with what was actually
+  <em>heard</em> by the user, not what was generated. Observability and evals:
+  <a href="../../07-production/observability/">observability</a>,
+  <a href="../../07-production/evals-and-testing/">evals and testing</a>.</li>
+<li><strong>Speech pricing reality:</strong> audio tokens for native speech-to-speech run roughly an order of
+  magnitude above text tokens; cascaded pipelines price per-minute for STT/TTS plus normal LLM
+  tokens — model both against your average call length before choosing an architecture.</li>
+</ul>
+<h2 id="test-yourself">Test yourself<a class="headerlink" href="#test-yourself" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>A 3,000-px-wide scanned policy page is sent 'as-is' to a VLM and the model invents a clause that is not on the page. What is the most likely mechanism, and what do you change first?</summary>
+<p>Provider auto-downscaling is the usual culprit: the long edge is capped, fine print softens
+below legibility, and the model confabulates rather than refusing. There is often no hard
+error. First change: pre-resize and crop yourself so the pixels the API receives are the ones
+you chose, at a resolution where task-critical text stays legible, and re-test on your densest
+real scans. Second: give the model a structured "not legible" escape hatch and sample-audit
+extractions against source images. Upgrading the model alone rarely fixes a soft, unreadable
+input.</p>
+</details>
+<details class="question">
+<summary>Your financial-PDF RAG has 62% recall with dense text embeddings. A ColPali-family path hits 84% on the same benchmark. Why might you still keep hybrid text+vision-at-ingest for most of the corpus?</summary>
+<p>ColPali wins on figure-heavy and scanned pages, but multi-vector storage is ~100× a single
+vector per page, retrieved units are page images, and generation must use a VLM — so input
+cost and infra complexity rise. Born-digital prose is still cheaper and more exact on a text
+path with zero hallucination risk from vision transcription. A common production shape is
+hybrid: text (+ selective VLM captions) for the bulk, ColPali or vision retrieval where
+parsing fails. Measure on <em>your</em> mix of pages, not only the visual subset of a paper
+benchmark.</p>
+</details>
+<details class="question">
+<summary>Voice-to-voice is measuring ~1.4 s: 280 ms STT finalization, 600 ms LLM TTFT, 320 ms TTS first audio, 200 ms transport. Where do you spend the next engineering week?</summary>
+<p>On LLM time-to-first-token — it is the largest line item and the first lever in the budget.
+Use a smaller/faster model for the voice path, trim the system prompt and tool schemas, and
+start TTS on the first completed sentence while the rest of the completion streams. Streaming
+STT partials and TTS already help; shaving transport or micro-tuning TTS TTFB while TTFT is
+600 ms is optimizing the wrong term. Target ≤800 ms total; beyond ~1 s feels broken relative
+to human turn-taking gaps of ~200–300 ms.</p>
+</details>
+<details class="question">
+<summary>Cascade vs native speech-to-speech for an internal support line that must log every conversation for compliance and may escalate to a human with a full transcript. Which architecture, and why not the other?</summary>
+<p>Cascade (STT → LLM → TTS). Transcripts fall out for free for logging, evals, guardrails, and
+handoff; you can swap STT/LLM/TTS independently and inspect text before it is spoken. Native
+S2S lowers floor latency and preserves prosody, but mid-stream text control is weaker, evals
+are harder, and audio-token pricing is premium. On ordinary phone lines (8 kHz PSTN) much of
+the audio-quality advantage evaporates while the price premium remains — another reason
+telephony often stays cascaded.</p>
+</details>
+<details class="question">
+<summary>At query time a VLM reports a bar height as 42.3 with no printed data label on the chart. How do you treat that number in a high-stakes workflow?</summary>
+<p>Do not trust false precision from axis interpolation. Require the model to state whether the
+value was a printed label or an estimate, allow "not legible", run numeric sanity checks
+(totals, units, adjacent text), and for high-stakes figures run a second pass or second model
+and flag disagreement. Always retain the source page image so a human or downstream check can
+re-inspect. Prefer ingest-time structured extraction with audit sampling over one-shot
+query-time chart reading when the same document will be queried repeatedly.</p>
+</details>
+<h2 id="go-deeper">Go deeper<a class="headerlink" href="#go-deeper" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/vision">Anthropic — Vision docs</a> — patch-based token accounting, resolution tiers, limits, and image-quality guidance.</li>
+<li><a href="https://developers.openai.com/api/docs/guides/images-vision">OpenAI — Images and vision guide</a> — detail levels and patch/tile token calculation across model families.</li>
+<li><a href="https://developers.openai.com/api/docs/guides/realtime">OpenAI — Realtime API guide</a> — native speech-to-speech voice agents over WebRTC/WebSocket/SIP.</li>
+<li><a href="https://arxiv.org/abs/2103.00020">CLIP paper — Learning Transferable Visual Models From Natural Language Supervision</a> — the contrastive shared-space idea behind multimodal embeddings.</li>
+<li><a href="https://arxiv.org/abs/2407.01449">ColPali paper — Efficient Document Retrieval with Vision Language Models</a> — vision-native page retrieval with late interaction.</li>
+<li><a href="https://github.com/openai/whisper">openai/whisper (GitHub)</a> — the open-source STT reference: model sizes, architecture, usage.</li>
+<li><a href="https://www.youtube.com/watch?v=KcSXcpluDe4">How AI 'Understands' Images (CLIP) — Computerphile</a> — the canonical visual explainer of CLIP's shared embedding space.</li>
+<li><a href="https://www.youtube.com/watch?v=anLahYrEFiQ">What is Multimodal RAG? Unlocking LLMs with Vector Databases — IBM Technology</a> — concise overview of multimodal retrieval architecture.</li>
+</ul>
+<h2 id="where-this-connects">Where this connects<a class="headerlink" href="#where-this-connects" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../04-rag/ingestion-and-chunking/">Ingestion &amp; Chunking</a> — where hybrid text/vision PDF
+  pipelines actually live in the offline path.</li>
+<li><a href="../../04-rag/production-rag/">Production RAG</a> — freshness, ACLs, and degradation when
+  parse-confidence and vision routes fail in production.</li>
+<li><a href="../../07-production/cost/">Cost</a> — image tokens, batch discounts, and the multi-turn re-billing
+  trap for images left in history.</li>
+<li><a href="../../10-system-design/design-document-qa-at-scale/">Design: Document Q&amp;A at Scale</a> — end-to-end
+  design when real corpora are never plain text.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Multimodal">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Multimodal
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../10-system-design/" class="md-footer__link md-footer__link--next" aria-label="Next: System Design">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                System Design
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT licensed. Corrections and better sources welcome via issues and PRs.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/karthikreddy-7" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["announce.dismiss", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "content.code.copy", "content.tooltips", "search.suggest", "search.highlight", "search.share"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
