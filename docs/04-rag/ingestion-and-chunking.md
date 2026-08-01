@@ -83,7 +83,7 @@ flowchart TD
     BM --> STORE
 
     classDef a fill:#E8EAF8,stroke:#4C5BD4,color:#22242E
-    classDef b fill:#4C5BD4,stroke:#3644B0,color:#ffffff
+    classDef b fill:#C9CFF5,stroke:#3644B0,color:#22242E
     classDef s fill:#FFF4E6,stroke:#D08A2C,color:#22242E
     class SRC,P1,P2,P3,TXT a
     class SPLIT,CTX,META,EMB,BM b

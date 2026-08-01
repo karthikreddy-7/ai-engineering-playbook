@@ -106,7 +106,7 @@ flowchart TD
     GEN --> ANS["grounded, cited answer<br/>or an honest 'I don't know'"]
 
     classDef off fill:#E8EAF8,stroke:#4C5BD4,color:#22242E
-    classDef on fill:#4C5BD4,stroke:#3644B0,color:#ffffff
+    classDef on fill:#C9CFF5,stroke:#3644B0,color:#22242E
     classDef store fill:#FFF4E6,stroke:#D08A2C,color:#22242E
     class DOC,PARSE,CHUNK,EMBED off
     class Q,RW,QEMB,RET,RERANK,AUG,GEN,ANS on

@@ -60,7 +60,7 @@ flowchart TD
     BATCH --> BILL
     RUN["runaway agent<br/>or cache miss storm"] -.->|"unbounded<br/>spend"| BILL
 
-    classDef primary fill:#4C5BD4,stroke:#3644B0,color:#ffffff,stroke-width:2px
+    classDef primary fill:#C9CFF5,stroke:#3644B0,color:#22242E,stroke-width:2px
     classDef support fill:#E8EAF8,stroke:#4C5BD4,color:#22242E,stroke-width:1px
     classDef store   fill:#FFF4E6,stroke:#D08A2C,color:#22242E,stroke-width:1px
     classDef danger  fill:#FDECEC,stroke:#C0453F,color:#22242E,stroke-width:1px

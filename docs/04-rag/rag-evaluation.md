@@ -92,7 +92,7 @@ flowchart LR
     F & AR -.->|"low here →<br/>fix GENERATION"| FIX2["grounding prompt · model<br/>context packing · order"]
 
     classDef ret fill:#E8EAF8,stroke:#4C5BD4,color:#22242E
-    classDef gen fill:#4C5BD4,stroke:#3644B0,color:#ffffff
+    classDef gen fill:#C9CFF5,stroke:#3644B0,color:#22242E
     classDef fix fill:#FFF4E6,stroke:#D08A2C,color:#22242E
     class GQ,R,RM,CTX,CP,CR ret
     class G,F,AR gen

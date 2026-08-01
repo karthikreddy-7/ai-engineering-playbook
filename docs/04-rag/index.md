@@ -42,7 +42,7 @@ flowchart TD
     GEN --> EV["evaluate<br/>retrieval + generation separately"]
 
     classDef off fill:#E8EAF8,stroke:#4C5BD4,color:#22242E
-    classDef on fill:#4C5BD4,stroke:#3644B0,color:#ffffff
+    classDef on fill:#C9CFF5,stroke:#3644B0,color:#22242E
     class D,PA,CH,EMB,IDX off
     class Q,RW,QE,RET,RNK,AUG,GEN,EV on
 ```

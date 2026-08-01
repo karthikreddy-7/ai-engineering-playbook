@@ -113,10 +113,16 @@
     0 0 0 1px rgba(124, 136, 232, 0.18);
   --aip-chrome-border: rgba(232, 234, 242, 0.08);
 
-  --md-mermaid-label-bg-color: #1F212B;
-  --md-mermaid-label-fg-color: #E8EAF2;
-  --md-mermaid-node-bg-color: #262935;
-  --md-mermaid-node-fg-color: var(--aip-light);
+  /* Diagrams keep light node surfaces in dark mode — the per-diagram classDef
+     fills are light tints and can't be reached from here, because Material
+     renders mermaid inside a shadow root where only custom properties reach.
+     So label and edge-label colours are pinned to ink-on-light to match, and
+     the whole diagram reads as a light plate on the dark page. */
+  --md-mermaid-label-bg-color: #E8EAF8;
+  --md-mermaid-label-fg-color: #22242E;
+  --md-mermaid-node-bg-color: #E8EAF8;
+  --md-mermaid-node-fg-color: var(--aip-deep);
+  --md-mermaid-edge-color: #6C718A;
 }
 
 /* Smooth light/dark surface transition */
@@ -583,6 +589,11 @@ body,
   border-radius: var(--aip-radius-sm);
   overflow-x: auto;
 }
+
+/* Note: diagram internals are NOT stylable from here — Material renders mermaid
+   into a shadow root. Everything about their appearance is driven by the
+   --md-mermaid-* custom properties above (which do inherit through) plus each
+   diagram's own classDef. */
 
 /* ==========================================================================
    Sidebar / TOC

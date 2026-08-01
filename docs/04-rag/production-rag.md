@@ -87,7 +87,7 @@ flowchart TB
     LOG --> EVAL["sampled judging<br/>+ golden-set CI gate"]
 
     classDef plat fill:#E8EAF8,stroke:#4C5BD4,color:#22242E
-    classDef serve fill:#4C5BD4,stroke:#3644B0,color:#ffffff
+    classDef serve fill:#C9CFF5,stroke:#3644B0,color:#22242E
     classDef obs fill:#FFF4E6,stroke:#D08A2C,color:#22242E
     class SRC,EVT,HASH,SKIP,REPROC,SWAP,ACLE,RETAG plat
     class U,RESOLVE,Q,GATE,RR,GEN,REFUSE serve

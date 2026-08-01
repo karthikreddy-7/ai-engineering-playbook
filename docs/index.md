@@ -161,13 +161,13 @@ flowchart TD
     M --> D
     D --> Q
 
-    classDef primary fill:#4C5BD4,stroke:#3644B0,color:#ffffff,stroke-width:2px
+    classDef primary fill:#C9CFF5,stroke:#3644B0,color:#22242E,stroke-width:2px
     classDef support fill:#E8EAF8,stroke:#4C5BD4,color:#22242E,stroke-width:1px
     class F,E,R,A primary
     class V,M,P,L,X,D,Q support
 ```
 
-Read the four filled nodes as the spine: **fundamentals → embeddings → RAG → agents**. Everything
+Read the four highlighted nodes as the spine: **fundamentals → embeddings → RAG → agents**. Everything
 else hangs off that spine. If you only have one evening, walk the spine.
 
 ## The learning path
