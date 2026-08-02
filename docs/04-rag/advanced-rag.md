@@ -15,54 +15,55 @@ Classic RAG is a **vending machine**. You put in a query, it drops one set of ch
 generator has to make do — even when what came out is wrong. It never looks at what it dispensed
 and never tries again.
 
-The two advanced families each replace a different part of that machine:
-
-- **Agentic RAG** replaces the fixed dispensing with a **researcher**. A researcher searches, reads
-  what came back, notices it's not the right thing, searches differently, follows a lead from the
-  first result into a second search, and stops when satisfied. Same index — completely different
-  control flow.
-- **Graph RAG** replaces the shelf of loose pages with a **map of how things relate**. Some
-  questions aren't about finding a passage at all: *"which of our vendors' suppliers are
-  affected?"* has an answer that exists only in the connections between documents, and *"what are
-  the main themes this quarter?"* has an answer that is a property of the whole corpus. No top-k
-  of chunks contains either.
+Two advanced families each replace a different part of that machine. **Agentic RAG** replaces
+fixed dispensing with a **researcher**: search, read, notice the miss, try a different query or
+source, stop when satisfied. Same index — different control flow. **Graph RAG** replaces the shelf
+of loose pages with a **map of how things relate**. Questions like *"which of our vendors'
+suppliers are affected?"* live only in connections between documents; *"what are the main themes
+this quarter?"* is a property of the whole corpus. No top-k of chunks contains either.
 
 !!! tip "Key insight"
 
-    These are **not upgrades**. They are responses to two specific failure classes — *iteration*
-    and *relationships* — and each costs roughly an order of magnitude more than plain vector RAG.
-    Name the failure class first and the technique second. Reaching for GraphRAG because it sounds
-    advanced is the wrong order.
+    These are **not upgrades**. They answer two specific failure classes — *iteration* and
+    *relationships* — and each costs roughly an order of magnitude more than plain vector RAG.
+    Name the failure class first and the technique second.
 
 ## Why it exists
 
-Plain RAG makes two assumptions that are invisible until they break.
+Plain RAG makes two assumptions that stay invisible until they break.
 
-**Assumption 1: one retrieval is enough.** It embeds the query, gets chunks, and generates —
-regardless of whether those chunks are any good, and with no way to use what it learned from them.
-That's fatal for **multi-hop** questions, where the second query is unknowable until you've read
-the first result. *"Which team owns the service that caused last week's outage?"* requires finding
-the service, then looking up its owner. No single embedding of the original question retrieves both.
+**One retrieval is enough.** The pipeline embeds, retrieves, and generates with no way to use what
+it learned from the chunks. That is fatal for **multi-hop** questions, where the second query is
+unknowable until you have read the first result. *"Which team owns the service that caused last
+week's outage?"* needs the service name first, then its owner. No single embedding of the original
+question retrieves both.
 
-**Assumption 2: the corpus is a bag of independent chunks.** Similarity search answers *"what text
-resembles this text?"* — nothing more. Two question shapes fall straight through:
+**The corpus is a bag of independent chunks.** Similarity search answers *"what text resembles
+this text?"* — nothing more. Two shapes fall through: **relational multi-hop** (the answer path
+crosses documents linked only by shared entities) and **global / aggregative** questions (*"main
+themes across all support tickets this quarter?"*), where the answer is a property of tens of
+thousands of documents and the ten most similar ones are not even the right *kind* of operation.
 
-- **Relational / multi-hop**: the answer path crosses documents linked only by shared entities.
-- **Global / aggregative**: *"what are the main themes across all support tickets this quarter?"*
-  The answer is a property of 40 000 documents. Retrieving the 10 most similar ones doesn't
-  approximate it — it isn't even the right *kind* of operation.
-
-Agentic RAG breaks assumption 1. Graph RAG breaks assumption 2.
+Agentic RAG breaks the first assumption. Graph RAG breaks the second. [Query rewriting, multi-query,
+and HyDE](retrieval-patterns.md) still sit *inside* one-shot retrieval — they improve the vending
+machine's aim; they do not add a second attempt or a graph.
 
 ## The core idea
 
-Classic RAG is a fixed one-shot pipeline: retrieve once, generate once, done — even if retrieval returned garbage. Two families of advanced RAG relax different assumptions:
+**Agentic RAG** turns retrieval into a **tool** inside an agent loop. The model decides *whether*
+to retrieve, *what* to query (it writes and rewrites the search string), and *whether the results
+are good enough*. If not, it reformulates, hops, or escalates to another source. The pipeline
+becomes retrieve → grade → re-query or answer. Multiple LLM round-trips per question — justified
+when one-shot retrieval demonstrably fails on multi-hop or ambiguous traffic.
 
-**Agentic RAG** relaxes the *control flow*. Retrieval becomes a **tool** the LLM can call zero, one, or many times inside an agent loop. The model decides *whether* to retrieve (skip it for "summarize what I just pasted"), *what* to query (it writes and rewrites the search query itself), and *whether the results are good enough* — if not, it reformulates and retrieves again, or escalates to another source (different index, SQL, web search). The pipeline becomes a loop with self-correction: retrieve → grade → re-query or answer. Cost: multiple LLM calls per question, so latency and spend multiply; it pays for multi-hop and ambiguous questions where one-shot retrieval demonstrably fails.
+**Graph RAG** changes the **data model**. At ingest, an LLM extracts entities and relationships
+into a knowledge graph. Retrieval becomes graph traversal and/or queries over pre-computed
+**community summaries** — Microsoft GraphRAG's key move: cluster the graph, summarize each cluster
+at index time, answer global questions by map-reduce over summaries rather than raw chunks.
 
-**Graph RAG** relaxes the *data model*. Vector RAG treats the corpus as independent chunks and answers "find me text similar to this query." It structurally fails at two question types: **multi-hop** ("which suppliers of our vendors are affected by the sanction?" — the answer spans linked documents no single chunk covers) and **aggregation/global** ("what are the main themes across all support tickets this quarter?" — the answer is a property of the whole corpus, not of any top-k chunks). Graph RAG builds a knowledge graph at ingest — LLM extracts entities and relationships from chunks — and retrieval becomes graph traversal and/or querying pre-computed **community summaries** (Microsoft GraphRAG's key move: cluster the graph, summarize each cluster with an LLM at index time, answer global questions map-reduce over summaries).
-
-Positioning line: these aren't upgrades you apply by default — they're responses to specific failure classes. Vector RAG for "find the passage"; agentic RAG when questions need iteration and judgment; graph RAG when questions need relationships or corpus-wide synthesis. Cost and complexity go up an order of magnitude with each step.
+Vector RAG for "find the passage"; agentic when questions need iteration; graph when they need
+relationships or corpus-wide synthesis. Cost steps up roughly an order of magnitude with each
+move. Failure-class responses, not default upgrades.
 
 ## How it actually works
 
@@ -101,197 +102,199 @@ flowchart TD
     class G1,G2,G3,G4,G5 g
 ```
 
-**Agentic RAG mechanics.** The retriever is exposed via tool/function calling: `search_kb(query, filters) -> chunks`. The agent loop: model emits a tool call → runtime executes retrieval → results go back as a tool message → model either answers or calls again with a refined query. The patterns worth naming:
+### Agentic mechanics
 
-- **Routing** — the model (or a cheap classifier) picks among sources: vector index A vs B, SQL, web search, or no retrieval at all.
-- **Iterative / multi-hop retrieval** — answer to hop 1 ("who acquired X?") parameterizes the query for hop 2 ("that acquirer's CEO"). Fixed pipelines cannot do this; the loop makes retrieval *conditional on intermediate reasoning*.
-- **Self-correction (CRAG-style)** — a grader (small LLM or classifier) scores retrieved docs for relevance; on low confidence: re-write the query, retry, fall back to web search, or decline to answer. Corrective RAG formalized this: lightweight retrieval evaluator → {correct, incorrect, ambiguous} → different action per verdict.
-- **Self-RAG** (research, know the name) — a model trained to emit reflection tokens deciding when to retrieve and critiquing whether each generated segment is supported by the evidence.
+Expose the retriever as a tool — `search_kb(query, filters) -> chunks` — via function calling. The
+model emits a tool call; the runtime retrieves; results return as a tool message; the model answers
+or calls again. Four patterns you will meet in codebases and papers:
 
-Failure modes: loops that never terminate (cap iterations, budget tokens), the agent rephrasing the same failing query five times, and compounding latency — every hop is a full LLM round-trip.
+**Routing** picks among sources (index A vs B, SQL, web, or no retrieval). Most production value
+is here: only the hard fraction enters the loop. **Iterative / multi-hop retrieval** uses hop 1's
+answer to write hop 2's query — fixed pipelines cannot do this. **Corrective RAG (CRAG)** adds a
+lightweight retrieval evaluator that branches: *correct* → generate; *incorrect* → discard and
+fall back (rewrite, web search, refuse); *ambiguous* → blend and filter spans. **Self-RAG** (know
+the name) trains a model to emit **reflection tokens** that decide when to retrieve and whether
+each segment is evidence-supported. Production systems more often approximate that with a separate
+grader and harness caps, without fine-tuning those tokens.
 
-**Microsoft GraphRAG pipeline, concretely.** Index time: (1) chunk the corpus; (2) LLM extracts entities and typed relationships per chunk (no schema required — prompted extraction), plus claims; (3) build the entity-relationship graph and merge duplicate entities; (4) run **Leiden community detection** to cluster the graph hierarchically (communities of communities); (5) LLM writes a **summary for every community** at every level. Query time, two modes: **local search** — locate entities matching the query, traverse their neighborhood (relations, claims, source chunks) and answer from that subgraph; **global search** — map-reduce: generate partial answers from each relevant community summary, then reduce them into one final answer. The paper (Edge et al., 2024) frames this as *query-focused summarization over the whole corpus*, which top-k chunk retrieval fundamentally can't do.
+Failure modes: unbounded loops (cap iterations and tokens), the same failing rephrase five times
+(detect no-progress), and latency that compounds because every hop is a full LLM round-trip.
 
-!!! note "Why this matters"
+### Graph RAG mechanics
 
-    Global search is the cleanest demonstration of what similarity search *is*. Top-k
-    retrieval answers "what resembles this?" — so a question whose answer is a property of the
-    entire corpus has no correct top-k. Pre-computed community summaries move the aggregation to
-    index time (where it's affordable) rather than query time (where it isn't). That is a reasoning
-    move about *when* the computation happens, not a recitation of architecture boxes.
+Microsoft's open-source GraphRAG is the reference most teams mean by the name. **Index time:**
+chunk → LLM-extract entities, typed relationships, and claims (schema optional) → merge duplicates
+into a graph → **Leiden community detection** (hierarchical clusters) → LLM **summary per
+community**. **Query time**, two primary modes:
 
-**Costs to quote.** GraphRAG indexing makes LLM calls proportional to corpus size (extraction per chunk + summarization per community) — an order of magnitude above embedding-only ingest — and the graph must be maintained as documents change. Global search touches many summaries per query. This is why the decision rule is question-shape-driven, not "graphs are better."
+- **Local search** — match entities in the query, traverse their neighbourhood (relations, claims,
+  source chunks), answer from that subgraph. Entity-centric multi-hop.
+- **Global search** — map-reduce over community summaries into one final answer. Edge et al. (2024)
+  frame this as *query-focused summarization over the whole corpus* — the operation top-k chunk
+  retrieval structurally cannot do.
 
-| Dimension | Vector RAG | Agentic RAG | Graph RAG |
-|---|---|---|---|
-| Query shape | "Find the passage about X" | Ambiguous, multi-step, tool-mixing | Multi-hop relations; corpus-wide themes |
-| Latency | 1 retrieval + 1 generation | N loop iterations | Local: ~vector-like; global: map-reduce over summaries |
-| Ingest cost | Embeddings | Same as vector | LLM extraction + community summaries (10x+) |
-| Failure mode | Bad top-k → bad answer | Loops, wasted calls | Extraction errors poison the graph; stale graph |
-| Explainability | Chunk citations | Tool-call trace | Entity paths — strongest provenance |
+**DRIFT search** mixes both: community context first, then local follow-ups. A quality/cost middle
+ground, not a third failure class.
+
+!!! note "Why global search matters"
+
+    Top-k retrieval answers "what resembles this?" A question whose answer is a property of the
+    *entire* corpus has no correct top-k. Pre-computed community summaries move aggregation to
+    index time, paid once, instead of query time, where it cannot fit.
+
+Graph indexing makes LLM calls proportional to corpus size — typically an order of magnitude above
+embedding-only ingest — and the graph must stay fresh as documents change. Selection is by
+question shape, not "graphs are better."
 
 ## The flows
 
-Three control flows, selected by question shape — not by which technique sounds more advanced.
+Selected by **question shape**, not by which technique sounds advanced.
 
-| Flow | Sequence | When it applies | What breaks it |
+| Flow | Sequence | When | What breaks it |
 |---|---|---|---|
-| **One-shot vector RAG** | embed query → retrieve once → generate | "Find the passage about X"; most factoid / single-doc questions | Multi-hop (second query unknown until hop 1 returns); corpus-wide aggregation; garbage retrieval with no retry |
-| **Agentic loop** | model writes query → retrieve → grade relevance → reformulate / hop / switch source *or* answer; hard-cap iterations | Multi-hop, ambiguous, multi-source questions where one retrieval demonstrably fails | Unbounded loops; same failing rephrase five times; grader always-pass or always-retry; latency/cost blowup |
-| **Graph RAG** | *Ingest:* extract entities/relations → build graph → Leiden communities → LLM community summaries. *Query:* local traverse neighbourhood **or** global map-reduce over summaries | Relational multi-hop; corpus-wide themes / aggregation | Entity extraction/dedup errors fragment the graph; stale graph after doc updates; 10x+ ingest cost used on passage-lookup traffic |
+| **One-shot vector** | embed → retrieve once → generate | Passage lookup; most factoid questions | Multi-hop; corpus-wide aggregation; no retry on garbage |
+| **Agentic loop** | write query → retrieve → grade → hop/switch *or* answer; hard-cap | Multi-hop, ambiguous, multi-source | Unbounded loops; same failing rephrase; grader always-pass or always-retry |
+| **Graph RAG** | *Ingest:* extract → graph → Leiden → summaries. *Query:* local traverse **or** global map-reduce | Relational multi-hop; themes / aggregation | Dedup errors fragment the graph; stale graph; 10x+ ingest on passage traffic |
 
-The operational model: vector RAG is the workhorse; a router sends the small fraction of iterative or relational questions elsewhere. These are failure-class responses, not default upgrades.
+Vector RAG is the workhorse; a router sends the iterative or relational fraction elsewhere.
+Illustrative order-of-magnitude: vector is one retrieval + one generation; agentic multi-hop is N
+LLM calls and often several seconds; graph local is near-vector at query time but paid 10x+ at
+ingest; global map-reduce is heavier per query.
 
 ## A worked example
 
-One corpus — the [governed enterprise platform's](../index.md#the-running-example) internal
-knowledge base of runbooks, incident reports, and service ownership pages. Three questions of
-increasing shape difficulty, and what each architecture does with them.
+One corpus — the [governed enterprise platform's](../index.md#the-running-example) knowledge base
+of runbooks, incident reports, and ownership pages. Three questions, three shapes.
 
-**Question A — "What's the rollback procedure for the payments service?"**
+**A — "What's the rollback procedure for the payments service?"** Vector RAG. One embedding,
+top-k, generate. Answer sits in one runbook section. Illustrative: ~2 s, one LLM call. An agent
+here burns extra calls for the same result.
 
-Vector RAG. One embedding, top-k, generate. The answer sits in one runbook section. Total: ~2 s,
-one LLM call. *An agent here would burn three extra calls to arrive at the same place.*
+**B — "Which team owns the service that caused last Tuesday's outage?"** Vector RAG fails
+instructively. The query embeds near *outage* and *ownership*, so it retrieves the incident report
+*or* an ownership table — rarely both, and almost never the *right* ownership row, because the
+query does not contain the service name yet.
 
-**Question B — "Which team owns the service that caused last Tuesday's outage?"**
-
-Vector RAG fails, and instructively. The query embeds near *outage*, *ownership*, and *Tuesday* —
-so it retrieves the incident report **or** an ownership table, rarely both, and never the *right*
-ownership row, because the query doesn't contain the service name yet. The service name is the
-missing link and it's only discoverable from hop 1.
-
-Agentic RAG:
-
-| Hop | Model's query | Result | Model's grade |
+| Hop | Model's query | Result | Grade |
 |---|---|---|---|
-| 1 | `outage 2026-07-28 incident report root cause` | INC-4412: *"…triggered by a bad deploy to `ledger-api`."* | Relevant — but doesn't answer ownership. Extract `ledger-api`. |
-| 2 | `ledger-api service owner team` | Service catalogue row: *"ledger-api — owned by Payments Platform."* | Sufficient. Answer. |
+| 1 | `outage 2026-07-28 incident report root cause` | INC-4412: *…bad deploy to `ledger-api`.* | Relevant — no ownership. Extract `ledger-api`. |
+| 2 | `ledger-api service owner team` | Catalogue: *ledger-api — Payments Platform.* | Sufficient. Answer. |
 
-Two retrievals, three LLM calls, ~6 s. **Hop 2's query literally could not have been written before
-hop 1 returned** — that's the capability, stated in one sentence.
+**Hop 2's query could not have been written before hop 1 returned** — that is the capability.
 
-**Question C — "What are the recurring causes of Sev-1 incidents this quarter?"**
-
-Both of the above fail, and for the same reason: there is no top-k that contains this answer. 340
-incident reports exist; the answer is a *property of all of them*. Retrieve the 10 most similar to
-the query and you get 10 arbitrary incidents plus a model confidently generalizing from a 3% sample.
-
-Graph RAG global search: at ingest, entities (`services`, `causes`, `teams`) and relations were
-extracted from all 340 reports, Leiden clustered the graph, and an LLM pre-wrote a summary per
-community — one of which is effectively *"deploy-pipeline-related failures in payments services."*
-At query time, map over the relevant community summaries, reduce into one answer. **The expensive
-aggregation happened once at ingest, not per query.**
+**C — "What are the recurring causes of Sev-1 incidents this quarter?"** Both above fail: there is
+no top-k that contains this answer. Hundreds of reports exist; the answer is a *property of all of
+them*. Graph RAG global search: at ingest, entities and relations were extracted, Leiden clustered
+the graph, and an LLM pre-wrote community summaries — one effectively *"deploy-pipeline failures
+in payments."* Query time maps and reduces those summaries. **Aggregation happened once at ingest,
+not per query.**
 
 !!! warning "Common misconception"
 
-    "Graph RAG is more accurate, so use it." It is more accurate *for question shapes B and C* and
-    strictly worse for shape A — more expensive to ingest, harder to keep fresh, and vulnerable to
-    a failure vector plain RAG doesn't have: entity extraction errors. If "IBM" and "International
-    Business Machines" become two nodes, the graph silently fragments and multi-hop answers go
-    wrong with full confidence. In most real systems the correct architecture is **vector RAG as
-    the workhorse, with a router in front** sending the small fraction of B- and C-shaped questions
-    somewhere else.
+    "Graph RAG is more accurate, so use it." It wins on shapes B and C and is strictly worse for
+    A — more expensive to ingest, harder to keep fresh, and exposed to entity extraction errors. If
+    "IBM" and "International Business Machines" become two nodes, the graph silently fragments.
+    Prefer **vector as the workhorse, with a router** for the small B/C fraction.
 
 ## Production concerns
 
-- **Latency/cost ceilings on agents:** hard-cap loop iterations (2–3 hops covers most value), set token budgets, and stream a partial answer if the budget is hit. Log every hop — an agent trace you can't replay is undebuggable. (See [agent-reliability.md](../05-agents/agent-reliability.md).)
-- **Grader quality is the hinge of self-correction:** a lenient grader passes garbage (no better than naive RAG); a harsh one triggers endless retries (cost blowup). Tune the relevance grader on labeled examples like any classifier, and monitor its trigger rate as a production metric.
-- **Graph freshness:** document updates require re-extracting entities, patching the graph, and re-summarizing affected communities — incremental updates are much harder than upserting vectors. Common compromise: nightly/weekly graph rebuilds over a slow-moving corpus, vector index for the fast-moving remainder.
-- **Extraction quality drift:** entity dedup errors ("IBM" vs "International Business Machines" as two nodes) silently fragment the graph and break multi-hop answers; evaluate extraction (entity/relation precision-recall on a sample) separately from end-to-end answers.
-- **Hybrid architectures are the realistic answer:** most production systems keep vector search as the workhorse and add (a) an agentic router in front and/or (b) a graph over the entity-rich slice of the corpus. Nobody should replace a working vector pipeline with a graph wholesale — that judgment is the distinction that matters in practice.
-- **When NOT to use these:** if eval says one-shot retrieval already answers 95% of real queries, agentic/graph machinery adds cost, latency, and failure surface for the remaining 5% — sometimes rightly, but by measurement, not fashion.
+**Cap agents hard.** Two to three hops cover most multi-hop value; beyond that returns fall while
+latency and cost climb. Set token budgets and wall-clock timeouts. Log every hop with queries and
+chunk IDs — an unreplayable agent trace is undebuggable. See
+[agent reliability](../05-agents/agent-reliability.md).
+
+**The grader is a classifier.** A lenient CRAG-style grader passes garbage (plain RAG plus an
+extra call); a harsh one triggers endless retries. Label (query, chunks) pairs, measure
+precision/recall, and monitor **trigger rate** against known retrieval failure rate — not 2% or
+98%.
+
+**Graph freshness is harder than vector upserts.** Updates need re-extraction, entity merge, and
+re-summarization of affected communities. Incremental patching is still immature in many GraphRAG
+stacks; common compromise is periodic rebuild over a slow-moving corpus, vector index for the rest.
+Evaluate extraction separately (entity/relation precision-recall) or you never notice silent
+fragmentation.
+
+**Hybrid is the realistic default.** Vector for most traffic; agentic router for iterative
+questions; graph over the entity-rich slice. If [eval](rag-evaluation.md) shows one-shot retrieval
+already handles most real queries, this machinery is cost and surface for a thin tail — sometimes
+right, but by measurement, not fashion.
 
 ## Common drill-downs
 
-**What makes RAG "agentic," concretely?**
-Retrieval moves from a fixed pipeline stage to a tool inside an LLM loop. The model decides whether to retrieve, writes its own queries, judges result quality, and iterates — retrieve → grade → refine → retrieve again → answer. The capability unlocked is *conditional* retrieval: hop 2's query depends on hop 1's answer.
+**Self-RAG vs CRAG in production — which do people ship?**
+CRAG-style: separate evaluator plus harness logic for rewrite, fallback, and caps. Self-RAG needs
+training reflection tokens into the generator; few teams do that when tool-calling loops already
+approximate retrieve-on-demand plus critique. Know Self-RAG for papers; ship the harness pattern.
 
-**When does one-shot RAG fail where an agent succeeds?**
-Multi-hop questions ("Which team owns the service that caused last week's outage?" — first find the service, then its owner), ambiguous queries needing reformulation after seeing bad first results, and questions mixing sources (docs + SQL + web). Anything where the right second query is unknowable until you've seen the first results.
+**How do you evaluate agentic RAG beyond final-answer quality?**
+Trace metrics: retrieval precision/recall *per hop*, grader accuracy vs labels, loop-count and
+token-spend distributions, unnecessary-retrieval rate. Final-answer evals miss an agent that is
+right at 4× the needed cost.
 
-**Walk me through what Microsoft GraphRAG actually builds.**
-Ingest: LLM extracts entities + relationships per chunk → knowledge graph → Leiden algorithm clusters it hierarchically → LLM pre-writes a summary per community. Query: local search traverses a matched entity's neighborhood; global search map-reduces over community summaries for corpus-wide questions. The pre-computed summaries are the trick — "what are the main themes?" becomes reading summaries, not scanning millions of chunks.
+**10M docs, both "what does contract #123 say about termination?" and "what termination-clause
+patterns exist across all contracts?"**
+Split by shape. Vector + metadata filter on contract ID for the first. The second is aggregation —
+GraphRAG-style global summaries, or a periodic offline map-reduce if a full graph is not justified.
+One retrieval strategy cannot serve both.
 
-**When does graph beat vector retrieval?**
-Two shapes: multi-hop relational questions, where the answer path crosses documents connected only through shared entities; and aggregation/sensemaking questions, where the answer is a global property no top-k chunks contain. For "find the relevant passage," vector search wins on cost, simplicity, and freshness — the honest answer includes that half.
-
-**Costs and risks of GraphRAG?**
-Indexing: LLM calls scale with corpus size (extraction + community summaries) — 10x+ embedding-only ingest. Maintenance: updates need graph patching and re-summarization; most teams rebuild periodically. Quality risk: entity extraction/dedup errors fragment the graph and silently break traversals. Only justified when eval shows relational/global questions failing on vector RAG.
-
-**What is corrective RAG (CRAG) / self-correction in one minute?**
-A lightweight evaluator grades retrieved docs before generation. Confident-correct → generate; incorrect → discard, fall back (query rewrite, web search); ambiguous → blend both, filtering irrelevant spans. It converts "retrieval silently failed" into an explicit branch. Failure knobs: grader calibration and retry caps.
-
-**How do you evaluate an agentic RAG system beyond final-answer quality?**
-Trace-level metrics: retrieval-tool precision/recall per hop, grader accuracy vs labels, loop count and token spend distributions, and unnecessary-retrieval rate (retrieved when parametric answer sufficed). Final-answer evals miss an agent that gets right answers at 4x the needed cost.
-
-**You have 10M docs and users ask both "what does contract #123 say about termination?" and "what termination-clause patterns do we have across all contracts?"**
-Split by question shape: vector (+ metadata filter on contract ID) for the first; the second is aggregation — GraphRAG-style global summaries over clause entities, or a periodic offline map-reduce summarization job if a full graph isn't justified. A router classifies the query shape up front. One retrieval strategy cannot serve both.
+**When does graph beat an agent for multi-hop?**
+When hops ride *stable typed relations* extraction can capture ("supplier-of", "owned-by") and
+entity linking is reliable. When hops are ad-hoc English bridges that only appear after reading
+prose ("the service that caused the outage"), an agent that rewrites queries often wins without
+graph ingest. Measure both before committing.
 
 ## Test yourself
 
 ??? question "Why can't a bigger k or a better reranker solve a multi-hop question?"
 
-    Because the bottleneck isn't how many chunks you look at — it's that the query doesn't contain
-    the term needed to find the second document. "Which team owns the service that caused the
-    outage?" never mentions `ledger-api`, so no amount of widening the candidate set surfaces the
-    ownership row for that specific service; you'd only be adding noise. The missing information
-    becomes available *only after* reading hop 1's result. That requires a second retrieval whose
-    query is conditioned on the first result — which is exactly what a loop provides and a fixed
-    pipeline cannot.
+    The bottleneck is not candidate-set size — the query lacks the term needed for the second
+    document. "Which team owns the service that caused the outage?" never mentions `ledger-api`, so
+    widening k only adds noise. That term appears only after hop 1, so you need a second retrieval
+    conditioned on the first result — a loop, not a wider one-shot.
 
-??? question "'What are the main themes across all support tickets this quarter?' — explain why this is a different kind of operation, not just a harder retrieval."
+??? question "'What are the main themes across all support tickets this quarter?' — why is this a different *kind* of operation, not just harder retrieval?"
 
-    Retrieval returns the k items most similar to a query. This question's answer is an aggregate
-    over the entire population — closer to a `GROUP BY` than to a search. Retrieving the top 10 of
-    40 000 tickets gives the model a 0.025% sample and invites it to generalize confidently from
-    noise. GraphRAG's response is to precompute the aggregation at index time (cluster the entity
-    graph, summarize each cluster) so that query time becomes reading a few dozen summaries rather
-    than scanning the corpus. The move is *when* the aggregation happens, not *how well* you search.
+    Retrieval returns the k items most similar to a query. This answer is an aggregate over the
+    whole population — closer to a `GROUP BY` than to search. Top-10 of 40 000 is a tiny sample that
+    invites confident nonsense. GraphRAG precomputes aggregation at index time so query time reads
+    community summaries. The design choice is *when* aggregation happens.
 
 ??? question "Your self-correcting RAG's grader passes 98% of retrievals as relevant. Is that good?"
 
-    Almost certainly not — it means the grader is miscalibrated towards leniency, so the corrective
-    branch effectively never fires and you're paying for an extra LLM call per query to get plain
-    RAG behaviour. The grader is a classifier and deserves classifier discipline: label a few
-    hundred (query, chunks) pairs, measure its precision and recall against those labels, and
-    monitor its trigger rate as a production metric. A grader that never triggers and one that
-    always triggers are both broken; the trigger rate should roughly track your known retrieval
-    failure rate.
+    Almost certainly not. The grader is too lenient, so the corrective branch never fires and you
+    pay an extra LLM call for plain RAG. Treat it as a classifier: label pairs, measure
+    precision/recall, monitor trigger rate against known retrieval failure rate.
 
 ??? question "Entity extraction produces 'IBM' and 'International Business Machines' as separate nodes. What breaks, and why is it hard to notice?"
 
     The graph fragments: relationships attach to whichever surface form appeared in that chunk, so
-    traversals from one node miss everything hanging off the other. Multi-hop answers become
-    partial — the system reports two suppliers when there are five. It's hard to notice because
-    nothing errors and the answer looks well-formed and cites real sources; it's just silently
-    incomplete. The defence is evaluating extraction as its own stage — entity and relation
-    precision/recall on a labelled sample — rather than only measuring end-to-end answer quality.
+    traversals from one node miss the other. Multi-hop answers become silently incomplete — nothing
+    errors, the answer looks well-formed. Evaluate extraction as its own stage, not only end-to-end
+    quality.
 
-??? question "A team proposes replacing the vector RAG with GraphRAG wholesale. What's the strong response?"
+??? question "A team proposes replacing vector RAG with GraphRAG wholesale. What's the strong response?"
 
-    Ask what fraction of real queries are relational or corpus-wide, and whether that's measured or
-    assumed. If plain retrieval already answers most queries well, replacing it wholesale trades a
-    cheap, fresh, simple system for one with 10x ingest cost, hard incremental updates, and a new
-    silent failure mode in entity extraction — to fix a minority of traffic. The architecture that
-    usually wins is **both**: vector search as the default path, a router classifying question
-    shape, and a graph over the entity-rich slice of the corpus. That judgment — failure class
-    first, technique second — is the distinction that matters.
+    Ask what fraction of real queries are relational or corpus-wide, and whether that is measured.
+    If plain retrieval already answers most queries, wholesale replacement trades a cheap, fresh
+    system for 10x+ ingest cost, hard incremental updates, and silent extraction failures — to fix
+    a minority of traffic. Prefer vector default, shape router, graph on the entity-rich slice.
+    Failure class first, technique second.
 
 ## Go deeper
 
 - [From Local to Global: A Graph RAG Approach to Query-Focused Summarization — Edge et al., 2024](https://arxiv.org/abs/2404.16130) — the Microsoft GraphRAG paper: extraction → Leiden communities → summaries → map-reduce.
-- [GraphRAG documentation — Microsoft](https://microsoft.github.io/graphrag/) — the open-source implementation: indexing pipeline, local/global/DRIFT search modes.
+- [GraphRAG documentation — Microsoft](https://microsoft.github.io/graphrag/) — open-source implementation: indexing pipeline, local / global / DRIFT search modes.
 - [Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection — Asai et al., 2023](https://arxiv.org/abs/2310.11511) — retrieval-on-demand plus self-critique via reflection tokens.
-- [Corrective Retrieval Augmented Generation — Yan et al., 2024](https://arxiv.org/abs/2401.15884) — the retrieval-evaluator → {correct/incorrect/ambiguous} branching pattern.
+- [Corrective Retrieval Augmented Generation — Yan et al., 2024](https://arxiv.org/abs/2401.15884) — retrieval evaluator → {correct / incorrect / ambiguous} branching.
 - [What is Agentic RAG? — IBM Technology](https://www.youtube.com/watch?v=0z9_MhcYvcY) — concise popular explainer of the agent-loop framing.
-- [GraphRAG: The Marriage of Knowledge Graphs and RAG — Emil Eifrem (AI Engineer)](https://www.youtube.com/watch?v=knDDGYHnnSI) — 19-minute conference talk on when graphs add accuracy and explainability.
+- [GraphRAG: The Marriage of Knowledge Graphs and RAG — Emil Eifrem (AI Engineer)](https://www.youtube.com/watch?v=knDDGYHnnSI) — conference talk on when graphs add accuracy and explainability.
 
 ## Where this connects
 
 - [Agent Foundations](../05-agents/agent-foundations.md) — the loop, terminating conditions, and
   state management that agentic RAG inherits wholesale.
 - [Agent Reliability](../05-agents/agent-reliability.md) — iteration caps, no-progress detection,
-  and the compounding-error maths behind "2–3 hops covers most of the value".
+  and why 2–3 hops cover most of the value.
 - [RAG Evaluation](rag-evaluation.md) — the measurement that tells you whether you have a failure
   class worth this much machinery.
 - [Design: Document Q&A at Scale](../10-system-design/design-document-qa-at-scale.md) — routing
