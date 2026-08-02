@@ -1,16 +1,16 @@
 name: deploy-pages
 
-# Publishes the Fumadocs site to GitHub Pages at the SAME URL the MkDocs site
-# uses today: https://karthikreddy-7.github.io/ai-engineering-playbook/
+# Publishes the site to https://karthikreddy-7.github.io/ai-engineering-playbook/
 #
-# Deliberately manual (workflow_dispatch) for now, so it cannot race the
-# existing MkDocs deploy-docs workflow. To cut over:
-#   1. run this once from the Actions tab and check the result
-#   2. set Settings > Pages > Source to "GitHub Actions"
-#   3. add the `push: branches: [main]` trigger below
-#   4. delete .github/workflows/deploy.yml (the MkDocs deploy)
+# This is the live deploy. Pages is set to build_type "workflow", so whatever
+# this uploads is what visitors get.
+#
+# To roll back to the old MkDocs site, set Pages source back to the `gh-pages`
+# branch — those files are still there, untouched by this workflow.
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
