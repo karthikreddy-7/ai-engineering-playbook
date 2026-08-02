@@ -12,44 +12,55 @@
 
 ## The intuition
 
-One expert with one desk can only hold so many open binders. Multi-agent systems hire **specialists
-with separate desks**: each gets a clean workspace, a focused job, and a thin report back to a lead
-— or control of the whole conversation is **handed** to the next specialist at the counter.
+One expert with one desk can only hold so many open binders. Multi-agent systems hire
+**specialists with separate desks**: each gets a clean workspace, a focused job, and a thin
+report back to a lead — or control of the whole conversation is **handed** to the next
+specialist at the counter.
 
-That buys three real things: more desk space (context isolation), several people researching at once
-(parallelism), and specialists who only carry the tools for their craft (specialization). It also
-buys coordination meetings, conflicting decisions when two people decorate the same room without
-talking, and a bill that can jump to ~15× a simple chat.
+That buys desk space (context isolation), simultaneous research (parallelism), and tools matched
+to the job (specialization) — plus coordination meetings, conflicting decisions, and a bill that
+can jump to ~15× a simple chat.
 
 !!! tip "Key insight"
 
-    Multi-agent is not "more intelligence." It is a **resource and isolation strategy**. Default to
-    one agent; split only when context pressure, wall-clock parallelism, or specialization is a
-    real bottleneck — and prefer **parallelize reads, serialize writes**.
+    Multi-agent is not "more intelligence." It is a **resource and isolation strategy**. Default
+    to one agent; split only when context pressure, wall-clock parallelism, or specialization is
+    a real bottleneck — and prefer **parallelize reads, serialize writes**.
 
 ## Why it exists
 
 A single agent hits hard limits that more prompt engineering cannot always fix.
 
-1. **Context windows fill.** Deep research or multi-repo exploration can burn 100k tokens of tool
-   output. Subagents explore in a clean window and return a 1–2k summary so the lead stays sharp.
-2. **Wall-clock breadth.** Independent investigations in sequence are slow. Parallel workers trade
-   tokens for latency on breadth-first work.
-3. **Tool and prompt interference.** One mega-prompt with 80 tools selects poorly. Focused agents
-   with small toolsets raise reliability in distinct domains.
-4. **But coordination is a new failure class.** Isolated agents make conflicting implicit decisions;
-   token cost multiplies (~15× chat per Anthropic's multi-agent measurement); debugging spans N
-   transcripts.
+1. **Context windows fill.** Deep research can burn 100k tokens of tool output. A subagent
+   explores in a clean window and returns a 1–2k summary so the lead stays sharp.
+2. **Wall-clock breadth.** Independent investigations in sequence are slow; parallel workers
+   trade tokens for latency.
+3. **Tool and prompt interference.** One mega-prompt with 80 tools selects poorly; focused
+   agents with small toolsets raise reliability.
+4. **Coordination is a new failure class.** Conflicting implicit decisions, multiplied cost,
+   N transcripts to debug.
 
-The alternative is almost always better until proven otherwise: **one agent**, compaction, and better
-tools. Cognition's restraint argument and Anthropic's research system are the two poles — both are
-right for different task shapes.
+Until a measured bottleneck forces a split, prefer **one agent**, compaction, and better tools —
+including dynamic tool discovery so you never load 80 schemas at once. Cognition's restraint
+argument and Anthropic's research system are both right for different task shapes.
 
 ## The core idea
 
-A multi-agent system splits work across several LLM agents, each with its own context window, prompt, and toolset. Three architectures cover practice: **supervisor / orchestrator-workers** — a lead agent decomposes the task, spawns worker agents (often in parallel), and synthesizes their results; workers report to the supervisor, never to each other. **Handoffs** — peer agents transfer control of the *whole conversation* (triage agent hands a billing question to the billing agent); one agent is active at a time, so this is really dynamic routing, not parallelism. **Swarm / peer networks** — agents messaging each other without a central coordinator; elegant on slides, rarely shipped, because coordination failures multiply with every edge.
+A **multi-agent system** is several LLM agents — each with its own context window, prompt, and
+toolset — coordinated by code. Three architectures cover almost everything shipped:
 
-The honest engineering framing: multi-agent buys exactly three things — **context isolation** (each agent gets a clean window; a research subagent can burn 100k tokens exploring and return a 1–2k summary, so the lead's context stays clean), **parallelism** (independent subtasks run concurrently — Anthropic's research system runs 3–5 subagents at once and beat a single-agent baseline by 90.2% on their research eval), and **specialization** (focused prompt + small toolset per domain beats one prompt juggling everything). The costs are equally concrete: Anthropic measured multi-agent at **~15x the tokens of a chat interaction** (single agents ~4x), latency governed by the slowest worker plus synthesis, and a new failure class — coordination — where isolated agents make conflicting implicit decisions. Cognition's "Don't Build Multi-Agents" is the canonical counterargument: subagents that can't see each other's work produce incoherent output. Default answer: start with a single agent; go multi only when a specific bottleneck (context, parallelism, or specialization) demands it.
+- **Supervisor / orchestrator-workers** — a lead decomposes the task, spawns workers (often in
+  parallel), and synthesizes results. Workers report to the supervisor, not each other.
+- **Handoffs** — peer agents transfer control of the *whole conversation* (triage → billing). One
+  agent is active at a time: dynamic routing, not parallelism. OpenAI's Agents SDK formalizes
+  this; contrast **agents-as-tools**, where the manager keeps the final reply and specialists are
+  bounded callable capabilities.
+- **Swarm / peer networks** — agents messaging without a central coordinator. Rarely
+  production-stable; coordination failures multiply with every edge.
+
+Multi-agent purchases capacity and isolation, not a smarter model. Anthropic measured multi-agent
+research at **~15× chat tokens** (single agents ~4×), with latency set by the slowest worker plus
+synthesis. Start single; go multi only when context, parallelism, or specialization is proven.
 
 ## How it actually works
 
@@ -77,30 +88,49 @@ flowchart TD
     class USER,USER2,W1,W2,W3,SUM1,SUM2,SUM3,TRI,BILL support
 ```
 
-**Supervisor mechanics:** the supervisor is an agent whose "tools" are its workers — spawning a worker is a tool call whose arguments are the task brief. The brief is the whole game: Anthropic found workers need explicit objectives, output format, tool guidance, and task *boundaries*, or two workers silently duplicate or gap. Workers return condensed findings (not transcripts) as tool results; the supervisor synthesizes. Anthropic's research system adds an economics detail: Opus lead + Sonnet workers — spend on the coordinator, save on the fan-out. Token usage alone explained ~80% of performance variance on their eval — multi-agent largely wins by *spending more compute in parallel*, which is precisely why it's expensive.
+**Supervisor.** Spawning a worker is a tool call whose arguments are the task brief. The brief is
+the whole game: workers need an objective, output format, tool guidance, and task *boundaries*,
+or two workers silently duplicate or gap. Workers return condensed findings — not transcripts —
+as tool results; the supervisor synthesizes. Anthropic's pattern: stronger lead for decomposition
+and writing, cheaper workers for fan-out. On their internal research eval (mid-2025), multi-agent
+beat a single strong agent by **90.2%**, and token usage alone explained ~**80%** of variance —
+multi-agent largely wins by *spending more compute in parallel*.
 
-**Handoff mechanics:** a handoff is a tool call (`transfer_to_billing`) that swaps the active agent's system prompt and toolset, keeping (all or a filtered view of) the conversation history. In LangGraph this is a node returning `Command(goto="billing_agent", update={...})`. One context, sequential control — cheap, no parallel coordination risk.
+**Handoff.** A handoff is a tool call (`transfer_to_billing`) that swaps the active agent's
+system prompt and toolset, keeping all or a filtered view of history. In LangGraph this is a node
+returning `Command(goto="billing_agent", update={...})`. One context, sequential control — cheap,
+no parallel coordination risk. Use handoffs when the UX is one conversation routed to a
+specialist; use a supervisor when the *work* behind the scenes is breadth-first.
 
 !!! warning "Common misconception"
 
-    "Planner / coder / reviewer agents" that mirror a human org chart often *maximize* information
-    loss: those roles share almost all context. Split by **context needs** ("these three
-    investigations don't need each other's findings"), not by job title.
+    "Planner / coder / reviewer agents" that mirror a human org chart often *maximize*
+    information loss: those roles share almost all context. Split by **context needs**, not by
+    job title.
 
-**The context tradeoff (the deep part):** parallel workers don't see each other's actions, and actions carry implicit decisions. Cognition's example: two subagents building one game produce a bird and a background with clashing visual styles — each locally correct, jointly incoherent. Mitigations: share full traces rather than summaries (costly), decompose so subtasks are truly independent, or keep all *write* work in one agent. Harrison Chase's read/write rule operationalizes it: **parallelize reads, serialize writes.** Research (reading) decomposes cleanly — conflicting reads waste tokens but don't corrupt anything; writing (code, a report) accumulates interdependent decisions, so conflicts produce incompatible artifacts. Anthropic's system obeys this: parallel subagents *search*; one agent writes the final report.
+**The context tradeoff.** Parallel workers do not see each other's actions, and actions carry
+implicit decisions. Cognition's example: two subagents building one game produce a bird and a
+background with clashing styles — each locally correct, jointly incoherent. Harrison Chase's
+rule operationalizes the debate: **parallelize reads, serialize writes.** Conflicting reads waste
+tokens; conflicting writes produce incompatible artifacts. Anthropic's research system obeys this:
+parallel subagents *search*; one agent writes the final report. Claude Code takes the same
+restraint — investigation subagents in a clean window, no parallel code writes.
 
-**Decomposition rule:** split by *context needs*, not by job title. Right: "these three investigations don't need each other's findings → three workers." Wrong: "a planner agent, a coder agent, a reviewer agent" mimicking a human org chart — those roles share almost all context, so splitting them maximizes information loss at each boundary.
+So split where context can truly be isolated: independent research paths, blackbox verification,
+components behind a clean interface. Sequential phases of the same feature as separate agents
+usually do not.
 
-On [the governed enterprise platform](../index.md#the-running-example), multi-agent shows up sparingly: e.g. parallel retrieval workers over entitlements-filtered corpora for deep research, with a single synthesis agent writing the answer — not a swarm of writers editing policies concurrently.
+On [the governed enterprise platform](../index.md#the-running-example), multi-agent shows up
+sparingly: parallel retrieval workers over entitlements-filtered corpora, one synthesis agent
+writing the answer — not a swarm of writers editing policies concurrently.
 
 ## The flows
 
 | Flow | Sequence | When it applies | What breaks it |
 |---|---|---|---|
 | **Supervisor fan-out** | Lead briefs N workers → parallel run → summaries up → synthesize | Breadth-first research/analysis | Vague briefs; overlapping scopes; no summary contract |
-| **Handoff chain** | Agent A → transfer tool → Agent B owns conversation | Sequential specialization (support triage) | Lost history filters; ping-pong loops between agents |
-| **Read-parallel / write-serial** | Parallel research workers → single writer agent | Coding + research hybrids | Parallel writers on one artifact |
-| **Partial degrade** | Worker timeout → lead synthesizes with available results | Slow tails under wall-clock SLAs | Blocking forever on slowest worker; no partial policy |
+| **Handoff chain** | Agent A → transfer → Agent B owns conversation | Sequential specialization (support triage) | Lost history filters; ping-pong loops |
+| **Read-parallel / write-serial** | Parallel research workers → single writer | Coding + research hybrids | Parallel writers on one artifact |
 | **Single-agent fallback** | Same task, one loop, compaction | Default until bottleneck proven | Premature multi-agent on write-heavy work |
 
 ## A worked example
@@ -109,129 +139,116 @@ Deep research on internal docs for [the governed enterprise platform](../index.m
 
 > *"Summarize how change-management policy interacts with emergency production access across the last two years of runbooks and incidents."*
 
-**Single-agent baseline:** one loop, sequential search, context fills with raw chunks, compaction
-fights tool dumps. Illustrative: ~4× chat tokens, long wall-clock.
+**Single-agent baseline:** sequential search, context fills with raw chunks. Illustrative: ~4×
+chat tokens, long wall-clock.
 
-**Supervisor design (illustrative):**
+**Supervisor design (illustrative):** strongest lead decomposes and writes; three cheaper
+workers search change-management runbooks, emergency-access incidents, and exception approvals —
+each returns a ≤2k summary plus doc ids. Brief with objectives, formats, and "do not write final
+prose." Parallel clean windows (wall-clock ≈ slowest worker). Up: ~6k of summaries, not 100k raw.
+Write: lead alone.
 
-| Role | Model tier | Job | Output contract |
-|---|---|---|---|
-| Lead | Strongest | Decompose, brief, synthesize | Final report with citations |
-| Worker A | Cheaper | Search change-management runbooks | ≤2k summary + doc ids |
-| Worker B | Cheaper | Search emergency-access incidents | ≤2k summary + doc ids |
-| Worker C | Cheaper | Search exception approvals | ≤2k summary + doc ids |
-
-| Phase | What happens | Tokens / time sketch |
-|---|---|---|
-| Brief | Lead emits 3 worker tool calls with objectives, formats, "do not write final prose" | ~1 lead turn |
-| Parallel | 3 workers search in clean windows | 3–5× single-agent tool volume, wall-clock ≈ slowest worker |
-| Up | Summaries only as tool results to lead | ~6k total up, not 100k raw |
-| Write | Lead alone writes the report | Serialized write — no style clash |
-
-Anthropic-style economics: token usage drives coverage; multi-agent can approach **~15× chat** cost
-and still win on research evals when breadth is the bottleneck (their reported **90.2%** gain vs
-single-agent baseline, with token usage explaining ~**80%** of variance).
+Anthropic-style economics (mid-2025, one research system): multi-agent can approach **~15× chat**
+cost and still win when breadth is the bottleneck (**90.2%** gain; token usage ~**80%** of
+variance). Not universal constants — the mechanism (parallel token spend buys coverage)
+generalizes.
 
 !!! warning "What omitted stages look like in production"
 
-    - **Org-chart split** — planner/coder/reviewer all need the same context; handoffs drop decisions.
+    - **Org-chart split** — planner/coder/reviewer share context; handoffs drop decisions.
     - **No brief boundaries** — two workers both "cover access," third covers nothing.
-    - **Raw transcripts upward** — lead context explodes; isolation benefit dies.
-    - **Parallel report writers** — section tone and claims conflict; merge is manual archaeology.
-    - **No distributed trace id** — cannot tell which brief produced a confident wrong claim.
-
-## Common drill-downs
-
-Questions that matter once you are past "we should use multi-agent because it sounds advanced."
-
-**When do multiple agents beat one agent?**
-When one of three bottlenecks is real: context — the task's working set exceeds one window and subtasks decompose cleanly (research across many sources); parallelism — independent subtasks with wall-clock pressure; specialization — domains distinct enough that focused prompts/toolsets measurably raise reliability. Absent one of these, a single agent with good tools wins on cost, latency, and coherence.
-
-**Supervisor vs handoff — pick for a support bot.**
-Handoff. Support is sequential — the user talks to one specialist at a time — so triage-then-transfer keeps one coherent conversation with no parallel coordination cost. Supervisor fits breadth-first work (research, analysis fan-out) where subtasks run concurrently and get synthesized.
-
-**Steelman "Don't build multi-agents."**
-Actions carry implicit decisions; parallel agents can't see each other's decisions; conflicting decisions compound into incoherent output. So share full context in a single-threaded agent, and use compaction — not fragmentation — when context runs out. It's strongest for write-heavy generative tasks; it bends for read-heavy parallel research, which is exactly the case Anthropic ships.
-
-**Why did Anthropic's multi-agent researcher outperform a single agent by 90%?**
-Mostly compute: token usage explained ~80% of variance — parallel subagents let the system spend 15x tokens exploring more sources within one wall-clock budget, each in a clean context. The lesson is not "multi-agent is smarter"; it's that for breadth-first search, parallel token spend converts to coverage — at 15x cost.
-
-**How do agents pass information without blowing up tokens?**
-Contract at the boundary: task brief down (objective, output schema, tools, scope limits), condensed summary up (1–2k tokens), artifacts (files, DB rows) referenced by id instead of inlined. Never forward raw transcripts by default; escalate to full-trace sharing only when conflicts prove the summaries lose too much.
-
-**One coding agent or several in parallel?**
-One, for the writing. Code accrues interdependent decisions (naming, structure, style), so parallel writers produce merge-conflict soup — Cognition's core case. Parallelize the *reads* around it: codebase exploration, doc lookup, test-log analysis as subagents feeding one implementer.
-
-**A worker returns confidently wrong findings. What guards the system?**
-Boundary validation: structured output schemas, require citations/evidence with claims, spot-check verifiable facts (a checker step or tool), and a supervisor prompted to weigh confidence rather than paste. Plus tracing so post-hoc you can find which brief and context produced the error.
-
-**Same model everywhere, or mixed?**
-Mixed, by role: strongest model for the supervisor (decomposition quality caps the whole run) and for final synthesis/writing; cheaper-faster models for high-volume workers. Anthropic's Opus-lead/Sonnet-workers split is the reference pattern — it attacks the 15x cost directly.
+    - **Raw transcripts upward** — lead context explodes; isolation dies.
+    - **Parallel report writers** — tone and claims conflict; merge is archaeology.
+    - **No distributed trace id** — cannot find which brief produced a confident wrong claim.
 
 ## Production concerns
 
-- **Token multiplication:** ~15x chat cost means multi-agent only pays on high-value tasks. Cheaper models for workers, prompt caching on shared prefixes, and strict summarization contracts at boundaries are the standard mitigations. See [cost](../07-production/cost.md).
-- **Latency:** parallel workers cut wall-clock for breadth-first work, but the supervisor waits for the slowest worker; a sequential multi-agent pipeline is strictly slower than one agent doing the same steps. Set per-worker timeouts and degrade gracefully on partial results. See [latency](../07-production/latency.md).
-- **Coordination failure modes:** duplicated work (overlapping briefs), gaps (each worker assumed the other covered it), conflicting implicit decisions, and stale context (worker acts on state another worker changed mid-flight). All trace back to information boundaries — log every brief and every summary so you can see what each agent knew.
-- **Error propagation across boundaries:** a worker's subtly wrong summary becomes ground truth in the supervisor's context, laundering the error past inspection. Validate worker outputs (schemas, citation checks, spot verification) before synthesis. See [agent reliability](agent-reliability.md).
-- **Debugging is genuinely harder:** one task now spans N transcripts. Distributed tracing with a run id spanning supervisor and workers is non-negotiable; without it you cannot reconstruct which brief produced which mistake. See [observability](../07-production/observability.md).
-- **Reliability engineering:** durable execution matters more — a 5-minute multi-agent run that dies at 90% is expensive to lose; checkpoint supervisor state so completed workers aren't re-run. Anthropic also runs async ("fire-and-forget with a mailbox") rather than blocking the lead on every worker. See [orchestration](orchestration.md) and [reliability](../07-production/reliability.md).
+**Cost and latency.** ~15× chat means multi-agent only pays on high-value tasks. Use cheaper
+models for workers, a stronger model only for the lead and final write, prompt caching on shared
+prefixes, and strict summarization at boundaries. Claude's later guidance also cites multi-agent
+often running **3–10×** a well-tuned single agent once you count duplicated context and
+coordination. Parallelism cuts wall-clock for breadth-first work, but the supervisor still waits
+for the slowest worker — set per-worker timeouts and degrade on partial results. Sync fan-out is
+what most systems ship first; async mailboxes unlock more parallelism but complicate state and
+errors. See [cost](../07-production/cost.md) and [latency](../07-production/latency.md).
+
+**Coordination, laundering, and ops.** Overlapping briefs, gaps, conflicting decisions, and stale
+shared state all come from bad information boundaries — log every brief and summary. A worker's
+confidently wrong summary becomes ground truth in the lead's context: validate at the boundary
+(schemas, citations, spot checks) before synthesis. A **verification subagent** (blackbox tests
+or policy checks with success criteria only) is one pattern that earns its isolation cost. One
+task spans N transcripts, so a run id across supervisor and workers is non-negotiable. Checkpoint
+supervisor state so a multi-minute run that dies at 90% does not re-run completed workers. See
+[agent reliability](agent-reliability.md), [observability](../07-production/observability.md),
+[orchestration](orchestration.md), and [reliability](../07-production/reliability.md).
+
+## Common drill-downs
+
+**When do multiple agents beat one agent?**
+When context, parallelism, or specialization is a real bottleneck. Otherwise a single agent with
+good tools and compaction wins on cost, latency, and coherence.
+
+**Supervisor vs handoff for a support bot?**
+Handoff — sequential UX, one specialist at a time. Supervisor fits breadth-first work behind the
+scenes.
+
+**Steelman "Don't build multi-agents."**
+Actions carry implicit decisions; parallel agents cannot see each other's; conflicts produce
+incoherent output. Share full context in one thread and compact when the window fills. Strongest
+for write-heavy work; bends for read-heavy parallel research.
+
+**Boundary contracts and model mix.**
+Down: objective, schema, tools, scope limits. Up: condensed summary with citations/ids; artifacts
+by reference. Validate before the lead treats a summary as fact. Strongest model for supervisor
+and final write; cheaper models for high-volume workers.
 
 ## Test yourself
 
 ??? question "Product asks for five agents named after org roles: Researcher, Analyst, Writer, Critic, Manager. What do you challenge first?"
 
     Whether the split matches *context boundaries* or an org chart. Writer/Critic/Manager usually
-    need nearly the same artifacts; splitting them maximizes lossy handoffs. Prefer: parallel
-    research workers with explicit non-overlapping briefs, one writer, optional single critic pass
-    in-process. Ask which of context, parallelism, or specialization is the measured bottleneck —
-    if none, keep one agent.
+    need the same artifacts; splitting them maximizes lossy handoffs. Prefer parallel research
+    workers with non-overlapping briefs and one writer. If no measured bottleneck, keep one agent.
 
 ??? question "A multi-agent run costs 15× chat but only slightly beats a single agent on eval. What does that suggest?"
 
     You may be buying parallel token spend without a breadth bottleneck — or the single agent was
-    under-tooled/under-budgeted. Anthropic found token usage explained ~80% of variance: multi-agent
-    often wins by spending more compute. Try giving the single agent more tokens/tools/time before
-    paying coordination overhead. Multi-agent should clear a high bar on high-value tasks.
+    under-tooled. Give the single agent more tokens/tools/time before paying coordination overhead.
 
 ??? question "Why is handoff usually better than supervisor for tier-1 employee support?"
 
-    Support is sequential conversation with one user. Handoff keeps one coherent thread and swaps
-    prompt/tools (triage → payroll). Supervisor fan-out invents parallel workers the user cannot
-    talk to simultaneously and adds synthesis cost for little gain. Use supervisor when the *work*
-    is breadth-first behind the scenes, not when the *UX* is a single dialogue.
+    Support is sequential conversation with one user. Handoff keeps one thread and swaps
+    prompt/tools. Use supervisor when the *work* is breadth-first, not when the *UX* is a single
+    dialogue.
 
 ??? question "Two code-writing subagents finish without errors but the PR is incoherent. Diagnose using the read/write rule."
 
-    Writes were parallelized. Each agent made implicit decisions (types, naming, structure) invisible
-    to the other. Fix: one implementer owns all writes; parallelize only reads (search, logs, docs).
-    If you must split writes, force a shared architecture brief and continuous full-trace sharing —
-    expensive, and still weaker than single-threaded writing.
+    Writes were parallelized; each agent made implicit decisions invisible to the other. Fix: one
+    implementer owns all writes; parallelize only reads.
 
 ??? question "How should information move across a supervisor boundary to avoid both token blowups and silent gaps?"
 
-    Down: tight brief — objective, output schema, tools, explicit scope limits and non-goals. Up:
-    condensed summary with citations/ids, not raw transcripts. Artifacts by reference. Log briefs
-    and summaries for audit. Escalate to fuller traces only when conflict metrics show summaries
-    lose decisions. Validate structured worker output before the lead treats it as fact.
+    Down: tight brief — objective, schema, tools, scope limits. Up: condensed summary with
+    citations/ids, not raw transcripts. Artifacts by reference. Validate before the lead treats a
+    summary as fact.
 
 ## Go deeper
 
-- [How we built our multi-agent research system — Anthropic](https://www.anthropic.com/engineering/built-multi-agent-research-system) — the canonical production writeup: 90.2% gain, 15x tokens, prompt-engineering the orchestrator.
-- [Don't Build Multi-Agents — Cognition](https://cognition.com/blog/dont-build-multi-agents) — the counterargument: share full traces; actions carry implicit decisions.
-- [How and when to build multi-agent systems — LangChain](https://www.langchain.com/blog/how-and-when-to-build-multi-agent-systems) — reconciles the two: parallelize reads, serialize writes; context engineering as the real problem.
-- [When to use multi-agent systems — Claude blog](https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them) — the three criteria (context, parallelism, specialization) and context-centric decomposition.
-- [Building more effective AI agents — Anthropic](https://www.youtube.com/watch?v=uhJJgc-0iTQ) — Erik Schluntz (multi-agent research co-lead) on multi-agent patterns and what changed since the essay.
+- [How we built our multi-agent research system — Anthropic](https://www.anthropic.com/engineering/built-multi-agent-research-system) — 90.2% gain, ~15× tokens, briefing the orchestrator (Jun 2025).
+- [Don't Build Multi-Agents — Cognition](https://cognition.com/blog/dont-build-multi-agents) — share full traces; actions carry implicit decisions.
+- [How and when to build multi-agent systems — LangChain](https://www.langchain.com/blog/how-and-when-to-build-multi-agent-systems) — parallelize reads, serialize writes; context engineering.
+- [When to use multi-agent systems — Claude blog](https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them) — three criteria; context-centric decomposition (Jan 2026).
+- [Building more effective AI agents — Anthropic](https://www.youtube.com/watch?v=uhJJgc-0iTQ) — Erik Schluntz on multi-agent patterns since the research essay.
 
 ## Where this connects
 
-- [Agents vs workflows](agents-vs-workflows.md) — apply the same "simplest thing that works" test
-  before multiplying agents.
-- [Orchestration](orchestration.md) — graph primitives (Send, Command, checkpoints) that implement
+- [Agents vs workflows](agents-vs-workflows.md) — same "simplest thing that works" test before
+  multiplying agents.
+- [Orchestration](orchestration.md) — graph primitives (Send, Command, checkpoints) for
   supervisors and handoffs.
 - [Harness vs orchestration](harness-vs-orchestration.md) — why adding agents multiplies per-turn
-  weaknesses, and how to tell a sub-agent trick from real composition.
+  weaknesses.
 - [Agent reliability](agent-reliability.md) — coordination failures and error laundering across
-  agent boundaries.
-- [Tokens and context](../01-llm-fundamentals/tokens-and-context.md) — why clean windows, summaries,
+  boundaries.
+- [Tokens and context](../01-llm-fundamentals/tokens-and-context.md) — clean windows, summaries,
   and compaction are the real multi-agent design problem.
