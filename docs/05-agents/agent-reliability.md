@@ -241,6 +241,8 @@ Eval suite of representative tasks with programmatic success checks; N runs per 
 
 - [Tool calling](tool-calling.md) — strict schemas, parallel calls, and error-as-result as the first
   reliability layer.
+- [The agent harness](agent-harness.md) — where caps, permission tiers, and sandboxing are actually
+  implemented, and the measured cost of gating too much.
 - [Orchestration](orchestration.md) — durable checkpoints and interrupts that implement gates and
   crash resume.
 - [Agents vs workflows](agents-vs-workflows.md) — shortening the chain is often the highest-leverage

@@ -229,6 +229,8 @@ Mixed, by role: strongest model for the supervisor (decomposition quality caps t
   before multiplying agents.
 - [Orchestration](orchestration.md) — graph primitives (Send, Command, checkpoints) that implement
   supervisors and handoffs.
+- [Harness vs orchestration](harness-vs-orchestration.md) — why adding agents multiplies per-turn
+  weaknesses, and how to tell a sub-agent trick from real composition.
 - [Agent reliability](agent-reliability.md) — coordination failures and error laundering across
   agent boundaries.
 - [Tokens and context](../01-llm-fundamentals/tokens-and-context.md) — why clean windows, summaries,

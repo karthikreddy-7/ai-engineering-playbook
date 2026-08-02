@@ -251,6 +251,8 @@ Single-shot, sub-second, stateless pipelines (classify → extract → respond) 
 
 - [Agent foundations](agent-foundations.md) — the logical loop that graphs reify as cycles and
   checkpoints.
+- [Harness vs orchestration](harness-vs-orchestration.md) — what this layer does *not* own, and why
+  a graph never removes the need for tool design, truncation, and a context policy.
 - [Agent reliability](agent-reliability.md) — HITL gates, sandboxing, and why durable interrupts
   belong at the tool boundary.
 - [Multi-agent systems](multi-agent.md) — Send/Command and supervisor patterns as multi-node graphs.

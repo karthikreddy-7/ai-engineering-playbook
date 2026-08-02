@@ -4,8 +4,10 @@
     "index",
     "agent-foundations",
     "tool-calling",
+    "agent-harness",
     "agents-vs-workflows",
     "orchestration",
+    "harness-vs-orchestration",
     "multi-agent",
     "agent-reliability"
   ]

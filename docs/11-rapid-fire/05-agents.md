@@ -48,6 +48,47 @@ Human-in-the-loop gates: classify tools by reversibility, auto-approve reads, re
 **How do you evaluate an agent?**
 Two levels: outcome (did it complete the task — pass/fail against a rubric or checkable end state) and trajectory (were the tool calls sensible — right tool, no loops, no unsafe actions). Run a task suite with known answers plus LLM-judge or programmatic graders on traces.
 
+## The harness
+
+**What is an agent harness?**
+The non-model software that turns a completion API into an agent: it assembles what the model sees, runs the loop, dispatches tool calls against a real environment, manages the context budget, enforces permissions, and owns the stop condition. Agent = model + harness — so you never evaluate a model alone, only a pairing.
+
+**Name the components a production harness owns.**
+Instruction and context assembly; the tool catalogue and its schemas; tool dispatch and result shaping (truncation, pagination, offload); context compaction; the sandbox; permission tiers; session lifecycle (stream, cancel, resume, fork); sub-agent spawning; hooks and MCP wiring; telemetry and token accounting.
+
+**What ends an agent turn, mechanically?**
+The model returning text with no tool-call blocks. Everything else is a harness-enforced stop: turn cap, token or cost budget, wall-clock timeout, or no-progress detection on repeated identical calls. The loop never terminates itself.
+
+**What separates a 300-line agent from a production harness?**
+The loop is genuinely ~300 lines. What's missing is the sandbox, the permission model, the context policy, result shaping, durable sessions, and the eval suite — which is where essentially all the production time goes.
+
+**Your tool returns 80k tokens. What does the harness do?**
+Cap and paginate at the tool boundary, and tell the model what was truncated and how to get more, so truncation is a navigable interface rather than silent data loss. For large artefacts, write to disk or a store and return a reference the model can re-read selectively.
+
+**When do you compact, and what do you keep?**
+On a budget threshold, not at the hard limit — quality degrades before the window fills. Keep decisions, constraints, unresolved problems, and the most recent turns verbatim; discard redundant tool payloads first. Clearing old tool results is cheaper and less lossy than summarising.
+
+**Why can't permissions live in the system prompt?**
+A prompt is a probabilistic request to a probabilistic system; a permission check at the tool dispatch boundary is an invariant. Anthropic measured users approving 93% of permission prompts — so gate narrowly (irreversible external effects) and auto-approve reads, or the gate becomes ceremony.
+
+**Does the harness matter as much as the model?**
+It depends on the bottleneck, and the evidence cuts both ways. Changing only the edit-tool format across 16 fixed models moved pass rate +15 points on average (one model 6.7% → 68.3%) — interface friction is real and cheap to fix. But METR found specialised coding harnesses gave no significant advantage over plain scaffolds on long-horizon autonomy. Harness wins when the bottleneck is expression, not raw capability.
+
+**Why does harness code have a shelf life?**
+Every component encodes an assumption about a current model weakness. Anthropic's context-reset logic for one model generation became "dead weight" on the next because the behaviour it compensated for was gone. Re-run harness ablations on every model upgrade; deleting scaffolding is a normal result.
+
+**Harness vs orchestration — the one-liner?**
+The harness is the runtime for one control loop's relationship with the model and the world (vertical); orchestration composes multiple units of work with durable state between them (horizontal). Harness contains non-determinism turn by turn; orchestration constrains it step by step. Caveat honestly: the terms are used inconsistently across communities.
+
+**Which layer owns human approval? Checkpointing?**
+Both, with different semantics. The harness gates a specific tool call before execution; the orchestrator interrupts between units and durably parks the run for hours. The harness persists a session so a conversation resumes; the orchestrator checkpoints between units so a crash replays from the last completed step.
+
+**Is spawning a sub-agent orchestration?**
+Usually not — it's a harness feature, context management implemented as a tool call. It becomes orchestration when units get durable identity: independently retryable, checkpointed, resumable. The test: can you resume a half-finished fan-out? If not, it's a harness trick.
+
+**A run resumed correctly after a crash but sent two refund emails. Which layer failed?**
+Both, at their seam. Orchestration created the replay risk by resuming; the harness's tool wasn't idempotent. The invariant: anything the orchestrator can replay must be safe to replay — idempotency key or upsert-by-natural-key. This is the most common cross-layer bug because each side assumes the other handled it.
+
 ## Frameworks and memory
 
 **What is LangGraph in one breath?**

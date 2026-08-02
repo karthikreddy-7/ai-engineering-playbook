@@ -149,8 +149,10 @@ nav:
       - 05-agents/index.md
       - Agent Foundations: 05-agents/agent-foundations.md
       - Tool Calling: 05-agents/tool-calling.md
+      - The Agent Harness: 05-agents/agent-harness.md
       - Agents vs Workflows: 05-agents/agents-vs-workflows.md
       - Orchestration & Memory: 05-agents/orchestration.md
+      - Harness vs Orchestration: 05-agents/harness-vs-orchestration.md
       - Multi-Agent Systems: 05-agents/multi-agent.md
       - Agent Reliability: 05-agents/agent-reliability.md
 
