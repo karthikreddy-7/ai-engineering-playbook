@@ -1,0 +1,41 @@
+{
+  "name": "web",
+  "version": "0.0.11",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev",
+    "start": "serve out",
+    "types:check": "next typegen && tsc --noEmit",
+    "lint": "eslint",
+    "migrate": "node scripts/migrate.mjs && node scripts/nav.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "check:fidelity": "node scripts/verify-migration.mjs",
+    "check": "pnpm run check:links && pnpm run check:fidelity && pnpm run types:check && pnpm run lint"
+  },
+  "dependencies": {
+    "cnfast": "^0.1.0",
+    "fumadocs-core": "16.14.0",
+    "fumadocs-mdx": "15.2.2",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@16.14.0",
+    "lucide-react": "^1.27.0",
+    "mermaid": "^11.16.0",
+    "next": "16.2.12",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^26.1.2",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.4",
+    "eslint-config-next": "16.2.12",
+    "github-slugger": "^2.0.0",
+    "postcss": "^8.5.24",
+    "serve": "^14.2.6",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Embeddings & Search",
+  "pages": [
+    "index",
+    "embeddings",
+    "similarity-metrics",
+    "ann-indexes",
+    "hybrid-search",
+    "rerankers",
+    "embeddings-beyond-rag"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "pages": [
+    "index",
+    "01-llm-fundamentals",
+    "02-embeddings-and-search",
+    "03-vector-databases",
+    "04-rag",
+    "05-agents",
+    "06-mcp",
+    "07-production",
+    "08-model-landscape",
+    "09-multimodal",
+    "10-system-design",
+    "11-rapid-fire"
+  ]
+}

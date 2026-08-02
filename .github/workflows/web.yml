@@ -1,0 +1,65 @@
+name: web
+
+# Validates the Fumadocs site. Runs alongside the existing MkDocs deploy while
+# the migration is being verified; once the site cuts over, this workflow is the
+# one that gates it.
+#
+# `check:links` is the replacement for `mkdocs build --strict`: Next.js will
+# happily build a site with broken internal links, missing anchors, or pages
+# left out of the nav, so those are enforced separately.
+
+on:
+  push:
+    paths:
+      - 'web/**'
+      - 'docs/**'
+      - '.github/workflows/web.yml'
+  pull_request:
+    paths:
+      - 'web/**'
+      - 'docs/**'
+  workflow_dispatch:
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Content is in sync with docs/
+        run: |
+          pnpm run migrate
+          git diff --exit-code content/ \
+            || (echo "::error::content/ is stale — run 'pnpm run migrate' in web/ and commit the result" && exit 1)
+
+      - name: Links, anchors, and nav coverage
+        run: pnpm run check:links
+
+      - name: No content lost against the MkDocs sources
+        run: pnpm run check:fidelity
+
+      - run: pnpm run types:check
+
+      - run: pnpm run lint
+
+      - run: pnpm run build

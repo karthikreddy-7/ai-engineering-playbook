@@ -1,0 +1,59 @@
+---
+title: "Agents"
+description: "What happens when the model — not your code — decides what happens next."
+---
+
+<Callout type="info" title="Prerequisites">
+
+- [Structured Output](/docs/01-llm-fundamentals/structured-output) — tool calls are structured
+  output with a runtime attached.
+- [Tokens & Context Windows](/docs/01-llm-fundamentals/tokens-and-context) — the transcript
+  *is* the agent's state, and it grows every single turn.
+- [The RAG Pipeline](/docs/04-rag/rag-pipeline) — retrieval is the tool agents call most.
+
+</Callout>
+
+## Why this section exists
+
+A workflow is a program you wrote that happens to call an LLM. An agent is a program **the model
+writes at runtime, one step at a time**, out of the tools you gave it. That one difference — who
+owns control flow — is the axis every agent question rotates around.
+
+It buys you the ability to handle tasks whose path you cannot enumerate in advance. It costs you
+almost everything you rely on as an engineer: determinism, testability, a bounded cost per
+request, and a stack trace that means anything.
+
+<Callout type="warn" title="Common misconception">
+
+Agents are often described as "an LLM that can use tools." Tools aren't the distinction —
+a workflow can call tools too. The distinction is that **the sequence of steps is chosen by
+the model at runtime rather than by your code at design time.** Everything else about agents
+follows from that one property.
+
+</Callout>
+
+The second common error is enthusiasm. The right answer to "should we build this agent?" is
+frequently "no — here's the workflow that solves it more cheaply and can actually be tested."
+[Agents vs Workflows](/docs/05-agents/agents-vs-workflows) exists for exactly that decision.
+
+## What's in here
+
+| Page | The question it answers |
+|---|---|
+| [Agent Foundations](/docs/05-agents/agent-foundations) | The loop itself, ReAct, and where state actually lives |
+| [Tool Calling](/docs/05-agents/tool-calling) | Schemas, parallel calls, and what to do when a tool fails |
+| [Agents vs Workflows](/docs/05-agents/agents-vs-workflows) | The maturity question: when *not* to build an agent |
+| [Orchestration & Memory](/docs/05-agents/orchestration) | State machines, checkpointing, short- vs long-term memory |
+| [Multi-Agent Systems](/docs/05-agents/multi-agent) | Supervisor and handoff patterns, and when the extra agents earn their tokens |
+| [Agent Reliability](/docs/05-agents/agent-reliability) | Loops, tool hallucination, compounding error, human-in-the-loop gates |
+
+## Where this connects
+
+- [MCP](/docs/06-mcp) — the standard way to plug tools into an agent without writing a
+  bespoke integration per tool.
+- [Evals & Testing](/docs/07-production/evals-and-testing) — non-determinism means outcome-based
+  evals replace assertions; this is where that discipline lives.
+- [Security](/docs/07-production/security) — an agent with a shell tool is remote code execution
+  by design; permission tiers are not optional.
+- [Design: Customer Support Agent](/docs/10-system-design/design-customer-support-agent) — the
+  whole section assembled into one working system.

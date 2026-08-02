@@ -1,0 +1,5 @@
+# The migration script writes LF. CI regenerates content/ and fails the build if
+# it differs from what was committed, so these paths must round-trip byte-for-byte
+# regardless of the platform the commit was authored on.
+web/content/** text eol=lf
+web/scripts/** text eol=lf
