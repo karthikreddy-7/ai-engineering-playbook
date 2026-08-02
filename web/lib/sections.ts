@@ -3,6 +3,8 @@ import { source } from './source';
 export interface Section {
   slug: string;
   title: string;
+  /** the section index page's own description — the site's voice, reused on the home page */
+  description?: string;
   url: string;
   pages: string[];
 }
@@ -26,8 +28,11 @@ export function getSections(): Section[] {
       groups.set(slug, section);
     }
 
-    // a one-segment slug is the section's own index page: it carries the title
-    if (page.slugs.length === 1) section.title = page.data.title;
+    // a one-segment slug is the section's own index page: it carries the blurb
+    if (page.slugs.length === 1) {
+      section.title = page.data.title;
+      section.description = page.data.description;
+    }
     section.pages.push(page.url);
   }
 
