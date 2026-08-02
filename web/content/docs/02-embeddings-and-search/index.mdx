@@ -1,0 +1,60 @@
+---
+title: "Embeddings & Search"
+description: "Turning meaning into geometry, then searching that geometry fast enough to matter."
+---
+
+<Callout type="info" title="Prerequisites">
+
+- [How LLMs Work](/docs/01-llm-fundamentals/how-llms-work) — transformers, and the difference
+  between an encoder and a generator.
+- [Tokens & Context Windows](/docs/01-llm-fundamentals/tokens-and-context) — embedding models
+  have token limits too, and silently truncate past them.
+
+</Callout>
+
+## Why this section exists
+
+Keyword search matches *strings*. Users ask in *meaning*. Someone searching "how much time off do
+I get" will never match a document titled "PTO accrual policy" on shared words alone.
+
+The fix is an old idea executed well: represent text as a point in high-dimensional space, trained
+so that things meaning the same thing land near each other. Then "find relevant documents" becomes
+"find nearby points" — and nearest-neighbour search is a problem computer science has spent
+decades making fast.
+
+That single move is the engine under [RAG](/docs/04-rag), semantic search, recommendations,
+deduplication, and clustering. Which means this section is *load-bearing*: nearly every retrieval
+question eventually bottoms out in "…and why does that work?" — and the answer is here.
+
+The chain you're building:
+
+<Mermaid chart={`flowchart LR
+    T["text"] --> EM["embedding model"] --> V["vector"]
+    V --> S["similarity metric<br/>(what 'near' means)"]
+    S --> I["ANN index<br/>(finding 'near' fast)"]
+    I --> H["+ keyword search<br/>(hybrid)"]
+    H --> RR["+ reranking<br/>(precision)"]
+    RR --> OUT["a good top-5"]
+
+    classDef step fill:#E8EAF8,stroke:#4C5BD4,color:#22242E
+    class T,EM,V,S,I,H,RR,OUT step`} />
+
+Each stage in that chain has its own page, in that order.
+
+## What's in here
+
+| Page | The question it answers |
+|---|---|
+| [Embeddings](/docs/02-embeddings-and-search/embeddings) | What an embedding is, how contrastive training produces one, how to pick a model |
+| [Similarity Metrics](/docs/02-embeddings-and-search/similarity-metrics) | Cosine vs dot product vs Euclidean — and when the choice actually changes results |
+| [ANN Indexes](/docs/02-embeddings-and-search/ann-indexes) | HNSW and IVF, quantization, and the recall/speed/memory triangle you trade along |
+| [Hybrid Search](/docs/02-embeddings-and-search/hybrid-search) | Why BM25 still wins on IDs and rare terms, and how RRF fuses two ranked lists |
+| [Rerankers](/docs/02-embeddings-and-search/rerankers) | Bi-encoder vs cross-encoder, and why two-stage retrieval is the standard shape |
+| [Embeddings Beyond RAG](/docs/02-embeddings-and-search/embeddings-beyond-rag) | Classification, recommendation, dedup, anomaly detection — the uses that get overlooked |
+
+## Where this connects
+
+- [Vector Databases](/docs/03-vector-databases) — where these vectors live in production, and
+  what operating that store costs you.
+- [RAG](/docs/04-rag) — the flagship consumer of everything in this section.
+- [Multimodal](/docs/09-multimodal) — the same geometry trick, applied to images and audio.

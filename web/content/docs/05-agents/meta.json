@@ -1,0 +1,12 @@
+{
+  "title": "Agents",
+  "pages": [
+    "index",
+    "agent-foundations",
+    "tool-calling",
+    "agents-vs-workflows",
+    "orchestration",
+    "multi-agent",
+    "agent-reliability"
+  ]
+}

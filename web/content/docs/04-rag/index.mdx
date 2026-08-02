@@ -1,0 +1,74 @@
+---
+title: "RAG"
+description: "The most-built system in applied AI — and the one most often described too shallowly."
+---
+
+<Callout type="info" title="Prerequisites">
+
+- [Embeddings](/docs/02-embeddings-and-search/embeddings) and
+  [ANN Indexes](/docs/02-embeddings-and-search/ann-indexes) — retrieval is this section's engine.
+- [Tokens & Context Windows](/docs/01-llm-fundamentals/tokens-and-context) — the context budget
+  is what chunking is negotiating over.
+- [Hallucination](/docs/01-llm-fundamentals/hallucination) — the problem RAG is answering.
+
+</Callout>
+
+## Why this section exists
+
+An LLM's weights froze at a training cutoff and never contained your private data. You need it to
+answer from documents it has never seen, and to show its work. You have two options: change the
+weights (slow, expensive, bad at facts, no per-user access control) or change the *prompt*. RAG is
+the second option, done seriously.
+
+Everyone can say "retrieve documents, put them in the prompt." Everything that actually matters
+sits one level below that, on a single insight:
+
+<Callout type="idea" title="The sentence to have ready">
+
+**Almost every RAG failure is a retrieval failure.** If the right chunk never reaches the
+prompt, no model, no prompt wording, and no amount of temperature tuning can save the answer.
+So the engineering effort — and the evaluation effort — goes into retrieval quality, not
+prompt polish.
+
+</Callout>
+
+Everything in this section follows from taking that sentence seriously.
+
+<Mermaid chart={`flowchart TD
+    subgraph OFF["OFFLINE — ingestion"]
+        D["documents"] --> PA["parse"] --> CH["chunk"] --> EMB["embed"] --> IDX["index<br/>vector + BM25"]
+    end
+    subgraph ON["ONLINE — query"]
+        Q["user query"] --> RW["rewrite"] --> QE["embed"] --> RET["retrieve top-k"]
+        RET --> RNK["rerank"] --> AUG["build prompt"] --> GEN["generate + cite"]
+    end
+    IDX -.-> RET
+    GEN --> EV["evaluate<br/>retrieval + generation separately"]
+
+    classDef off fill:#E8EAF8,stroke:#4C5BD4,color:#22242E
+    classDef on fill:#C9CFF5,stroke:#3644B0,color:#22242E
+    class D,PA,CH,EMB,IDX off
+    class Q,RW,QE,RET,RNK,AUG,GEN,EV on`} />
+
+## What's in here
+
+| Page | The question it answers |
+|---|---|
+| [The RAG Pipeline](/docs/04-rag/rag-pipeline) | The end-to-end picture — this is the "explain RAG" answer |
+| [Ingestion & Chunking](/docs/04-rag/ingestion-and-chunking) | Parsing real documents, chunking strategies, the size tradeoff, metadata design |
+| [Retrieval Patterns](/docs/04-rag/retrieval-patterns) | Query rewriting, HyDE, multi-query, parent-child, contextual retrieval |
+| [Advanced RAG](/docs/04-rag/advanced-rag) | Agentic RAG and graph RAG — when the extra machinery pays for itself |
+| [RAG Evaluation](/docs/04-rag/rag-evaluation) | Faithfulness, context precision/recall, golden datasets, LLM-as-judge and its biases |
+| [Production RAG](/docs/04-rag/production-rag) | Freshness, document lifecycle, per-user ACLs, cost, latency, graceful degradation |
+
+Read in that order. Evaluation before production is deliberate: you cannot productionize what you
+cannot measure, and "we shipped it and it felt better" is not a result.
+
+## Where this connects
+
+- [Agents](/docs/05-agents) — hand retrieval to the model as a tool and RAG becomes
+  *agentic* RAG; the loop replaces the fixed pipeline.
+- [Security](/docs/07-production/security) — retrieved content is untrusted input, which makes RAG
+  a prompt-injection surface and a data-leakage surface at once.
+- [Design: Enterprise RAG](/docs/10-system-design/design-enterprise-rag) — all of this, assembled
+  into one system with explicit numbers.

@@ -1,0 +1,8 @@
+{
+  "title": "MCP",
+  "pages": [
+    "index",
+    "mcp-protocol",
+    "building-mcp-servers"
+  ]
+}

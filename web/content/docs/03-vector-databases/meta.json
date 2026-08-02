@@ -1,0 +1,9 @@
+{
+  "title": "Vector Databases",
+  "pages": [
+    "index",
+    "landscape",
+    "filtering-and-metadata",
+    "scaling-and-operations"
+  ]
+}

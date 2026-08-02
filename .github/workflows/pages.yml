@@ -1,0 +1,83 @@
+name: deploy-pages
+
+# Publishes the Fumadocs site to GitHub Pages at the SAME URL the MkDocs site
+# uses today: https://karthikreddy-7.github.io/ai-engineering-playbook/
+#
+# Deliberately manual (workflow_dispatch) for now, so it cannot race the
+# existing MkDocs deploy-docs workflow. To cut over:
+#   1. run this once from the Actions tab and check the result
+#   2. set Settings > Pages > Source to "GitHub Actions"
+#   3. add the `push: branches: [main]` trigger below
+#   4. delete .github/workflows/deploy.yml (the MkDocs deploy)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# never let two publishes overlap, but let a running one finish
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Links, anchors, and nav coverage
+        run: pnpm run check:links
+
+      - name: No content lost against the MkDocs sources
+        run: pnpm run check:fidelity
+
+      - name: Build
+        # Pages serves this project site from a subpath, so every internal link
+        # and asset needs the prefix. postbuild then writes .nojekyll and the
+        # redirect stubs for the old MkDocs URLs.
+        env:
+          NEXT_PUBLIC_BASE_PATH: /ai-engineering-playbook
+        run: pnpm build
+
+      - name: Verify the build the way Pages will serve it
+        # Catches the three silent failures: a missing .nojekyll, assets without
+        # the subpath prefix, and old MkDocs URLs that no longer resolve.
+        env:
+          NEXT_PUBLIC_BASE_PATH: /ai-engineering-playbook
+        run: pnpm run check:pages
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

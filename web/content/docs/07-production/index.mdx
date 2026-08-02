@@ -1,0 +1,59 @@
+---
+title: "Production"
+description: "Anyone can build a demo. This section is everything between a demo and a system."
+---
+
+<Callout type="info" title="Prerequisites">
+
+- [LLM APIs](/docs/01-llm-fundamentals/llm-apis) — streaming, caching, and batch are the
+  levers most of this section pulls.
+- [The RAG Pipeline](/docs/04-rag/rag-pipeline) and
+  [Agent Foundations](/docs/05-agents/agent-foundations) — the two systems being productionized.
+
+</Callout>
+
+## Why this section exists
+
+An LLM feature has an unusual production profile, and every item below is a direct consequence:
+
+| Property of LLM systems | What it forces on you |
+|---|---|
+| Responses take seconds, not milliseconds | [Latency](/docs/07-production/latency) is a UX design problem (streaming, perceived speed), not just a p99 number |
+| Cost is per token, and prompts grow | [Cost](/docs/07-production/cost) is an architecture concern — caching, tiering, and context discipline |
+| Providers rate-limit, time out, and deprecate | [Reliability](/docs/07-production/reliability) needs retries, fallbacks, circuit breakers, degradation paths |
+| Output quality is invisible to HTTP status codes | [Observability](/docs/07-production/observability) must trace and score, not just count 200s |
+| The same input can produce different output | [Evals & Testing](/docs/07-production/evals-and-testing) replace assertions with measured distributions |
+| Every input is untrusted, including retrieved text | [Security](/docs/07-production/security) has a whole new attack surface: prompt injection |
+
+The unifying idea: **a traditional service fails loudly; a language model fails plausibly.**
+A broken database returns a 500. A broken RAG system returns a fluent, confident, wrong paragraph
+with a 200. Every practice in this section exists to make quality failures visible, bounded, and
+recoverable.
+
+<Callout type="info" title="Why this matters">
+
+Everything here is invisible until the moment it isn't. Tutorials never mention token budgets,
+provider outages, judge drift, or what happens when retrieval returns nothing — so these are
+exactly the things you meet for the first time in production, with users watching.
+
+</Callout>
+
+## What's in here
+
+| Page | The question it answers |
+|---|---|
+| [Latency](/docs/07-production/latency) | TTFT vs total time, streaming UX, parallel retrieval, semantic caching, routing |
+| [Cost](/docs/07-production/cost) | Token accounting, prompt caching, model tiering, truncation, batch processing |
+| [Reliability](/docs/07-production/reliability) | Retries and backoff, timeouts, provider fallback, circuit breakers, idempotency |
+| [Observability](/docs/07-production/observability) | Tracing, token and quality metrics, drift detection, feedback loops |
+| [Evals & Testing](/docs/07-production/evals-and-testing) | Testing non-deterministic systems, regression suites, CI for prompts, canaries |
+| [Security](/docs/07-production/security) | Prompt injection and jailbreaks, RAG data leakage, moderation, adversarial testing |
+
+## Where this connects
+
+- [Production RAG](/docs/04-rag/production-rag) and
+  [Agent Reliability](/docs/05-agents/agent-reliability) — the same concerns, specialized.
+- [Choosing Models](/docs/08-model-landscape/choosing-models) — most latency and cost levers are
+  ultimately model-selection levers.
+- [System Design](/docs/10-system-design) — operations is the part of a design that gets
+  skipped, and the part that decides whether the system survives contact with users.

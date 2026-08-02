@@ -1,0 +1,12 @@
+{
+  "title": "System Design",
+  "pages": [
+    "index",
+    "how-to-answer",
+    "design-enterprise-rag",
+    "design-document-qa-at-scale",
+    "design-semantic-code-search",
+    "design-customer-support-agent",
+    "design-llm-gateway"
+  ]
+}

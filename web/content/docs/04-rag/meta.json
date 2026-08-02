@@ -1,0 +1,12 @@
+{
+  "title": "RAG",
+  "pages": [
+    "index",
+    "rag-pipeline",
+    "ingestion-and-chunking",
+    "retrieval-patterns",
+    "advanced-rag",
+    "rag-evaluation",
+    "production-rag"
+  ]
+}

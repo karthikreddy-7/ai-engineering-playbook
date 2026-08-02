@@ -1,0 +1,228 @@
+---
+title: AI Engineering Playbook
+description: Applied AI, from zero to production depth.
+---
+
+<Hero>
+
+**The consumer side of AI engineering** — you take models you did not train and build systems that
+are correct, fast, cheap, and safe enough to put in front of real users. RAG, embeddings, vector
+search, agents, MCP, and the production engineering that holds it together.
+
+<Stats
+  items={[
+    { n: '11', label: 'sections' },
+    { n: '56', label: 'topic pages' },
+    { n: '5', label: 'worked designs' },
+    { n: '10', label: 'recall decks' },
+  ]}
+/>
+
+</Hero>
+
+Most material on this subject is a pile of definitions. Definitions tell you *what* something is
+called. They don't tell you what breaks without it, what it costs, or what you'd reach for
+instead — and those are the things you actually need when you're the one building it.
+
+So every page here is built to answer three questions in order: **why does this exist**, **how
+does it actually work**, and **what goes wrong in production**.
+
+## What makes this different
+
+<Grid>
+  <GridItem title="Intuition before jargon">
+    Every page opens with a plain-language analogy that makes the mechanism obvious later. The
+    technical depth is unchanged — you just arrive at it already oriented.
+  </GridItem>
+  <GridItem title="Traced, not asserted">
+    Each topic follows one concrete input end to end with real numbers — token counts, dimensions,
+    milliseconds, ranks — then breaks it on purpose to show what each stage was protecting you from.
+  </GridItem>
+  <GridItem title="Applied, not academic">
+    No PyTorch, no training loops, no backprop. Model internals appear only at survival depth —
+    enough to reason about a boundary question without bluffing.
+  </GridItem>
+</Grid>
+
+## How every page is built
+
+<Grid cols={4}>
+  <GridItem title="The intuition">
+    The idea in plain language, with one load-bearing analogy, before any terminology.
+  </GridItem>
+  <GridItem title="Why it exists">
+    The specific pain that makes the concept necessary, and why the obvious alternatives lose.
+  </GridItem>
+  <GridItem title="The core idea">
+    The concept stated properly and densely — the version you'd want to be able to explain out loud.
+  </GridItem>
+  <GridItem title="How it actually works">
+    One level down, with a diagram: the mechanism, the parameters, and the maths that matter.
+  </GridItem>
+  <GridItem title="The flows">
+    The distinct end-to-end paths through the system, each with the condition that selects it and
+    the thing that breaks it.
+  </GridItem>
+  <GridItem title="A worked example">
+    One concrete input traced through the whole mechanism with real-ish values — then deliberately
+    broken.
+  </GridItem>
+  <GridItem title="Production concerns">
+    Scale, cost, latency, failure modes, and the operational details that only show up with real
+    traffic.
+  </GridItem>
+  <GridItem title="Test yourself">
+    Scenario questions you answer out loud, then grade yourself on. If you can't reason through
+    them, reread — don't move on.
+  </GridItem>
+</Grid>
+
+Every page also opens with its **prerequisites** and closes with **where this connects**, so the
+site is a web you can walk rather than a list you have to read front to back.
+
+## The dependency map
+
+Arrows mean *"this builds on that"*. Follow them and nothing will use an idea you haven't met yet.
+
+<Mermaid
+  chart={`flowchart TD
+    F["<b>01 · LLM Fundamentals</b><br/>tokens, sampling, prompting,<br/>structured output, hallucination"]
+    E["<b>02 · Embeddings & Search</b><br/>embeddings, similarity, ANN,<br/>hybrid search, rerankers"]
+    V["<b>03 · Vector Databases</b><br/>landscape, filtering, scaling"]
+    R["<b>04 · RAG</b><br/>pipeline, chunking, retrieval,<br/>evaluation, production"]
+    A["<b>05 · Agents</b><br/>the loop, tool calling,<br/>orchestration, reliability"]
+    M["<b>06 · MCP</b><br/>protocol, building servers"]
+    P["<b>07 · Production</b><br/>latency, cost, reliability,<br/>observability, evals, security"]
+    L["<b>08 · Model Landscape</b><br/>choosing, self-hosting,<br/>fine-tuning"]
+    X["<b>09 · Multimodal</b><br/>vision, audio, ingestion"]
+    D["<b>10 · System Design</b><br/>the framework + 5 worked designs"]
+    Q["<b>11 · Rapid Fire</b><br/>recall decks + tradeoff one-liners"]
+
+    F --> E
+    F --> A
+    F --> L
+    F --> X
+    E --> V
+    E --> R
+    V --> R
+    R --> A
+    R --> X
+    A --> M
+    F --> P
+    R --> P
+    A --> P
+    L --> P
+    P --> D
+    R --> D
+    A --> D
+    M --> D
+    D --> Q
+
+    classDef primary fill:#C9CFF5,stroke:#3644B0,color:#22242E,stroke-width:2px
+    classDef support fill:#E8EAF8,stroke:#4C5BD4,color:#22242E,stroke-width:1px
+    class F,E,R,A primary
+    class V,M,P,L,X,D,Q support`}
+/>
+
+Read the four highlighted nodes as the spine: **fundamentals → embeddings → RAG → agents**.
+Everything else hangs off that spine. If you only have one evening, walk the spine.
+
+## The learning path
+
+<Tabs items={['Full path', 'Fast recall', 'Repair a weak spot']}>
+
+<Tab value="Full path">
+
+Read in nav order, top to bottom. Each section assumes the ones above it, and pages inside a
+section are ordered so nothing is used before it's introduced.
+
+1. [LLM Fundamentals](/docs/01-llm-fundamentals) — what the model is, and what it isn't
+2. [Embeddings & Search](/docs/02-embeddings-and-search) — how meaning becomes geometry
+3. [Vector Databases](/docs/03-vector-databases) — where that geometry lives
+4. [RAG](/docs/04-rag) — grounding answers in documents the model never saw
+5. [Agents](/docs/05-agents) — when the model chooses the control flow
+6. [MCP](/docs/06-mcp) — the standard socket between models and tools
+7. [Production](/docs/07-production) — latency, cost, reliability, observability, security
+8. [Model Landscape](/docs/08-model-landscape) — buy, host, or adapt
+9. [Multimodal](/docs/09-multimodal) — when the input isn't text
+10. [System Design](/docs/10-system-design) — assembling all of it under constraints
+11. [Rapid Fire](/docs/11-rapid-fire) — compress it back down
+
+</Tab>
+
+<Tab value="Fast recall">
+
+For when you already understand the material and need it accessible rather than learned.
+
+1. [Rapid Fire](/docs/11-rapid-fire) — all nine decks. Drill them, say the answer out loud, grade
+   yourself honestly.
+2. [Tradeoff one-liners](/docs/11-rapid-fire/tradeoff-one-liners) — the "it depends, and here's the
+   axis" sentences.
+3. [How to reason about AI system design](/docs/10-system-design/how-to-answer) — the framework, so
+   an open-ended problem has a starting move.
+4. One worked design — e.g. [Enterprise RAG](/docs/10-system-design/design-enterprise-rag) or
+   [Customer Support Agent](/docs/10-system-design/design-customer-support-agent).
+5. The production page for whatever you're closest to shipping:
+   [latency](/docs/07-production/latency), [cost](/docs/07-production/cost), or
+   [security](/docs/07-production/security).
+
+</Tab>
+
+<Tab value="Repair a weak spot">
+
+Start at the page you're shaky on, then walk its **Prerequisites** links *upward* until you hit
+something solid. Then come back down. Common repair routes:
+
+| If this feels shaky | Walk up to |
+|---|---|
+| [Rerankers](/docs/02-embeddings-and-search/rerankers) | [Embeddings](/docs/02-embeddings-and-search/embeddings) → [Similarity metrics](/docs/02-embeddings-and-search/similarity-metrics) |
+| [Advanced RAG](/docs/04-rag/advanced-rag) | [The RAG pipeline](/docs/04-rag/rag-pipeline) → [Retrieval patterns](/docs/04-rag/retrieval-patterns) |
+| [Multi-agent systems](/docs/05-agents/multi-agent) | [Agent foundations](/docs/05-agents/agent-foundations) → [Orchestration](/docs/05-agents/orchestration) |
+| [Scaling vector DBs](/docs/03-vector-databases/scaling-and-operations) | [ANN indexes](/docs/02-embeddings-and-search/ann-indexes) |
+| [Agent reliability](/docs/05-agents/agent-reliability) | [Tool calling](/docs/05-agents/tool-calling) → [Structured output](/docs/01-llm-fundamentals/structured-output) |
+| Any [system design](/docs/10-system-design) page | [How to reason about it](/docs/10-system-design/how-to-answer) first, always |
+
+</Tab>
+
+</Tabs>
+
+## The running example
+
+Abstract concepts need something concrete to land on. Across this site, one system recurs:
+
+<Callout type="info" title="The governed enterprise LLM platform">
+
+Consider a large firm in a regulated industry. Employees want to use LLMs on internal material,
+but internal data cannot be sent to public model APIs. So the firm builds a platform: a **model
+gateway** fronting a managed cloud model service — data stays inside the tenancy, access goes
+through IAM — and on top of it, retrieval over internal documents, personal and org-wide vector
+stores with entitlement-filtered retrieval, temporary per-session document upload with TTL
+cleanup, grounded web search, an agent mode calling internal tools over MCP with human approval on
+writes, and a guardrails, observability and cost layer wrapping all of it.
+
+It's deliberately generic — an architecture pattern many organizations converge on, not any one
+company's system. Numbers used with it are illustrative typical scale, not measured figures. It
+reappears throughout — in [RAG](/docs/04-rag), [vector databases](/docs/03-vector-databases),
+[agents](/docs/05-agents), [MCP](/docs/06-mcp), and [production](/docs/07-production) — so that by
+the end you've seen one system from ten angles instead of ten systems from one angle each.
+
+</Callout>
+
+## What this is not
+
+- **Not a machine-learning course.** No PyTorch, no training loops, no backprop. Model internals
+  appear only at *survival depth*.
+- **Not a substitute for building something.** These pages make knowledge legible and structured.
+  Shipping a system is what makes it real.
+- **Not evergreen in its specifics.** Model names, prices, and API details rot within months.
+  Mechanisms and tradeoffs don't. Cross-check any specific figure against provider docs before
+  relying on it.
+
+<Callout type="idea" title="How to actually use this">
+
+Read a page, then close it and explain the concept out loud to an empty room in two minutes. The
+gap between what you *recognized* and what you can *say* is your real study list. The **Test
+yourself** block at the end of each page exists to find that gap for you — reveal, then grade
+yourself, and the pages you flagged become the list you come back to.
+
+</Callout>
