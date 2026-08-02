@@ -13,61 +13,35 @@ description: "Pre- vs post-filtering, and why filters break recall."
 
 ## The intuition
 
-Nearest-neighbor search answers: "which vectors are closest to this query?" Product retrieval almost always adds: "…among documents this user is allowed to see, from these sources, newer than this date." That second clause is a **structured filter**. The ANN index and the filter do not naturally compose — they are two different systems glued at query time.
+Nearest-neighbor search answers: "which vectors are closest to this query?" Product retrieval almost always adds: "…among documents this user may see, from these sources, newer than this date." That second clause is a **structured filter** — a predicate on metadata beside the embedding, not inside it.
 
-Picture a huge open-plan office where everyone sits near people who do similar work (the HNSW graph). You want the ten people most similar to a visitor **who also have a security badge for Floor 7**. If you first grab the ten nearest people in the whole building, then check badges, you may get zero Floor-7 employees — the real matches sat just outside the unfiltered top-10. If you first list everyone on Floor 7, then walk the "similar work" paths only among them, the walk can break when most neighbors are on other floors. Modern engines add extra hallways and a planner so the walk stays connected under the badge constraint.
+Picture an open-plan office where everyone sits near people who do similar work (the HNSW graph). You want the ten people most similar to a visitor **who also hold a Floor-7 badge**. Grab the ten nearest in the whole building, then check badges, and you may get zero Floor-7 employees — the real matches sat just outside the unfiltered top-10. List Floor 7 first, then walk only among them, and the "similar work" paths break when most neighbors live on other floors. Modern engines add extra hallways and a planner so the walk stays connected under the badge constraint.
 
 <Callout type="idea" title="Key insight">
 
-Filter **selectivity** decides the failure mode. Post-filtering fails arithmetically as selectivity drops. Pre-filtering / graph masking fails when the surviving subgraph disconnects. Filter-aware designs exist because neither pure strategy is safe for arbitrary predicates.
+Filter **selectivity** (share of the corpus that matches) decides the failure mode. Loose filters leave post-filter enough survivors. Tight filters empty the candidate list or punch holes in the graph. Neither pure strategy is safe for arbitrary predicates.
 
 </Callout>
 
 ## Why it exists
 
-Pure "top-k over the whole corpus" is a research default, not a product default. Enterprise RAG, multi-tenant SaaS, and any system with ACLs need structured predicates on every query.
+Unfiltered top-k is a research default, not a product default. Enterprise RAG, multi-tenant SaaS, and any system with ACLs need structured predicates on every query.
 
-Hard constraints:
+Authorization is not a ranking preference — returning a forbidden neighbor is a security bug, so tenant and ACL checks must run inside the retrieval path. Business scopes (source, doc type, language, region, recency) are cheap predicates; stuffing them into the embedding is the wrong tool. The ANN graph was built without tomorrow's `WHERE` clause, so masking nodes severs assumed paths.
 
-1. **Authorization is not optional.** Returning a neighbor the user must not see is a security bug, not a ranking bug. Filters for tenant and ACL must run inside the retrieval path, not as a hope in application code after the fact.
-2. **Business scopes are structured.** Source system, document type, language, region, and recency are cheap predicates — encoding them into the embedding is the wrong tool.
-3. **ANN indexes optimize unfiltered neighborhoods.** HNSW links were built without knowing tomorrow's WHERE clause; masking nodes severs paths the algorithm assumed existed.
-4. **Latency budgets still apply.** Brute-forcing millions of matching IDs is correct but can blow the budget; over-fetching post-filter is wrong *and* slow at high selectivity.
-5. **Metrics lie if unfiltered.** Global recall@k can look healthy while filtered queries return empty result sets for the users who matter.
-
-Alternatives lose differently. **Post-filter only** collapses recall under selective ACLs. **Always brute-force the allow-list** dies when match sets are large. **Encode filters into the vector** ("append tenant id to text") fails open on security and confuses similarity. **Filter only in the LLM layer** after retrieval leaks snippets into logs, rerankers, and prompts. Dedicated filter strategies exist so recall, latency, and security can hold together.
+Alternatives lose differently. **Post-filter only** collapses recall under selective ACLs. **Always brute-force the allow-list** dies when match sets are large. **Encode filters into the vector** fails open on security. **Filter only after retrieval** leaks snippets into logs, rerankers, and prompts. Dedicated strategies exist so recall, latency, and security can hold together.
 
 ## The core idea
 
-Real retrieval is almost never "nearest neighbors over everything" — it's "nearest neighbors among
-documents this user may see, from this source, newer than this date." That combination of ANN
-search and structured predicates is where naive implementations break, because the ANN index and
-the filter don't naturally compose.
+Real retrieval is "nearest neighbors among documents that pass predicates." The ANN index and the filter do not naturally compose, so three strategies compete.
 
-**Post-filtering** runs the vector search first — retrieve top-k, then drop results failing the
-filter. The failure is arithmetic: if the filter matches 1% of the corpus, top-100 retrieval yields
-on average ~1 surviving result, and often zero. You asked for 10 relevant chunks and got none, not
-because they don't exist but because they weren't in the unfiltered top-k. Recall collapses in
-proportion to filter selectivity.
+**Post-filtering** runs vector search first — retrieve top-k, then drop non-matches. Expected survivors ≈ k × selectivity: at 1%, top-100 yields ~1 survivor on average, often zero. Relevant chunks exist; they were never in the unfiltered shortlist. Overfetching only helps mildly — at 0.1% you need ~k × 1000 candidates, and ANN work approaches brute force on the filtered subset. No constant overfetch is both cheap and safe for arbitrary filters.
 
-**Pre-filtering** resolves the predicate first — build the set of matching IDs, then search only
-those. Recall is now correct, but there are two costs: computing the allow-list (an inverted index
-over metadata makes this cheap), and the fact that an HNSW graph doesn't restrict well — if you
-traverse the graph while ignoring non-matching nodes, a selective filter disconnects the graph and
-the search gets stuck; if you brute-force the allow-list instead, cost is linear in matches.
+**Pre-filtering** resolves the predicate first — matching IDs via an inverted index over metadata, then search only those. Recall against the filtered set is correct. Small match sets brute-force exactly; large ones walk the graph under a mask. HNSW links were built without the filter, so mid-selectivity masks (~1–20% of the corpus) disconnect the graph and greedy search dies early in a pocket.
 
-Modern engines therefore do **filter-aware search**: Qdrant's filterable HNSW adds extra graph
-links and uses a query planner that switches between exact scan (selective filters) and filtered
-graph traversal (broad filters) based on estimated cardinality. Weaviate's ACORN (default since
-v1.34) traverses with multi-hop expansion so the graph stays connected under the filter. pgvector
-post-filters after the index scan, but iterative index scans (0.8.0+) keep pulling from the index
-until k matching rows are found — patching recall at a latency cost. The practical takeaway: know
-which strategy your engine uses, because it decides whether filtered queries lose recall, lose
-latency, or neither.
+**Filter-aware search** is what production engines add: extra graph links or multi-hop expansion so connectivity holds, plus a **query planner** that estimates cardinality and switches between exact scan (few matches) and filtered graph traversal (many matches). Know which strategy your engine uses — it decides whether filtered queries lose recall, lose latency, or neither.
 
 ## How it actually works
-
-Three strategies and where they fail:
 
 <Mermaid chart={`flowchart TD
     Q["query vector<br/>plus predicates"] --> POST["post-filter path"]
@@ -98,100 +72,54 @@ Three strategies and where they fail:
     class DROP store
     class EMPTY,DISC danger`} />
 
-**The post-filtering math.** Expected survivors ≈ k × selectivity. Overfetching (retrieve 10×k and
-filter) helps only mildly: for a 0.1% filter you'd need k×1000, at which point the ANN search is
-slower than brute-force over the filtered subset. There is no overfetch factor that is both cheap
-and safe for arbitrary filters — which is why post-filtering can't be fixed with a constant.
-
-**Pre-filtering mechanics.** Metadata fields get inverted indexes (keyword → posting list of IDs).
-The filter expression is resolved to an ID set / bitmask first. Then:
-
-- *Small match set* → exact (brute-force) distance computation over just those vectors. Perfectly
-  accurate, and fast when matches number in the low thousands.
-- *Large match set* → graph search with the mask applied. The danger: HNSW links were built without
-  knowledge of the filter; masking out most nodes severs paths, and greedy search terminates early
-  in a disconnected region — recall drops precisely when the filter is mid-selectivity.
-
-<Callout type="idea" title="Key insight">
-
-Mid-selectivity filters (~1–20% of the corpus) are the danger band for naive graph masking: too large to brute-force cheaply, selective enough to punch holes in HNSW connectivity. That is exactly where planners and ACORN-style multi-hop expansion earn their keep.
-
-</Callout>
-
-**Filter-aware strategies per engine:**
+**Payload indexes** make the allow-list cheap (keyword → posting list; range structures for numerics/dates). Without them, filtered queries degrade toward full payload scans, and planners cannot estimate cardinality.
 
 | Engine | Strategy | Mechanism |
 |---|---|---|
-| Qdrant | Filterable HNSW + planner | Builds additional links so filtered subgraphs stay connected; cardinality estimation picks brute-force vs graph per query |
-| Weaviate | Pre-filter allow-list; ACORN default (v1.34+) | Inverted index builds allow-list; ACORN skips non-matching nodes via two-hop neighbor expansion and seeds extra matching entry points |
-| pgvector | Post-filter + iterative scans | Index scan streams candidates; Postgres applies WHERE; iterative scan (strict/relaxed ordering) continues until enough rows; partial indexes / partitions for hot filters |
-| Pinecone | Single-stage filtered query | Metadata indexed alongside vectors; filter applied during search, not after; per-operator limits on filter size |
-| Milvus | Partition + bitmask filtering | Partitions prune whole segments (e.g., by tenant/date); remaining segments searched with a deletion/filter bitset |
+| Qdrant | Filterable HNSW + planner | Extra graph links; cardinality picks brute-force vs graph. Create **payload indexes before ingest** so HNSW builds filter-aware edges; indexing later needs rebuild |
+| Weaviate | Pre-filter; ACORN default (v1.34+) | Allow-list + ACORN multi-hop expansion and extra matching entry points; flat-search cutoff on very restrictive filters |
+| pgvector | Post-filter + iterative scans | Index scan, then `WHERE`; iterative scan (0.8.0+, `strict_order` / `relaxed_order`) continues until enough rows — bounded by `hnsw.max_scan_tuples` (default 20k) |
+| Pinecone | Single-stage filtered query | Metadata indexed with vectors; filter during search. `$in` / `$nin` capped at 10k values per operator |
+| Milvus | Partition + bitmask | Partitions prune segments; remaining searched with a filter bitset |
 
-The research reference is **ACORN** (Stanford, 2024): predicate-agnostic HNSW traversal achieving
-2–1,000× higher throughput than prior filtered-search methods at fixed recall — it's the idea
-Weaviate's implementation is named after.
+**ACORN** (Stanford, 2024) frames predicate-agnostic HNSW with multi-hop expansion over the filtered subgraph. Weaviate's strategy is named after it (custom implementation inspired by the paper).
 
-**pgvector specifics worth quoting:** without iterative scans, `ORDER BY embedding <=> $q LIMIT 10`
-with a WHERE clause returns *fewer than 10 rows* when the scan's ef_search candidates get filtered
-out — a classic production bug. Fixes, in order: enable iterative scans; create a partial index
-(`WHERE doc_type = 'kb'`) for known hot predicates; partition the table by the filter column (the
-tenant pattern); or accept exact search on small filtered subsets.
+<Callout type="idea" title="Key insight">
 
-<Callout type="warn" title="Common misconception">
-
-"We overfetch top-200 and filter in the app" does not fix arbitrary ACLs. Expected survivors still scale with selectivity; at 0.1% you need enormous overfetch, and you have already pulled unauthorized candidates into the application boundary where logs and rerankers can leak them.
+Mid-selectivity filters (~1–20%) are the danger band for naive graph masking: too large to brute-force cheaply, selective enough to punch holes in HNSW. Planners and ACORN-style expansion earn their keep here.
 
 </Callout>
 
-**Metadata schema design for RAG.** Store on every chunk:
+<Callout type="warn" title="Common misconception">
 
-- `doc_id`, `chunk_id` — identity; deterministic IDs make upserts idempotent and deletes targetable.
-- `source` / `doc_type` / `language` — routing and scoping filters; low-cardinality, index them.
-- `created_at` / `updated_at` (numeric epoch) — range filters for freshness and incremental sync.
-- `acl` — array of group/role tags checked with array-contains at query time (document-level
-  security); resolve the user's groups *before* the query, never post-hoc in the LLM layer.
-- `version` / `embedding_model` — enables shadow reindexing and safe model migrations.
-- Display fields (title, url) — returned to the app, never filtered on, kept small.
+"Overfetch top-200 and filter in the app" does not fix arbitrary ACLs. Survivors still scale with selectivity, and unauthorized candidates already crossed into logs and rerankers.
 
-Rules: filter fields must be indexed (unindexed payload filters degrade to full scans); keep
-payloads lean because they ride along in every result; prefer flat typed fields over nested JSON —
-inverted indexes and cardinality estimation work on the former.
+</Callout>
+
+**Metadata on every chunk.** Deterministic `doc_id` / `chunk_id`; low-cardinality routing fields (`source`, `doc_type`, `language`) — **index them**; `updated_at` as numeric epoch; `acl` group tags with array-contains at query time; `version` / `embedding_model` for shadow reindexes; display fields (`title`, `url`) returned but not filtered on. Keep payloads lean and flat-typed — nested JSON fights inverted indexes and cardinality estimates.
 
 ## The flows
 
-| Flow | Sequence | When it applies | What breaks it |
+| Flow | Sequence | When | What breaks it |
 |---|---|---|---|
-| **Post-filter query** | ANN top-k unfiltered → apply predicates → return survivors | broad filters, or engines without better options | selective ACL/tenant; empty results while relevant docs exist |
-| **Pre-filter + exact** | resolve allow-list → brute-force distances on matches → top-k | small match sets (low thousands) | huge allow-lists without falling back to graph |
-| **Pre-filter + masked HNSW** | allow-list bitmask → traverse graph skipping non-matches | large match sets on engines without extra links | mid-selectivity disconnect; early termination |
-| **Filter-aware planned query** | estimate cardinality → brute-force *or* filterable/ACORN graph → top-k | Qdrant/Weaviate-class production RAG | wrong cardinality estimate flips plan and spikes p95 |
-| **pgvector iterative path** | HNSW scan → WHERE → continue scan until k matches | Postgres stacks on 0.8.0+ | iterative scans off; ef_search too small; hot filter without partial index |
-| **Mandatory partition prune** | route to tenant/namespace/partition → search smaller graph | tenant, region, environment always present | metadata-only tenancy with a missed filter → cross-tenant leak |
+| **Post-filter** | ANN top-k → predicates → survivors | broad filters; engines without better options | selective ACL/tenant; empty results while docs exist |
+| **Pre-filter + exact** | allow-list → brute-force → top-k | small match sets (low thousands) | huge allow-lists without graph fallback |
+| **Pre-filter + masked HNSW** | bitmask → skip non-matches in graph | large sets without extra links | mid-selectivity disconnect |
+| **Filter-aware planned** | estimate cardinality → exact *or* filterable/ACORN graph | Qdrant/Weaviate-class RAG | wrong estimate flips plan, spikes p95 |
+| **pgvector iterative** | HNSW scan → `WHERE` → continue until k | Postgres on 0.8.0+ | scans off; `max_scan_tuples` hit; no partial index |
+| **Partition prune** | route to tenant/namespace → smaller graph | tenant/region always present | metadata-only tenancy + missed filter → leak |
 
-On [the governed enterprise platform](/docs#the-running-example), every retrieval path injects tenant and entitlement filters server-side before the vector store is called. Personal vs org-wide stores often use physical isolation (namespace or collection) for the hard boundary, with finer ACL arrays on chunks for group-level document security inside a tenant.
+On [the governed enterprise platform](/docs#the-running-example), every retrieval path injects tenant and entitlement filters server-side. Personal vs org-wide stores often isolate physically (namespace or collection), with finer ACL arrays on chunks for group-level security inside a tenant.
 
 ## A worked example
 
-**Corpus.** 1M chunks in a shared collection. User may only see documents tagged with groups in `{G_finance, G_audit}` — about **1%** of the corpus match (10,000 chunks). Product asks for **k = 10** grounded chunks.
+**Setup.** 1M chunks. User may only see groups `{G_finance, G_audit}` — about **1%** match (10,000 chunks). Product wants **k = 10**.
 
-**Post-filtering arithmetic.**
+**Post-filter** (illustrative): top-100 unfiltered → expected survivors ≈ 1. Overfetch for ~10 survivors needs ~1000 candidates (k / selectivity); at 0.1% that is ~10,000. Outcome: often 0–2 chunks and "RAG found nothing."
 
-| Step | Value |
-|---|---|
-| Unfiltered ANN retrieves | top-100 candidates |
-| Expected survivors ≈ 100 × 0.01 | ~1 result |
-| User-visible outcome | often 0–2 chunks; "RAG found nothing" |
-| Overfetch to expect ~10 survivors | need ~1000 candidates (k / selectivity) |
-| At 0.1% selectivity | need ~10,000 candidates — ANN cost approaches brute force on the allow-list |
+**Filter-aware** (illustrative): resolve `acl CONTAINS ANY (...)` → ~10k IDs; planner chooses exact scan or filtered graph; return true nearest neighbors **among** the 10k. Measure recall against filtered ground truth, not global top-k.
 
-**Filter-aware path (illustrative).**
-
-1. Resolve `acl CONTAINS ANY (G_finance, G_audit)` via inverted index → ~10k IDs.
-2. Planner: 10k is large enough that pure brute-force may be acceptable or borderline; for broader filters (e.g. 20% of corpus) it would choose filtered graph traversal with extra links / ACORN expansion.
-3. Return true nearest neighbors **among** the 10k — recall measured against filtered ground truth, not global top-k.
-
-**pgvector failure mode.** Same 1% filter, iterative scans **off**: HNSW returns `ef_search` candidates (say 40), WHERE drops 39, query returns **1 row** for `LIMIT 10`. Fix order: enable iterative scans → partial index on hot `doc_type` → partition by `tenant_id` for mandatory scopes.
+**pgvector.** Iterative scans **off**: HNSW returns `ef_search` candidates (say 40), `WHERE` drops most, `LIMIT 10` returns **~1 row**. Fix order: enable iterative scans → partial index on hot `doc_type` → partition by `tenant_id`. Even with iterative scans on, a very selective filter can hit `max_scan_tuples` and undershoot k — a latency safety valve, not silent success.
 
 <Tabs items={["Metadata on each chunk","Query-time enforcement"]}>
 <Tab value="Metadata on each chunk">
@@ -224,7 +152,7 @@ groups = ["G_finance", "G_audit"]
 filter = must[
   tenant_id = current_tenant,
   acl contains_any groups,
-  updated_at >= now - 90d   # freshness as a filter, not in the embedding
+  updated_at >= now - 90d
 ]
 search(vector=q, filter=filter, limit=10)
 ```
@@ -234,127 +162,84 @@ search(vector=q, filter=filter, limit=10)
 </Tabs>
 <Callout type="warn" title="What each omission looks like in production">
 
-- **Post-filter ACLs in app code** → empty UX under selective users; worse, unauthorized snippets in logs, traces, or reranker batches.
-- **No iterative scans on pgvector** → `LIMIT 10` returns 2–3 rows; teams blame the embedding model.
-- **Unindexed payload fields** → every filtered query becomes a full scan; p95 collapses under load.
-- **Recency stuffed into the embedding** → stale "similar" docs rank high; timestamp filter would have been correct and cheap.
-- **High-cardinality tag soup** → inverted indexes explode; Pinecone-style operator limits (10k values) break `id IN (...)` ACL patterns.
-- **Tenant only as metadata without server-side injection** → one missed filter is a cross-tenant breach.
+- **Post-filter ACLs in app code** → empty UX under selective users; unauthorized snippets in logs/rerankers.
+- **No iterative scans on pgvector** → `LIMIT 10` returns 2–3 rows; teams blame the model.
+- **Unindexed payload fields** → full scans; p95 collapses under load.
+- **Recency in the embedding** → stale docs rank high; a timestamp filter is correct and cheap.
+- **High-cardinality tag soup / huge `id IN (...)`** → inverted indexes explode; Pinecone's 10k `$in` cap fails hard.
+- **Tenant only as soft metadata** → one missed filter is a cross-tenant breach.
 
 </Callout>
 
-## Common drill-downs
-
-These are the questions engineers ask one level down when filtered retrieval misbehaves.
-
-**Why does post-filtering break recall?**
-Expected surviving results ≈ k × filter selectivity. A 1% filter on top-100 leaves ~1 result;
-relevant items outside the unfiltered top-k are unrecoverable. Overfetching scales inversely with
-selectivity, so it can't fix arbitrary filters.
-
-**So why not always pre-filter?**
-Pre-filtering needs the match set first. Tiny match set → brute-force is fine. Big match set →
-you must search the graph under a mask, and HNSW built without filter knowledge disconnects —
-recall drops or you fall back to linear scan. Hence planner-based and filter-aware-graph designs.
-
-**How does Qdrant's filterable HNSW work?**
-Payload inverted indexes resolve the filter; a cardinality estimate routes the query — exact scan
-when few match, graph traversal when many do; the HNSW graph itself is built with extra links so
-commonly-filtered subgraphs remain navigable. Recall holds across selectivity, latency stays
-bounded.
-
-**You use pgvector; queries with WHERE return 3 rows instead of 10. Why, and fix?**
-HNSW scan returned ef_search candidates, the WHERE clause discarded most, and the scan stopped.
-Enable iterative index scans (0.8.0+) so it keeps scanning until k matches; for a known hot filter
-use a partial index; for tenant filters, partition.
-
-**Design chunk metadata for an enterprise RAG system.**
-doc_id/chunk_id (deterministic), source, doc_type, language, updated_at epoch, acl group array,
-embedding_model/version, plus display-only title/url. Index the filter fields, enforce ACL and
-tenant in the query server-side, use version for shadow reindexes.
-
-**How do you do document-level security in RAG?**
-Resolve user → groups at request time; query with acl-contains-any(groups) as a mandatory filter
-inside the vector store. Never filter after retrieval in app code. Cache group membership; on
-permission change, update the chunk's acl payload — cheaper than re-embedding.
-
-**When is a filter better served by partitioning than by metadata?**
-When it's mandatory on every query and low-cardinality — tenant, region, environment. Partitions
-(namespaces, Postgres partitions, Milvus partitions) prune data physically, giving smaller graphs
-and hard isolation; metadata filters are for ad-hoc, combinable predicates.
-
-**Does filtering make vector search faster or slower?**
-Both, engine-dependent. Filter-aware engines get *faster* with selective filters (smaller effective
-search space, or cheap exact scan). Post-filtering engines get *slower and worse* (overfetch to
-compensate). This asymmetry is a top reason to graduate off naive stacks.
-
 ## Production concerns
 
-- **ACL filtering is a correctness/security requirement, not an optimization** — post-filtering
-  ACLs in application code risks leaking snippets through logs, rerankers, or bugs; enforce in the
-  retrieval query. In multi-tenant systems, inject the tenant filter server-side on every query
-  path — one missed filter is a data breach (see [scaling and operations](/docs/03-vector-databases/scaling-and-operations) for tenancy patterns).
-  Cross-link: [security](/docs/07-production/security) for RAG data leakage and injection adjacent risks.
-- **Watch filtered recall separately.** Global recall metrics hide filtered-query failures.
-  Track "returned &lt; k results" rates and recall by filter selectivity bucket; the mid-selectivity
-  band (~1–20%) is where graph-based engines quietly underperform. Tie eval design to
-  [RAG evaluation](/docs/04-rag/rag-evaluation) and [evals and testing](/docs/07-production/evals-and-testing).
-- **Latency shape:** filtered queries have bimodal latency in planner-based engines (cheap
-  brute-force path vs graph path). A filter whose cardinality estimate flips the plan can move p95
-  by an order of magnitude — pin selectivity assumptions in load tests. See [latency](/docs/07-production/latency).
-- **Cardinality explosions:** filters like user-generated tags create unbounded inverted indexes;
-  cap tag vocabularies. Pinecone caps values-per-operator (10k) — high-cardinality "id IN (...)"
-  ACL patterns hit it.
-- **Cost:** in serverless pricing, filters do not necessarily reduce billed read units — Pinecone
-  bills by namespace size scanned, so isolation you want billed cheaply must be a namespace, not a
-  metadata filter. See [cost](/docs/07-production/cost).
-- **Time-based freshness** (only retrieve last 90 days) is a filter, not a similarity concern —
-  don't try to encode recency into embeddings; filter on timestamp and, if needed, re-rank with a
-  recency boost in application code. Broader freshness design: [production RAG](/docs/04-rag/production-rag).
+ACL filtering is a **correctness and security** requirement — enforce it in the store query, inject the tenant filter server-side on every path. One miss is a breach ([scaling and operations](/docs/03-vector-databases/scaling-and-operations); [security](/docs/07-production/security)).
+
+Watch **filtered recall** separately. Global recall@k hides empty sets for sparse-ACL users. Track "returned &lt; k" and recall by selectivity bucket; mid-selectivity is where graph engines quietly underperform ([RAG evaluation](/docs/04-rag/rag-evaluation), [evals and testing](/docs/07-production/evals-and-testing)).
+
+**Latency** is often bimodal on planner-based engines (exact-scan vs graph). A filter that flips the plan can move p95 sharply — pin selectivity in load tests ([latency](/docs/07-production/latency)). On Qdrant, payload indexes created after HNSW was built leave you without filter-aware edges until rebuild.
+
+**Cardinality and cost.** Cap unbounded user tags. Pinecone's 10k values-per-`$in` stops naive huge ACL lists — group tags or physical isolation scale better. Serverless filters do not necessarily cut billed reads; isolation you want billed cheaply must be a namespace ([cost](/docs/07-production/cost)).
+
+**Freshness** (last 90 days) is a range filter on `updated_at`, not a similarity trick. Filter first; optional recency boost only among already-eligible hits ([production RAG](/docs/04-rag/production-rag)).
+
+## Common drill-downs
+
+**How does Qdrant's filterable HNSW stay connected?**
+Payload indexes resolve the filter; cardinality routes exact scan vs graph. At build time — with payload indexes already present — Qdrant adds extra edges so filtered subgraphs stay navigable. Index after the fact and you lack connectivity repair until rebuild.
+
+**pgvector returns 3 rows for LIMIT 10 with a WHERE. Fix ladder?**
+HNSW produced `ef_search` candidates; `WHERE` discarded most; scan stopped. Enable iterative scans (`strict_order` / `relaxed_order`); raise `ef_search` if needed; partial HNSW for a hot predicate; partition for tenant. Watch `max_scan_tuples`.
+
+**Partition vs metadata filter?**
+Mandatory low-cardinality scopes (tenant, region, environment) belong in partitions/namespaces — smaller graphs and hard isolation. Metadata filters are for ad-hoc combinable predicates. Soft-filter tenancy alone is a security review item.
+
+**Document-level security without re-embedding on permission change?**
+Resolve user → groups at request time; push `acl contains_any(groups)` as a mandatory store filter. Permission changes update the ACL payload. Short-TTL cache on group membership so revokes land quickly.
 
 ## Test yourself
 
 <Quiz id="03-vector-databases-filtering-and-metadata-q1" question="A support bot returns great answers for admins but empty contexts for normal employees. Unfiltered recall@10 looks fine. What do you check first?">
 
-Filter selectivity and strategy. Admins often match broad ACLs (high selectivity → post-filter still fills k). Employees match sparse group tags (1% or less) → post-filter empties the candidate list. Check whether ACLs run inside the store or only in app code, whether iterative scans / filter-aware search is on, and "returned &lt; k" rates by role. Measure recall against *filtered* ground truth, not global nearest neighbors.
+Filter selectivity and strategy. Admins often match broad ACLs (post-filter still fills k). Employees match sparse group tags → post-filter empties the shortlist. Check whether ACLs run inside the store or only in app code, whether iterative scans / filter-aware search is on, and "returned &lt; k" rates by role. Measure recall against *filtered* ground truth.
 
 </Quiz>
 
 <Quiz id="03-vector-databases-filtering-and-metadata-q2" question="Why can a 5% filter hurt HNSW more than a 0.05% filter on some engines?">
 
-At 0.05%, a good planner often brute-forces the small allow-list — exact and fast. At 5%, the match set is large enough that the engine walks the graph under a mask; without extra links or multi-hop expansion, masked nodes sever paths and greedy search dies in a local pocket. Mid-selectivity is the awkward middle: too big for naive exact scan, selective enough to disconnect the graph.
+At 0.05%, a good planner often brute-forces the small allow-list — exact and fast. At 5%, the engine walks the graph under a mask; without extra links or multi-hop expansion, masked nodes sever paths and greedy search dies in a pocket. Mid-selectivity is the awkward middle: too big for naive exact scan, selective enough to disconnect the graph.
 
 </Quiz>
 
-<Quiz id="03-vector-databases-filtering-and-metadata-q3" question="You must enforce document-level security for regulated content. Is 'retrieve 50, then drop unauthorized in the service' acceptable? Why or why not?">
+<Quiz id="03-vector-databases-filtering-and-metadata-q3" question="You must enforce document-level security for regulated content. Is 'retrieve 50, then drop unauthorized in the service' acceptable?">
 
-No. It fails closed on UX under selective users and fails open on security: unauthorized text enters the process, logs, traces, caches, and possibly rerankers before the drop. Resolve groups at request time and push `acl contains_any` as a mandatory store filter. Permission changes update payload ACL, not re-embedding. Treat tenant filters the same way — server-side injection only.
+No. It fails closed on UX under selective users and fails open on security: unauthorized text enters the process, logs, traces, caches, and possibly rerankers before the drop. Resolve groups at request time and push `acl contains_any` as a mandatory store filter. Permission changes update payload ACL, not re-embedding.
 
 </Quiz>
 
-<Quiz id="03-vector-databases-filtering-and-metadata-q4" question="pgvector query: `ORDER BY embedding <=> $q LIMIT 10` plus a selective WHERE returns 2 rows. Walk through the mechanism and the fix ladder.">
+<Quiz id="03-vector-databases-filtering-and-metadata-q4" question="pgvector: `ORDER BY embedding <=> $q LIMIT 10` plus a selective WHERE returns 2 rows. Mechanism and fix ladder?">
 
-HNSW produces a candidate set sized by ef_search. Postgres applies WHERE to those candidates and stops when LIMIT is satisfied *from the scan's perspective* — without iterative scans it does not keep pulling until 10 *matching* rows exist. Fixes in order: enable iterative index scans (0.8.0+); partial index for a known hot predicate; partition by tenant for mandatory scopes; exact search on tiny filtered subsets if appropriate.
+HNSW produces candidates sized by `ef_search`. Postgres applies `WHERE` and stops when LIMIT is satisfied *from the scan's perspective* — without iterative scans it does not keep pulling until 10 *matching* rows exist. Fixes: enable iterative scans (0.8.0+); partial index for a hot predicate; partition by tenant; exact search on tiny subsets. If iterative scans still undershoot k, check `max_scan_tuples`.
 
 </Quiz>
 
 <Quiz id="03-vector-databases-filtering-and-metadata-q5" question="Should 'last 90 days only' be baked into the embedding text or applied as metadata?">
 
-Metadata range filter on `updated_at` (numeric epoch). Recency is a predicate, not a semantic neighbor relation. Encoding dates into text muddies similarity and cannot hard-guarantee the window. Filter first for correctness; optional application-side recency boost for ranking among already-eligible hits.
+Metadata range filter on `updated_at` (numeric epoch). Recency is a predicate, not a semantic neighbor relation. Encoding dates into text muddies similarity and cannot hard-guarantee the window. Filter first; optional recency boost among already-eligible hits.
 
 </Quiz>
 
 ## Go deeper
 
-- [A Complete Guide to Filtering in Vector Search — Qdrant](https://qdrant.tech/articles/vector-search-filtering/) — the best single write-up of pre/post/filterable-HNSW mechanics, with failure examples.
-- [Filtered search (pre-filtering) concepts — Weaviate docs](https://docs.weaviate.io/weaviate/concepts/prefiltering) — allow-list construction, ACORN vs sweeping strategies, and when each wins.
-- [pgvector README — filtering section](https://github.com/pgvector/pgvector) — iterative index scans, strict vs relaxed ordering, partial indexes, partitioning.
-- [ACORN: Performant and Predicate-Agnostic Search Over Vector Embeddings and Structured Data](https://arxiv.org/abs/2403.04871) — the research behind filter-aware graph traversal; skim for the problem framing and the throughput-at-fixed-recall results.
-- [Vector databases are so hot right now. WTF are they? — Fireship](https://www.youtube.com/watch?v=klTvEwg3oJ4) — context refresher on where filtering sits in the vector search stack.
+- [A Complete Guide to Filtering in Vector Search — Qdrant](https://qdrant.tech/articles/vector-search-filtering/) — pre/post/filterable-HNSW, payload indexes, cardinality planning.
+- [Filtered search (pre-filtering) — Weaviate docs](https://docs.weaviate.io/weaviate/concepts/prefiltering) — allow-list, ACORN vs sweeping, flat-search cutoff.
+- [pgvector README — filtering and iterative scans](https://github.com/pgvector/pgvector) — post-filter behavior, scan modes, partial indexes, partitions, bounds.
+- [ACORN paper (arXiv:2403.04871)](https://arxiv.org/abs/2403.04871) — predicate-agnostic filtered HNSW; problem framing and throughput-at-fixed-recall results.
+- [Filter by metadata — Pinecone docs](https://docs.pinecone.io/guides/search/filter-by-metadata) — single-stage filtered query and `$in` / `$nin` limits (10k values).
 
 ## Where this connects
 
-- [Scaling and operations](/docs/03-vector-databases/scaling-and-operations) — multi-tenancy patterns (namespace vs shared collection + filter) decide whether isolation is physical or a query-correctness property.
-- [Vector database landscape](/docs/03-vector-databases/landscape) — which engines are post-filter, planner-based, or ACORN-style when you choose a store.
-- [Production RAG](/docs/04-rag/production-rag) — ACLs, freshness, and degradation when filtered retrieval is part of a full pipeline.
-- [Ingestion and chunking](/docs/04-rag/ingestion-and-chunking) — metadata design starts at ingest; bad chunk payloads cannot be fixed only at query time.
+- [Scaling and operations](/docs/03-vector-databases/scaling-and-operations) — namespace vs shared collection + filter: physical isolation vs query-correctness.
+- [Vector database landscape](/docs/03-vector-databases/landscape) — which engines are post-filter, planner-based, or ACORN-style.
+- [Production RAG](/docs/04-rag/production-rag) — ACLs, freshness, and degradation in a full pipeline.
+- [Ingestion and chunking](/docs/04-rag/ingestion-and-chunking) — metadata design starts at ingest; bad payloads cannot be fixed only at query time.
