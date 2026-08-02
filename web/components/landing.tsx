@@ -36,7 +36,13 @@ export function GridItem({ title, children }: { title: string; children: ReactNo
   return (
     <div className="rounded-xl border bg-fd-card p-4">
       <p className="m-0 text-sm font-semibold text-fd-foreground">{title}</p>
-      <p className="m-0 mt-1.5 text-sm leading-relaxed text-fd-muted-foreground">{children}</p>
+      {/*
+        A div, not a p: MDX wraps the children in their own <p>, and a nested
+        <p> is invalid HTML that React reports as a hydration error at runtime.
+      */}
+      <div className="mt-1.5 text-sm leading-relaxed text-fd-muted-foreground [&>p]:m-0">
+        {children}
+      </div>
     </div>
   );
 }

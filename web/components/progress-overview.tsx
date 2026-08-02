@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { useProgress, useHydrated } from './use-progress';
 import { resetAll } from '@/lib/progress';
 
@@ -10,12 +11,24 @@ export interface SectionSummary {
   pages: string[];
 }
 
+export interface PageRef {
+  title: string;
+  url: string;
+}
+
 /**
  * The learning-path dashboard. This is the surface a docs theme can't give you:
  * it needs to know both the page tree (server) and what the learner has done
  * (client), and it only means anything once quizzes feed it.
  */
-export function ProgressOverview({ sections }: { sections: SectionSummary[] }) {
+export function ProgressOverview({
+  sections,
+  order = [],
+}: {
+  sections: SectionSummary[];
+  /** full reading order, used to work out which page to resume on */
+  order?: PageRef[];
+}) {
   const progress = useProgress();
   const hydrated = useHydrated();
 
@@ -26,11 +39,16 @@ export function ProgressOverview({ sections }: { sections: SectionSummary[] }) {
   const quizzes = Object.values(progress.quizzes);
   const weak = quizzes.filter((g) => g === 'review').length;
 
+  // resume on the first page not yet marked understood; if everything is done,
+  // send them back to the top rather than nowhere
+  const next = order.find((p) => !progress.pages[p.url]) ?? order[0];
+  const started = hydrated && done > 0;
+
   return (
     <div className="rounded-xl border bg-fd-card">
-      <div className="flex items-center gap-5 border-b p-5">
+      <div className="flex flex-wrap items-center gap-5 border-b p-5">
         <Ring pct={hydrated ? pct : 0} />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="m-0 font-medium">Your path</p>
           <p className="m-0 text-sm text-fd-muted-foreground">
             {hydrated ? (
@@ -43,14 +61,28 @@ export function ProgressOverview({ sections }: { sections: SectionSummary[] }) {
             )}
           </p>
         </div>
-        {hydrated && done > 0 && (
-          <button
-            type="button"
-            onClick={resetAll}
-            className="ml-auto shrink-0 text-xs text-fd-muted-foreground underline underline-offset-4 hover:text-fd-foreground"
-          >
-            Reset
-          </button>
+
+        {next && (
+          <div className="flex shrink-0 items-center gap-4">
+            {started && (
+              <button
+                type="button"
+                onClick={resetAll}
+                className="text-xs text-fd-muted-foreground underline underline-offset-4 hover:text-fd-foreground"
+              >
+                Reset
+              </button>
+            )}
+            <Link
+              href={next.url}
+              className="inline-flex items-center gap-2 rounded-lg bg-fd-primary px-4 py-2 text-sm font-semibold text-fd-primary-foreground no-underline transition-opacity hover:opacity-90"
+            >
+              <span className="max-w-56 truncate">
+                {started ? `Continue: ${next.title}` : 'Start at the top'}
+              </span>
+              <ArrowRight className="size-4 shrink-0" />
+            </Link>
+          </div>
         )}
       </div>
 
