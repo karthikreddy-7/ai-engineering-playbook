@@ -244,6 +244,8 @@ They're input tokens on every request — schemas plus a tool-use system prompt 
   consumes observations.
 - [MCP protocol](../06-mcp/mcp-protocol.md) — how external servers expose tools that your runtime
   still presents through this same calling mechanism.
+- [The agent harness](agent-harness.md) — the runtime that dispatches these calls, shapes their
+  results, and decides what a tool is even allowed to do.
 - [Agent reliability](agent-reliability.md) — tool hallucination, retry storms, and injection via
   tool results.
 - [Security](../07-production/security.md) — treating arguments and tool outputs as untrusted data.

@@ -42,6 +42,14 @@ cover, which is the situation you'll usually be in.
 
 **Multi-agent vs single agent** — Go multi-agent only for context isolation: parallel independent explorations or tool sets too big for one prompt. It multiplies token cost and adds coordination failures, so a single agent that fits is always preferable.
 
+**Harness work vs orchestration work** — Failures clustering *inside* a step (wrong tool picked, window blown, unactionable errors) are harness problems and a better graph won't touch them. Failures clustering *between* steps (lost work on crash, hours-long approvals, replayed side effects) are orchestration problems and a better prompt won't touch them.
+
+**Harness investment vs model upgrade** — Fix the harness when the bottleneck is expression: how the model states an edit, reads a result, or navigates a catalogue — cheap, immediate, and measurable. Wait for the model when the bottleneck is long-horizon capability; scaffolding doesn't move that ceiling, and it goes stale on the next release.
+
+**Compaction vs a bigger context window** — Compact. Quality degrades well before the window fills, and irrelevant context actively hurts, so a focused prompt beats a long one containing the same facts. A bigger window buys headroom, not reliability.
+
+**Gate every tool vs gate the irreversible ones** — Gate narrowly. Users approve the overwhelming majority of prompts they're shown, so a gate on everything is a rubber stamp with extra latency; auto-approve reads, hard-gate irreversible external effects, and treat rejection rate as a health metric.
+
 **Prompt engineering vs fine-tuning for format** — Prompting plus schema-constrained output handles almost all formatting needs at zero training cost; fine-tune only when a strict format must hold at massive scale on a small model where saved prompt tokens pay for training.
 
 **Managed vs self-hosted vector DB** — Managed (Pinecone-class) buys you zero ops and elastic scale at a margin and data-egress dependency; self-hosted (Qdrant/Milvus) buys control and lower unit cost at the price of running it. Decide by whether you have — and want to spend — infra engineers.

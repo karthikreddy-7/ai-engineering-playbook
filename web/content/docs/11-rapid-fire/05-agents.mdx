@@ -84,28 +84,111 @@ Two levels: outcome (did it complete the task — pass/fail against a rubric or 
 
 </Deck>
 
+## The harness
+
+<Deck title="The harness">
+<Flashcard id="11-rapid-fire-05-agents-c10" q="What is an agent harness?">
+
+The non-model software that turns a completion API into an agent: it assembles what the model sees, runs the loop, dispatches tool calls against a real environment, manages the context budget, enforces permissions, and owns the stop condition. Agent = model + harness — so you never evaluate a model alone, only a pairing.
+
+</Flashcard>
+
+<Flashcard id="11-rapid-fire-05-agents-c11" q="Name the components a production harness owns.">
+
+Instruction and context assembly; the tool catalogue and its schemas; tool dispatch and result shaping (truncation, pagination, offload); context compaction; the sandbox; permission tiers; session lifecycle (stream, cancel, resume, fork); sub-agent spawning; hooks and MCP wiring; telemetry and token accounting.
+
+</Flashcard>
+
+<Flashcard id="11-rapid-fire-05-agents-c12" q="What ends an agent turn, mechanically?">
+
+The model returning text with no tool-call blocks. Everything else is a harness-enforced stop: turn cap, token or cost budget, wall-clock timeout, or no-progress detection on repeated identical calls. The loop never terminates itself.
+
+</Flashcard>
+
+<Flashcard id="11-rapid-fire-05-agents-c13" q="What separates a 300-line agent from a production harness?">
+
+The loop is genuinely ~300 lines. What's missing is the sandbox, the permission model, the context policy, result shaping, durable sessions, and the eval suite — which is where essentially all the production time goes.
+
+</Flashcard>
+
+<Flashcard id="11-rapid-fire-05-agents-c14" q="Your tool returns 80k tokens. What does the harness do?">
+
+Cap and paginate at the tool boundary, and tell the model what was truncated and how to get more, so truncation is a navigable interface rather than silent data loss. For large artefacts, write to disk or a store and return a reference the model can re-read selectively.
+
+</Flashcard>
+
+<Flashcard id="11-rapid-fire-05-agents-c15" q="When do you compact, and what do you keep?">
+
+On a budget threshold, not at the hard limit — quality degrades before the window fills. Keep decisions, constraints, unresolved problems, and the most recent turns verbatim; discard redundant tool payloads first. Clearing old tool results is cheaper and less lossy than summarising.
+
+</Flashcard>
+
+<Flashcard id="11-rapid-fire-05-agents-c16" q="Why can't permissions live in the system prompt?">
+
+A prompt is a probabilistic request to a probabilistic system; a permission check at the tool dispatch boundary is an invariant. Anthropic measured users approving 93% of permission prompts — so gate narrowly (irreversible external effects) and auto-approve reads, or the gate becomes ceremony.
+
+</Flashcard>
+
+<Flashcard id="11-rapid-fire-05-agents-c17" q="Does the harness matter as much as the model?">
+
+It depends on the bottleneck, and the evidence cuts both ways. Changing only the edit-tool format across 16 fixed models moved pass rate +15 points on average (one model 6.7% → 68.3%) — interface friction is real and cheap to fix. But METR found specialised coding harnesses gave no significant advantage over plain scaffolds on long-horizon autonomy. Harness wins when the bottleneck is expression, not raw capability.
+
+</Flashcard>
+
+<Flashcard id="11-rapid-fire-05-agents-c18" q="Why does harness code have a shelf life?">
+
+Every component encodes an assumption about a current model weakness. Anthropic's context-reset logic for one model generation became "dead weight" on the next because the behaviour it compensated for was gone. Re-run harness ablations on every model upgrade; deleting scaffolding is a normal result.
+
+</Flashcard>
+
+<Flashcard id="11-rapid-fire-05-agents-c19" q="Harness vs orchestration — the one-liner?">
+
+The harness is the runtime for one control loop's relationship with the model and the world (vertical); orchestration composes multiple units of work with durable state between them (horizontal). Harness contains non-determinism turn by turn; orchestration constrains it step by step. Caveat honestly: the terms are used inconsistently across communities.
+
+</Flashcard>
+
+<Flashcard id="11-rapid-fire-05-agents-c20" q="Which layer owns human approval? Checkpointing?">
+
+Both, with different semantics. The harness gates a specific tool call before execution; the orchestrator interrupts between units and durably parks the run for hours. The harness persists a session so a conversation resumes; the orchestrator checkpoints between units so a crash replays from the last completed step.
+
+</Flashcard>
+
+<Flashcard id="11-rapid-fire-05-agents-c21" q="Is spawning a sub-agent orchestration?">
+
+Usually not — it's a harness feature, context management implemented as a tool call. It becomes orchestration when units get durable identity: independently retryable, checkpointed, resumable. The test: can you resume a half-finished fan-out? If not, it's a harness trick.
+
+</Flashcard>
+
+<Flashcard id="11-rapid-fire-05-agents-c22" q="A run resumed correctly after a crash but sent two refund emails. Which layer failed?">
+
+Both, at their seam. Orchestration created the replay risk by resuming; the harness's tool wasn't idempotent. The invariant: anything the orchestrator can replay must be safe to replay — idempotency key or upsert-by-natural-key. This is the most common cross-layer bug because each side assumes the other handled it.
+
+</Flashcard>
+
+</Deck>
+
 ## Frameworks and memory
 
 <Deck title="Frameworks and memory">
-<Flashcard id="11-rapid-fire-05-agents-c10" q="What is LangGraph in one breath?">
+<Flashcard id="11-rapid-fire-05-agents-c23" q="What is LangGraph in one breath?">
 
 An orchestration framework modeling the app as a state graph: nodes are functions (LLM calls, tools), edges — including conditional edges — define control flow, and a shared typed state object flows through. It makes loops, branching, and human-in-the-loop explicit instead of buried in a while-loop.
 
 </Flashcard>
 
-<Flashcard id="11-rapid-fire-05-agents-c11" q="What does LangGraph checkpointing give you?">
+<Flashcard id="11-rapid-fire-05-agents-c24" q="What does LangGraph checkpointing give you?">
 
 The checkpointer persists graph state after every node, keyed by `thread_id`: resume after crashes, pause for human approval and continue later, replay/time-travel for debugging, and multi-turn memory per conversation thread. It's the difference between a demo loop and a durable agent.
 
 </Flashcard>
 
-<Flashcard id="11-rapid-fire-05-agents-c12" q="Short-term vs long-term agent memory?">
+<Flashcard id="11-rapid-fire-05-agents-c25" q="Short-term vs long-term agent memory?">
 
 Short-term: the conversation/state within a thread — managed by trimming, summarization, or compaction as it nears the context limit. Long-term: knowledge persisted across sessions (user preferences, learned facts, episodic notes) in a store — vector DB, files, or a memory API — retrieved into context when relevant.
 
 </Flashcard>
 
-<Flashcard id="11-rapid-fire-05-agents-c13" q="How do you stop a long-running agent from drowning in its own context?">
+<Flashcard id="11-rapid-fire-05-agents-c26" q="How do you stop a long-running agent from drowning in its own context?">
 
 Prune stale tool results, summarize/compact older turns (keep decisions, drop transcripts), and externalize working state to files or a scratchpad the agent re-reads on demand. Context is a budget; spend it on the current step.
 
@@ -116,19 +199,19 @@ Prune stale tool results, summarize/compact older turns (keep decisions, drop tr
 ## Multi-agent
 
 <Deck title="Multi-agent">
-<Flashcard id="11-rapid-fire-05-agents-c14" q="Supervisor vs handoff patterns?">
+<Flashcard id="11-rapid-fire-05-agents-c27" q="Supervisor vs handoff patterns?">
 
 Supervisor: a central agent decomposes the task and routes subtasks to workers, merging results — control returns to the hub. Handoff (swarm-style): peers transfer control and conversation directly to the next specialist. Supervisor suits fan-out/parallel work; handoff suits sequential specialist stages.
 
 </Flashcard>
 
-<Flashcard id="11-rapid-fire-05-agents-c15" q="When is multi-agent actually justified?">
+<Flashcard id="11-rapid-fire-05-agents-c28" q="When is multi-agent actually justified?">
 
 When context isolation pays: subagents doing large independent explorations (research, parallel file reads) whose intermediate noise shouldn't pollute the main thread, or tool sets too large for one prompt. Cost warning: multi-agent burns several times the tokens — don't use it for tasks a single agent handles.
 
 </Flashcard>
 
-<Flashcard id="11-rapid-fire-05-agents-c16" q="What's the biggest multi-agent failure mode?">
+<Flashcard id="11-rapid-fire-05-agents-c29" q="What's the biggest multi-agent failure mode?">
 
 Coordination loss: agents duplicating work, contradicting each other, or losing context at handoffs — because they don't share conversation history by default. Fix with explicit, complete task briefs at delegation, shared artifacts (files), and a single owner for final synthesis.
 
@@ -139,13 +222,13 @@ Coordination loss: agents duplicating work, contradicting each other, or losing 
 ## Judgment
 
 <Deck title="Judgment">
-<Flashcard id="11-rapid-fire-05-agents-c17" q="When should you NOT build an agent?">
+<Flashcard id="11-rapid-fire-05-agents-c30" q="When should you NOT build an agent?">
 
 When you can enumerate the steps — build a workflow (prompt chain, router, parallel fan-out): cheaper, faster, testable, predictable. Reserve agents for open-ended tasks where the path genuinely can't be scripted, the outcome justifies token cost, and errors are catchable. Simplest thing that works, always.
 
 </Flashcard>
 
-<Flashcard id="11-rapid-fire-05-agents-c18" q="What are the standard workflow patterns short of an agent?">
+<Flashcard id="11-rapid-fire-05-agents-c31" q="What are the standard workflow patterns short of an agent?">
 
 Prompt chaining (sequential steps with checks), routing (classify then dispatch to a specialized path), parallelization (fan out, aggregate), orchestrator-workers (dynamic decomposition), evaluator-optimizer (generate → critique → revise loop). Most "agent" products in production are these.
 

@@ -37,8 +37,10 @@ frequently "no — here's the workflow that solves it more cheaply and can actua
 |---|---|
 | [Agent Foundations](agent-foundations.md) | The loop itself, ReAct, and where state actually lives |
 | [Tool Calling](tool-calling.md) | Schemas, parallel calls, and what to do when a tool fails |
+| [The Agent Harness](agent-harness.md) | The runtime around the model — context, dispatch, sandbox, permissions — and how to build one |
 | [Agents vs Workflows](agents-vs-workflows.md) | The maturity question: when *not* to build an agent |
 | [Orchestration & Memory](orchestration.md) | State machines, checkpointing, short- vs long-term memory |
+| [Harness vs Orchestration](harness-vs-orchestration.md) | Which layer owns which concern, and where the words stop meaning anything |
 | [Multi-Agent Systems](multi-agent.md) | Supervisor and handoff patterns, and when the extra agents earn their tokens |
 | [Agent Reliability](agent-reliability.md) | Loops, tool hallucination, compounding error, human-in-the-loop gates |
 

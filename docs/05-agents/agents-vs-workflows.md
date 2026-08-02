@@ -228,6 +228,8 @@ Coding has what most domains lack: dense, cheap, objective feedback (compiler, t
 
 - [Agent foundations](agent-foundations.md) — the loop you only adopt when the flowchart test fails.
 - [Orchestration](orchestration.md) — implementing workflows and agents as graphs with checkpoints.
+- [Harness vs orchestration](harness-vs-orchestration.md) — once you've decided to build an agent,
+  which layer each remaining problem belongs to.
 - [Multi-agent systems](multi-agent.md) — the next escalation after a single agent; same "start
   simple" discipline one level up.
 - [Design: customer support agent](../10-system-design/design-customer-support-agent.md) — a full

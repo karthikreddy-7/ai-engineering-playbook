@@ -246,5 +246,7 @@ Outcome-based evals, not path-based: define tasks with verifiable success criter
   model control flow.
 - [Agent reliability](agent-reliability.md) — loops, compounding error, HITL gates, and the
   arithmetic that makes long trajectories fragile.
+- [The agent harness](agent-harness.md) — the runtime this loop actually runs inside: context
+  assembly, tool dispatch, compaction, sandbox, and the caps referenced throughout this page.
 - [Orchestration](orchestration.md) — how graphs, checkpointing, and memory turn a while-loop into
   something you can pause, resume, and debug.
