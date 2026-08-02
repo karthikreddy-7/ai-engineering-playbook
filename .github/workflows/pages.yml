@@ -59,6 +59,13 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: /ai-engineering-playbook
         run: pnpm build
 
+      - name: Verify the build the way Pages will serve it
+        # Catches the three silent failures: a missing .nojekyll, assets without
+        # the subpath prefix, and old MkDocs URLs that no longer resolve.
+        env:
+          NEXT_PUBLIC_BASE_PATH: /ai-engineering-playbook
+        run: pnpm run check:pages
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

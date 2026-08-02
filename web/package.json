@@ -12,6 +12,7 @@
     "migrate": "node scripts/migrate.mjs && node scripts/nav.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:fidelity": "node scripts/verify-migration.mjs",
+    "check:pages": "node scripts/check-pages-build.mjs",
     "check": "pnpm run check:links && pnpm run check:fidelity && pnpm run types:check && pnpm run lint"
   },
   "dependencies": {
