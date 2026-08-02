@@ -6,17 +6,13 @@ import { getReadingOrder, getSections } from '@/lib/sections';
 import { getStats } from '@/lib/stats';
 import { gitConfig } from '@/lib/shared';
 
-/** The four sections that carry the rest — highlighted on the dependency map. */
-const SPINE = ['01-llm-fundamentals', '02-embeddings-and-search', '04-rag', '05-agents'];
-
 export default function HomePage() {
   const sections = getSections();
   const stats = getStats();
-  const spine = SPINE.map((slug) => sections.find((s) => s.slug === slug)).filter((s) => s != null);
 
   return (
     <main className="w-full">
-      <Hero stats={stats} firstSection={sections[0]?.url ?? '/docs'} spine={spine} />
+      <Hero stats={stats} firstSection={sections[0]?.url ?? '/docs'} />
 
       <div className="mx-auto w-full max-w-5xl px-4">
         <WhyItExists />
@@ -34,11 +30,9 @@ export default function HomePage() {
 function Hero({
   stats,
   firstSection,
-  spine,
 }: {
   stats: ReturnType<typeof getStats>;
   firstSection: string;
-  spine: { title: string; url: string }[];
 }) {
   const figures = [
     { n: stats.sections, label: 'sections' },
@@ -99,28 +93,6 @@ function Hero({
             Source
           </a>
         </div>
-
-        {/* the spine: the four sections everything else hangs off */}
-        {spine.length > 0 && (
-          <div className="mt-12">
-            <p className="text-xs font-medium tracking-wide text-fd-muted-foreground uppercase">
-              If you only have one evening, walk the spine
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-2">
-              {spine.map((section, i) => (
-                <span key={section.url} className="flex items-center gap-1">
-                  {i > 0 && <ArrowRight className="size-3.5 shrink-0 text-fd-muted-foreground" />}
-                  <Link
-                    href={section.url}
-                    className="rounded-lg border bg-fd-card px-3 py-1.5 text-sm font-medium no-underline transition-colors hover:border-fd-primary/50 hover:text-fd-primary"
-                  >
-                    {section.title}
-                  </Link>
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
 
         <dl className="mt-14 grid grid-cols-3 gap-x-4 gap-y-8 border-t pt-10 sm:grid-cols-6">
           {figures.map((f) => (
