@@ -2,11 +2,9 @@
 
 > A repeatable framework: requirements → data → pipeline → serving → evaluation → operations.
 
-AI system design is less about naming components and more about sizing them, budgeting latency per
-stage, stating what it costs, and explaining how you would know the system is working. A shallow
-design names boxes ("we'll use RAG with a vector DB"); a sound design attaches numbers, tradeoffs,
-and a feedback loop. This file is the method the worked designs in this folder follow — internalize
-the skeleton once, then reuse it on every AI system design problem.
+A shallow design names boxes ("RAG with a vector DB"). A sound design sizes them, budgets latency
+and cost per stage, and says how you would know the system is working. Learn this skeleton once;
+reuse it on every problem in this folder.
 
 !!! info "Prerequisites"
 
@@ -14,25 +12,44 @@ the skeleton once, then reuse it on every AI system design problem.
     - [RAG pipeline](../04-rag/rag-pipeline.md) — the end-to-end retrieval + generation shape most designs start from.
     - [Latency](../07-production/latency.md) and [Cost](../07-production/cost.md) — the two budgets every phase must respect.
 
-## The six-phase skeleton
+## The intuition
 
-Run every AI design problem through the same six phases. The time boxes below are a useful pacing
-discipline when you have roughly 45 minutes to work a design end to end; the phases themselves matter
-more than the clock.
+Treat the design like a construction budget, not a furniture catalogue. Naming "vector DB +
+reranker + GPT" is picking fixtures. Engineering asks how many people walk through the door, how
+fast each room must respond, what happens when a supplier is late, and how you detect failure
+before users do. In applied AI: size the load, budget latency and dollars per stage, pick
+mechanisms (not product names), and close with evaluation and operations. Quality is part of the
+architecture — availability and p95 alone do not prove answers are right.
+
+!!! tip "Key insight"
+
+    Architecture diagrams are not the design. The design is the set of *decisions with numbers*
+    that the diagram summarizes. If you cannot name what you gave up at each box, you have
+    vocabulary, not a design.
+
+## Why it exists
+
+Open-ended AI problems stall two ways: name-dropping stacks before any requirement, or saying "it
+depends" forever without committing. Without a skeleton people camp on retriever → LLM and never
+answer how stale the index can be, who may see which chunks, what a wrong answer costs, or how
+regressions get caught. Those decisions separate a demo from a system.
+
+## The core idea
+
+Run every AI design through six phases. Time boxes pace a ~45-minute pass; phases matter more than
+the clock.
 
 | Phase | Time | What you produce |
 |---|---|---|
 | 1. Requirements & scope | 5 min | Functional + non-functional list, explicit out-of-scope |
 | 2. Capacity estimates | 3–4 min | QPS, corpus size, storage, rough monthly cost |
-| 3. High-level architecture | 8–10 min | Boxes-and-arrows: ingestion, index, serving, eval loop |
-| 4. Deep dives | 12–15 min | 2–3 components at mechanism depth (pick the riskiest) |
-| 5. Evaluation | 5 min | Offline metrics, online metrics, the feedback loop |
+| 3. High-level architecture | 8–10 min | Ingestion, index, serving, eval loop |
+| 4. Deep dives | 12–15 min | 2–3 riskiest components at mechanism depth |
+| 5. Evaluation | 5 min | Offline metrics, online metrics, feedback loop |
 | 6. Operations | 5 min | Failure modes, degradation, cost controls, monitoring |
 
-Leave a few minutes at the end to restate the top two tradeoffs you made and what you would do with
-more time. The single most common failure mode is spending almost all of the time in phase 3 and
-never reaching 5 and 6 — evaluation and operations are where applied-AI design quality actually
-shows, because anyone can draw retriever → LLM.
+Leave a few minutes to restate the top two tradeoffs. The usual failure mode is never leaving phase
+3 — eval and ops are where applied-AI design quality shows.
 
 ```mermaid
 flowchart TD
@@ -53,146 +70,59 @@ flowchart TD
   class W store
 ```
 
-### Phase 1: Requirements — ask before you draw
+## How it actually works
 
-Ask 4–6 clarifying questions, each tied to a design consequence. The generic set for LLM systems:
+**Phase 1 — Requirements.** Ask 4–6 clarifying questions, each with a design consequence: **scale**
+(users, QPS, corpus → sharding; whether cost is first-order), **latency** (chat ~1–2s to first
+token, search under 500ms, or batch → model size, rerank depth, streaming), **freshness** (seconds
+vs a day → incremental vs batch indexing), **access control** (per-user data → ACL filtering at
+retrieval is core, not an add-on), **risk** (cost of wrong answers → guardrails, human-in-the-loop, citations),
+and **cost envelope** (budget → model tiering, caching). State what you are **not** building.
+"How many users?" is incomplete; "How many users — because that decides whether we shard" drives a
+decision.
 
-- **Scale**: users, QPS, corpus size. (Decides sharding, index choice, whether cost is a first-order concern.)
-- **Latency target**: interactive chat (~1–2s to first token), search (<500ms), or batch (minutes)? (Decides model size, rerank depth, streaming.)
-- **Freshness**: how stale can the index be — seconds, minutes, a day? (Decides incremental vs batch indexing.)
-- **Access control**: do different users see different data? (If yes, ACL filtering at retrieval is a core component, not an add-on.)
-- **Accuracy/risk tolerance**: what happens when the system is wrong? (Decides guardrails, human-in-the-loop, citation requirements.)
-- **Cost envelope**: is there a budget per query or per month? (Decides model tiering and caching aggressiveness.)
+**Phase 2 — Capacity.** Round aggressively. Four estimates: (1) **Query load** — users × DAU ×
+queries/day → average QPS → ×5–10 peak. Illustrative: 50k × 10% × 5/day → **~0.3 QPS avg**, **~3
+QPS peak** — quality/freshness/permissions usually beat serving throughput. (2) **Index size** —
+1536-dim float32 ≈ **6 KB**/vector; 50M chunks ≈ **~300 GB raw**, often **~75 GB** after int8
+(single-node vs sharded vs quantized). (3) **Token cost** — illustrative mid-2026 mid-tier
+(~$3/M in, ~$15/M out): 4k+300 tokens ≈ **$0.015–0.02/query**. (4) **Indexing** — embedding
+dollars are often small; re-embedding on model change is the real cost. Within 2× with a stated
+assumption is enough.
 
-Then state out loud what you are **not** building ("I'll assume auth infrastructure exists; I won't
-design the ingestion connectors in detail"). Scoping is how you keep the design coherent instead of
-trying to solve the entire company at once.
+**Phase 3 — Architecture.** Draw three planes: **offline/ingestion** (extract → chunk → embed →
+index), **online/serving** (query → retrieve → assemble → generate → post-process), and
+**evaluation/feedback** (log → label/judge → regression suite → redeploy). Narrate left to right,
+then deep-dive the riskiest components. Mechanism depth lives on sibling pages:
+[ingestion and chunking](../04-rag/ingestion-and-chunking.md),
+[retrieval patterns](../04-rag/retrieval-patterns.md),
+[hybrid search](../02-embeddings-and-search/hybrid-search.md),
+[reliability](../07-production/reliability.md),
+[observability](../07-production/observability.md).
 
-!!! tip "Key insight"
+**Phase 4 — Deep dives.** The bar: could you implement it tomorrow? "We'll rerank" is vocabulary;
+"cross-encoder over top 50, ~60–80ms, so we cap at 50" is mechanism. Attach a number and a tradeoff
+to every choice. Dominant risk selects depth — see **The flows**.
 
-    Every clarifying question should name the design consequence. "How many users?" is incomplete;
-    "How many users — because that decides whether cost is first-order and whether we shard the
-    index" is a requirement that can actually drive a decision.
+**Phase 5 — Evaluation.** Three layers, cheapest first. **Offline:** recall@k / MRR on a golden
+set; judge-scored faithfulness and answer relevance on ~100–500 queries — in CI on every
+prompt/model change ([RAG evaluation](../04-rag/rag-evaluation.md),
+[evals and testing](../07-production/evals-and-testing.md)). **Online:** thumbs,
+deflection/resolution, p95 latency, cost/query. **The loop:** mine production failures into the
+golden set — the difference between a score and a process.
 
-### Phase 2: Capacity estimates — the numbers that anchor everything
+**Phase 6 — Operations.** Four LLM-specific modes: **provider outage** (fallback behind an
+abstraction, ideally cross-provider), **cost blowout** (per-user token budgets, $/query alerts),
+**quality regression** (version pin + eval gate), **prompt injection / exfiltration** (treat
+retrieved content as untrusted; restrict tools — [security](../07-production/security.md)).
+Degrade in order: drop rerank → shrink k → smaller model → cached answers. Design for
+non-determinism: validation, grounding, version pins
+([sampling and determinism](../01-llm-fundamentals/sampling-and-determinism.md),
+[hallucination](../01-llm-fundamentals/hallucination.md)).
 
-Do this on the board (or a scratch pad), rounding aggressively. The four estimates that matter for
-LLM systems:
+## The flows
 
-1. **Query load**: users × active fraction × queries/day → average QPS → ×5–10 for peak.
-   Worked arithmetic: 50,000 users × 10% daily active = 5,000 active users. × 5 queries/day =
-   25,000 queries/day. ÷ 86,400 s/day ≈ 0.29 QPS average, so call it **0.3 QPS average** and
-   **~3 QPS peak** (10×). At that load, serving throughput is rarely the hard problem — quality,
-   freshness, and permissions usually are.
-2. **Corpus/index size**: docs × tokens/doc → chunks (÷ ~500 tokens/chunk) → vectors × bytes/vector.
-   A 1536-dim float32 vector is 1536 × 4 bytes = **6,144 bytes ≈ 6 KB**. So 50M chunks × 6 KB =
-   300,000,000 KB = **~300 GB raw**; with int8 quantization (~1 byte/dim + HNSW graph overhead)
-   you land near **~75 GB**.
-3. **Token throughput**: queries × (prompt + completion tokens). A RAG query with 4k prompt tokens
-   and 300 completion tokens at ~$3/M input, ~$15/M output (mid-tier 2026 pricing):
-   input cost = 4,000 / 1,000,000 × $3 = **$0.012**; output = 300 / 1,000,000 × $15 = **$0.0045**;
-   total ≈ **$0.015–0.02/query**.
-4. **Indexing throughput**: corpus churn/day → docs/sec through the embedding pipeline. Embedding at
-   ~$0.02/M tokens means a 25B-token corpus costs 25,000 × $0.02 = **~$500** to embed once with a
-   cheap model — cheap in dollars; re-embedding on every model change is the real cost (pipeline
-   time, not dollars).
-
-State prices as orders of magnitude with a hedge ("roughly, at mid-2026 pricing"). Being within 2×
-with a stated assumption beats refusing to estimate.
-
-### Phase 3: Architecture — always two planes
-
-Every LLM application has an **offline/ingestion plane** (extract → chunk → embed → index) and an
-**online/serving plane** (query → retrieve → assemble context → generate → post-process). Draw both,
-plus the third loop that is easy to forget: the **evaluation/feedback plane** (log traces →
-label/judge → regression suite → redeploy). Narrate data flow left to right, then say which
-components you want to deep-dive and pick the two or three that carry the most risk for *this*
-problem.
-
-Cross-links that almost always matter when you draw the planes:
-
-- Ingestion and chunking: [ingestion and chunking](../04-rag/ingestion-and-chunking.md)
-- Retrieval mechanics: [retrieval patterns](../04-rag/retrieval-patterns.md), [hybrid search](../02-embeddings-and-search/hybrid-search.md)
-- Serving reliability: [reliability](../07-production/reliability.md), [observability](../07-production/observability.md)
-
-### Phase 4: Deep dives — mechanism, not vocabulary
-
-In a deep dive, the bar is: could you implement it tomorrow? "We'll rerank" is vocabulary;
-"cross-encoder over the top 50 candidates, ~60–80ms, which is why we cap candidates at 50" is
-mechanism. Always attach a number (latency, size, cost) and a tradeoff (what you gave up) to every
-choice. When you don't know a number, derive it or bound it aloud.
-
-Good deep-dive targets across the designs in this folder:
-
-| Problem shape | Deep-dive that usually matters |
-|---|---|
-| Enterprise RAG | ACL pre-filter + incremental freshness |
-| Multi-tenant doc QA | Tenant isolation + cache correctness |
-| Code search | AST chunking + incremental Merkle reindex |
-| Support agent | Write-tool gates + escalation |
-| LLM gateway | Token-shaped rate limits + streaming overhead |
-
-### Phase 5: Evaluation — the applied-AI differentiator
-
-Cover three layers, in order of increasing cost:
-
-- **Component metrics, offline**: retrieval recall@k / MRR against a golden set; judge-scored
-  faithfulness and answer relevance on ~100–500 curated queries. Runs in CI on every prompt/model change.
-  See [RAG evaluation](../04-rag/rag-evaluation.md) and [evals and testing](../07-production/evals-and-testing.md).
-- **System metrics, online**: thumbs up/down rate, deflection/resolution rate, latency p95, cost/query.
-- **The loop**: production failures get mined from logs → added to the golden set → the eval suite
-  grows to cover the actual failure distribution. That loop is the difference between
-  "we have evals" and "we have an eval process."
-
-### Phase 6: Operations — LLM-specific failure modes
-
-Generic reliability plus the four LLM-specific ones:
-
-1. **Provider outage/degradation** — fallback model behind an abstraction, ideally cross-provider.
-2. **Cost blowout** — per-user token budgets, alerts on $/query drift.
-3. **Quality regression** — model version pinning + eval gate before upgrades.
-4. **Prompt injection / data exfiltration** — treat retrieved content as untrusted input, restrict tool
-   scopes. See [security](../07-production/security.md).
-
-Name graceful degradation modes: drop reranking, shrink k, fall back to a smaller model, serve
-cached answers — in that order. A design that only has a happy path is incomplete.
-
-## Stating assumptions and tradeoffs aloud
-
-- **Assumption template**: "I'll assume X — say, 5 queries per user per day; if it's 10× that, the
-  design changes at the retrieval layer, and I'll flag where." Assumptions are free; silent
-  assumptions are fatal.
-- **Tradeoff template**: "Two options: A gives lower latency, B gives better recall. Given the
-  stated <500ms target, I'd pick A and recover recall with a better embedding model." Always tie
-  the pick back to a requirement from phase 1 — that's what makes it a decision instead of a
-  preference.
-- **When corrected**, update visibly: "Good point — at that scale the semantic cache hit rate won't
-  pay for its complexity; I'd cut it." Defending a wrong branch costs more than the mistake did.
-
-!!! warning "Common misconception"
-
-    Architecture diagrams are not the design. The design is the set of *decisions with numbers*
-    that the diagram summarizes. If you cannot name what you gave up at each box, you have
-    vocabulary, not a design.
-
-## Failure patterns that sink designs
-
-1. **Jumping to architecture** — drawing the RAG diagram immediately with no requirements. You
-   then optimize the wrong system.
-2. **No numbers** — every component named, nothing sized. Reads as blog-post knowledge rather than
-   engineering judgment.
-3. **Ignoring eval and ops** — the answer ends at "then the LLM generates the answer." In applied AI
-   that's the halfway point.
-4. **Framework name-dropping** — "we'll use LangChain and Pinecone" as a substitute for describing
-   what the code does. Name mechanisms; mention tools only as implementations of them.
-5. **Uniform depth** — shallow coverage of everything. Better: explicit shallow passes plus 2–3
-   deliberate deep dives on the riskiest components.
-6. **Treating the LLM as deterministic** — no retry/validation story for malformed output, no
-   hallucination mitigation, no version pinning. Non-determinism is a first-class constraint; design
-   for it up front. See [sampling and determinism](../01-llm-fundamentals/sampling-and-determinism.md)
-   and [hallucination](../01-llm-fundamentals/hallucination.md).
-
-## How the worked designs use this skeleton
+The skeleton is fixed; phase-4 depth follows dominant risk:
 
 | Worked design | Dominant risk | Phase-4 deep dives |
 |---|---|---|
@@ -202,66 +132,70 @@ cached answers — in that order. A design that only has a happy path is incompl
 | [Customer support agent](design-customer-support-agent.md) | Write-access safety, escalation honesty | Write gates, tool design, resolution metrics |
 | [LLM gateway](design-llm-gateway.md) | Governance, cost attribution, thin hot path | Token rate limits, streaming, buy-vs-build |
 
+What breaks the flow is uniform shallow coverage, or a full diagram with no numbers. Prefer a
+shallow pass everywhere, then two deep dives on the riskiest axes.
+
+## A worked example
+
+On [the governed enterprise platform](../index.md#the-running-example), [enterprise
+RAG](design-enterprise-rag.md) at 50k employees, ~10% DAU, ~5 queries/user/day lands at **~0.3 QPS
+average** and **~3 QPS peak** (phase 2 arithmetic). Corpus at 10M docs is tens of millions of
+chunks and hundreds of GB float32 before quantization. Conclusion to say out loud: **not a
+serving-throughput problem** — spend complexity on ACLs, hybrid retrieval, freshness, and the eval
+loop.
+
+**Break it.** Skip phase 2 for "Pinecone + LangChain + GPT" and you over-build serving while
+under-designing permission filters. Or chase low recall@10 by shopping embedding models before
+segmenting failures: identifiers need BM25, mid-table splits need chunking, vocabulary mismatch
+needs rewrite. Global metric moves without segmentation often help one slice and hurt another.
+
+## Production concerns
+
+Patterns that sink designs under review and under traffic:
+
+1. **Jumping to architecture** — diagram first; wrong system optimized.
+2. **No numbers** — components named, nothing sized.
+3. **Ignoring eval and ops** — ends at "the LLM generates." Halfway point in applied AI.
+4. **Framework name-dropping** — tools instead of mechanisms.
+5. **Uniform depth** — shallow everywhere; pick two risky deep dives instead.
+6. **LLM as deterministic** — no validation, grounding, or version pin.
+
+**Assumption template:** "I'll assume 5 queries/user/day; if 10×, the design changes at retrieval."
+Silent assumptions are fatal. **Tradeoff template:** "A is lower latency, B is better recall. Given
+a sub-500ms target, pick A and recover recall with a better embedding." Tie every pick to a phase-1
+requirement. When corrected, update visibly — defending a wrong branch costs more than the mistake.
+
 ## Test yourself
 
 ??? question "You have 45 minutes for an enterprise RAG design. After 20 minutes you only have a box diagram. What went wrong, and how do you recover?"
 
-    You jumped to phase 3 and skipped sized requirements. Recovery: stop drawing. Write five
-    requirements with numbers (users, QPS, freshness, latency, ACL yes/no). Run phase-2 arithmetic
-    for query load and corpus size even if rough. Then pick **two** deep dives — usually ACLs and
-    retrieval quality — and leave ten minutes for eval + ops. A smaller design with numbers and a
-    degradation story beats a complete diagram with none.
+    You jumped to phase 3 and skipped sized requirements. Stop drawing. Write five requirements
+    with numbers (users, QPS, freshness, latency, ACL yes/no). Run rough phase-2 arithmetic. Pick
+    **two** deep dives — usually ACLs and retrieval quality — and leave ten minutes for eval + ops.
+    Numbers plus a degradation story beat a complete diagram with neither.
 
 ??? question "Walk the capacity arithmetic for 20k users, 20% DAU, 8 queries/user/day. What is average and peak QPS?"
 
-    Active users = 20,000 × 0.20 = 4,000. Daily queries = 4,000 × 8 = 32,000. Average QPS =
-    32,000 / 86,400 ≈ 0.37 QPS. Peak at 10× ≈ 3.7 QPS (call it ~4 QPS). Conclusion: this is still
-    not a serving-throughput problem; spend complexity on quality, freshness, and permissions unless
-    corpus size forces sharding.
+    Active = 4,000; daily queries = 32,000; average QPS ≈ 0.37; peak at 10× ≈ **~4 QPS**. Still not
+    a serving-throughput problem unless corpus size forces sharding.
 
-??? question "Why is the evaluation/feedback plane a first-class plane rather than a post-launch add-on?"
+??? question "Why is the evaluation/feedback plane first-class rather than a post-launch add-on?"
 
-    Offline component metrics catch regressions before deploy; online system metrics catch what the
-    golden set missed; the loop (mine failures → grow the suite) is how the eval set tracks the real
-    failure distribution. Without that loop you have a score, not a process — and model/prompt
-    changes will silently reintroduce fixed bugs. Design the plane when you design ingestion and
-    serving, or it never gets built.
-
-??? question "Name the four LLM-specific operational failure modes and one concrete control for each."
-
-    (1) Provider outage → fallback model behind an abstraction, ideally cross-provider.
-    (2) Cost blowout → per-user/team token budgets and alerts on $/query drift.
-    (3) Quality regression → version pinning + eval gate before upgrades.
-    (4) Prompt injection / data exfiltration → treat retrieved content as untrusted, restrict tool
-    scopes, never let generation trigger irreversible actions without a code-level gate.
-
-??? question "When is 'we'll use a better embedding model' the wrong next step after low recall@10?"
-
-    When you have not segmented failures by query type. Identifier-heavy queries need a keyword/BM25
-    path; mid-table chunk splits need chunking fixes; vocabulary mismatch needs query rewrite or
-    contextual headers. Embedding-model shopping is later — after you know which failure class
-    dominates. Global metric changes without segmentation often make one slice better and another worse.
+    Offline metrics catch regressions before deploy; online metrics catch what the golden set
+    missed; the loop (mine failures → grow the suite) tracks real failures. Without it you have a
+    score, not a process — design it with ingestion and serving, or it never gets built.
 
 ## Go deeper
 
-- [Building A Generative AI Platform — Chip Huyen](https://huyenchip.com/2024/07/25/genai-platform.html) —
-  the canonical component-by-component architecture of an LLM application platform; the mental model behind phase 3.
-- [Patterns for Building LLM-based Systems & Products — Eugene Yan](https://eugeneyan.com/writing/llm-patterns/) —
-  evals, RAG, caching, guardrails, feedback: the shared vocabulary these designs are built from.
-- [Your AI Product Needs Evals — Hamel Husain](https://hamel.dev/blog/posts/evals/) — the three-level
-  eval framework that phase 5 leans on.
-- [Design ChatGPT - System Design Mock Interview (with eBay EM) — Exponent](https://www.youtube.com/watch?v=I9-PUPYZyiw) —
-  watch how a real candidate paces requirements → architecture → deep dives on an AI question.
-- [A Survey of Techniques for Maximizing LLM Performance — OpenAI](https://www.youtube.com/watch?v=ahnGLM-RC1Y) —
-  the prompt-engineering vs RAG vs fine-tuning decision framework, straight from the provider.
+- [Building A Generative AI Platform — Chip Huyen](https://huyenchip.com/2024/07/25/genai-platform.html) — three planes for phase 3.
+- [Patterns for Building LLM-based Systems & Products — Eugene Yan](https://eugeneyan.com/writing/llm-patterns/) — evals, RAG, caching, guardrails.
+- [Your AI Product Needs Evals — Hamel Husain](https://hamel.dev/blog/posts/evals/) — three-level eval framework for phase 5.
+- [Design ChatGPT - System Design Mock Interview — Exponent](https://www.youtube.com/watch?v=I9-PUPYZyiw) — pacing requirements → architecture → deep dives.
+- [A Survey of Techniques for Maximizing LLM Performance — OpenAI](https://www.youtube.com/watch?v=ahnGLM-RC1Y) — prompt engineering vs RAG vs fine-tuning.
 
 ## Where this connects
 
-- [Design: Enterprise RAG](design-enterprise-rag.md) — apply the full six phases to the canonical
-  quality-and-permissions problem at modest QPS.
-- [Design: LLM Gateway](design-llm-gateway.md) — the platform layer that makes cost attribution,
-  routing, and kill switches real for every other design.
-- [Production RAG](../04-rag/production-rag.md) — freshness, ACLs, cost, and degradation in the
-  retrieval path specifically.
-- [Evals and testing](../07-production/evals-and-testing.md) — how to operationalize phase 5 as a
-  regression suite rather than a one-off score.
+- [Design: Enterprise RAG](design-enterprise-rag.md) — full six phases on quality and permissions at modest QPS.
+- [Design: LLM Gateway](design-llm-gateway.md) — cost attribution, routing, and kill switches for every other design.
+- [Production RAG](../04-rag/production-rag.md) — freshness, ACLs, cost, and degradation on the retrieval path.
+- [Evals and testing](../07-production/evals-and-testing.md) — phase 5 as a regression suite, not a one-off score.

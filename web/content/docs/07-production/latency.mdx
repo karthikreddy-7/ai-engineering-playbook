@@ -14,50 +14,41 @@ description: "TTFT vs total time, streaming UX, parallel retrieval, semantic cac
 
 ## The intuition
 
-Waiting for an LLM feels like waiting for a courier who first has to *read* your entire letter before they write a single word of the reply. That reading phase is **prefill**: the model must process every input token before it can emit anything. The writing phase is **decode**: one word (token) at a time, at a steady pace, until the answer is finished.
+Waiting for an LLM feels like waiting for a courier who must *read* your entire letter before writing a single word of the reply. That reading phase is **prefill**: the model processes every input token before it can emit anything. The writing phase is **decode**: one token at a time until the answer finishes.
 
-If the courier starts speaking as soon as the first sentence is ready, you feel the conversation is underway even though the full reply is still minutes away. That is streaming. If they wait until the whole letter is done, you stare at a blank screen for six seconds and abandon the product.
-
-Two numbers therefore matter, not one: **time to first token (TTFT)** — when the courier starts talking — and **total generation time** — when they finish. Optimizing the wrong number is the classic self-inflicted latency bug.
+If the courier starts speaking as soon as the first sentence is ready, the conversation feels underway even while the full reply continues. That is streaming. If they wait until the whole letter is done, you stare at a blank screen and leave. Two numbers therefore matter, not one: **time to first token (TTFT)** — when speech starts — and **total generation time** — when it ends.
 
 <Callout type="idea" title="Key insight">
 
-For a streaming chat product, perceived latency ≈ TTFT. Total time still matters for cost and for machine-consumed pipelines, but users who read as tokens arrive judge the system by when the first useful token appears — not by when the last one does.
+For a streaming chat product, perceived latency ≈ TTFT. Total time still matters for cost and for machine-consumed pipelines, but users who read as tokens arrive judge the system by when the first useful token appears.
 
 </Callout>
 
 ## Why it exists
 
-LLM products fail the user's patience budget in ways classical APIs do not. The hard constraints:
+LLM products break the user's patience budget in ways classical APIs do not. Decode is serial: one token per forward pass, so a 500-token answer at 100 tok/s is five seconds of wall clock no matter how fast the rest of the stack is. Prefill grows with everything you stuff in the prompt. A RAG or agent request is a *pipeline*, not a single call, and sequential awaits add up before the model even starts. Users abandon blank UIs; progressive tokens feel alive even when total time is long.
 
-1. **Generation is serial by nature.** Decode emits one token per forward pass. A 500-token answer at 100 tok/s is five seconds of wall clock no matter how fast the rest of your stack is.
-2. **Prefill grows with everything you stuff in the prompt.** System instructions, tool schemas, retrieved chunks, and chat history all lengthen TTFT. A 100k-token context is not free real estate.
-3. **A RAG or agent request is a pipeline, not a single call.** Embed → retrieve → optional rerank → generate. Sequential awaits on independent stages add up before the model even starts.
-4. **Users abandon blank UIs.** Hundreds of milliseconds of silence after a click feels broken; progressive tokens feel alive even when total time is long.
-
-The alternatives lose in practice. **Ignoring latency** until launch produces a product people try once. **Optimizing only total time** with no streaming still feels slow. **Throwing a faster frontier model at everything** costs 5–25× more than routing easy work to a small model. **Serializing every retrieval and tool call** is the most common self-inflicted multi-second tax.
-
-Latency engineering exists so you measure the ledger, optimize the dominant stage, and make waiting feel shorter — not so you micro-tune the vector index while decode still owns 80% of the request.
+The alternatives lose. Ignoring latency until launch produces a product people try once. Optimizing only total time with no streaming still feels slow. Throwing a frontier model at everything costs many times more than routing easy work to a small model. Serializing every retrieval and tool call is the multi-second tax teams invent for themselves. Latency engineering exists so you measure the ledger, fix the dominant stage, and make waiting feel shorter.
 
 ## The core idea
 
-LLM latency has two distinct numbers, and conflating them is the classic junior mistake. **Time to first token (TTFT)** is how long until the model starts responding — it covers network, queueing, and *prefill* (processing the entire input prompt). **Total generation time** adds *decode*: producing output tokens one at a time, typically 50–200 tokens/second on hosted APIs. A 500-token answer at 100 tok/s takes 5 seconds of decode no matter how fast prefill was — so output length, not input length, usually dominates total time.
+LLM serving has three operational metrics. **TTFT** is time from request until the first output token — network, queueing, and prefill. **Time per output token (TPOT)** (also called **inter-token latency, ITL**) is the gap between successive tokens during decode; inverse TPOT is the tokens-per-second the user feels after speech starts. **Total latency** is roughly `TTFT + TPOT × output_tokens`. Conflating TTFT with total time is the junior mistake: a 500-token answer at ~100 tok/s still costs about five seconds of decode even if prefill was instant. For end-to-end wall clock, **output length usually dominates**; input length mainly moves TTFT.
 
-Streaming changes *perceived* latency without changing actual latency: if TTFT is 800ms and users read as tokens arrive, the app feels sub-second even though full completion takes 6 seconds. That's why chat UIs stream by default, and why the latency SLO for a streaming product should be on TTFT (and time-to-first-*useful*-token), not on total time.
+Streaming does not change actual total latency — only *perceived* latency. The SLO for a streaming product should be on TTFT (and time-to-first-*useful*-token). For machine-consumed JSON into a pipeline, only total time matters.
 
-For a RAG or agent request, the LLM call is only one line in a **latency ledger**: embed the query, retrieve, optionally rerank, then prefill and decode. Each stage is a lever. The big four optimizations: **parallelize** everything without a data dependency (multi-index retrieval, independent tool calls), **cache** (prompt caching for repeated prefixes, semantic caching for repeated questions), **route** easy queries to a smaller, faster model, and **generate fewer tokens** (concise-output instructions, lower `max_tokens`, structured output instead of prose).
+For a RAG or agent request the LLM call is only one line in a **latency ledger**. The big four levers: **parallelize** independent I/O, **cache** (prompt caching for repeated prefixes, semantic caching for repeated questions), **route** easy queries to a smaller model, and **generate fewer tokens**. Cutting half the output tokens often cuts roughly half the generation latency.
 
 ## How it actually works
 
-Prefill and decode have different physics. Prefill processes all input tokens in parallel and is compute-bound — TTFT grows roughly linearly with prompt length (another reason 100k-token contexts hurt). Decode generates autoregressively, one forward pass per token, and is memory-bandwidth-bound: the bottleneck is loading model weights and KV cache from GPU memory each step. This is why serving stacks like vLLM (PagedAttention, continuous batching) target decode throughput, and why output tokens cost more than input tokens on every provider.
+Prefill and decode have different physics. Prefill processes input tokens in parallel and is **compute-bound** — TTFT grows with prompt length. Decode is autoregressive, one forward pass per token, and is **memory-bandwidth-bound**: each step reloads model weights and the **KV cache** from GPU memory. Hosted APIs typically deliver tens to a couple of hundred tokens per second — measure your own. Serving stacks like vLLM (PagedAttention, continuous batching) target decode throughput; providers price output higher than input for the same reason.
 
 <Mermaid chart={`flowchart TD
     Q["user query"] --> EMB["embed query"]
     EMB --> RET["retrieve<br/>dense + keyword in parallel"]
     RET --> RR["optional rerank"]
-    RR --> PRE["LLM prefill<br/>TTFT starts here"]
+    RR --> PRE["LLM prefill<br/>TTFT ends at first token"]
     PRE --> FIRST["first token<br/>stream begins"]
-    FIRST --> DEC["decode<br/>50–200 tok/s"]
+    FIRST --> DEC["decode<br/>TPOT per token"]
     DEC --> DONE["full completion"]
     CACHE["prompt / semantic<br/>cache hit"] -.->|"skip or shrink<br/>prefill / LLM"| FIRST
     SLOW["sequential awaits<br/>or huge prompt"] -.->|"TTFT and total<br/>both balloon"| PRE
@@ -71,169 +62,123 @@ Prefill and decode have different physics. Prefill processes all input tokens in
     class CACHE store
     class SLOW,DONE danger`} />
 
-**The latency ledger of a typical RAG request:**
+**A typical RAG ledger** (illustrative ranges — build yours from traces):
 
 | Stage | Typical latency | Optimization |
 |---|---|---|
-| Query embedding | 20–100 ms | Cache embeddings of repeated queries |
-| Vector search | 10–50 ms | ANN index tuning; usually not the bottleneck |
-| Reranking (cross-encoder) | 100–500 ms | Rerank fewer candidates; smaller reranker |
-| LLM prefill (→ TTFT) | 200 ms–2 s | Prompt caching; shorter context; smaller model |
-| LLM decode | 2–15 s | Fewer output tokens; faster model; streaming |
+| Query embedding | 20–100 ms | Cache repeated query embeddings |
+| Vector search | 10–50 ms | ANN tuning; rarely the bottleneck |
+| Reranking (cross-encoder) | 100–500 ms | Fewer candidates; smaller reranker |
+| LLM prefill (→ TTFT) | 200 ms–2 s | Prompt cache; shorter context; smaller model |
+| LLM decode | 2–15 s | Fewer output tokens; faster model; stream |
 
-Decode is usually 60–90% of the total — measure your own ledger before optimizing; teams routinely tune the vector DB while decode dominates. See [the RAG pipeline](/docs/04-rag/rag-pipeline) for how those stages compose end to end, and [cost](/docs/07-production/cost) for why the same levers often cut spend.
+Decode is often 60–90% of wall clock. See [the RAG pipeline](/docs/04-rag/rag-pipeline) for stage composition and [cost](/docs/07-production/cost) for spend coupling.
 
 <Callout type="idea" title="Key insight">
 
-Measure before you optimize. Instrument per-stage spans, build the ledger, and spend engineering time on the stage that owns the majority of wall clock. Guessing the bottleneck is how weeks disappear into ANN tuning that buys 20 ms on an 8-second request.
+Measure before you optimize: instrument per-stage spans, build the ledger, spend time on the stage that owns most of wall clock.
 
 </Callout>
 
-**Parallel retrieval.** Fan out concurrently: dense + keyword search in hybrid retrieval, multiple collections, query expansion variants — then merge. Same for agents: independent tool calls should execute concurrently (most SDKs support parallel tool use). Sequential awaits in a pipeline are the most common self-inflicted latency bug. Mechanics of hybrid retrieval: [hybrid search](/docs/02-embeddings-and-search/hybrid-search); tool concurrency: [tool calling](/docs/05-agents/tool-calling).
+**Parallel retrieval.** Fan out concurrent work: dense + keyword, multiple collections, query-expansion variants — then merge. Agents should do the same for independent tool calls; sequential `await` in a loop is the common self-inflicted tax. Mechanics: [hybrid search](/docs/02-embeddings-and-search/hybrid-search), [tool calling](/docs/05-agents/tool-calling).
 
-**Prompt caching** (provider-side) reuses the computed KV cache for a repeated prompt *prefix* — system prompt, tool definitions, large documents. It cuts both TTFT and input cost: Anthropic cache reads bill at 0.1x input price; OpenAI caches automatically for prompts ≥1024 tokens. Requires prefix stability — put static content first, variable content last. Full economics: [cost](/docs/07-production/cost).
+**Prompt caching** (provider-side) reuses the computed KV cache for a repeated prompt *prefix*. Prefill shrinks, so TTFT drops and cached input bills cheaper (Anthropic cache reads about 0.1× base input; OpenAI caches stable prefixes automatically above a minimum length). Static content first, variable content last — a timestamp at the top of the system prompt kills every hit. See [cost](/docs/07-production/cost) and [LLM APIs](/docs/01-llm-fundamentals/llm-apis).
 
-**Semantic caching** (application-side) is different: it caches final *responses*, keyed by query embedding. On a new query, embed it, search cached entries, and if similarity clears a threshold, return the stored answer with zero LLM calls — milliseconds instead of seconds. The threshold is the whole game: ~0.92–0.95 works for FAQ-style traffic; too permissive and "cancel my order" matches "track my order" — a wrong answer served confidently. Invalidation risks: underlying data changes (stale answers need TTLs tied to source freshness), and personalized or time-sensitive queries must bypass the cache entirely (scope cache keys by user/tenant where answers differ).
+**Semantic caching** (application-side) stores final *responses*, keyed by query embedding. On a hit above a similarity threshold you return the stored answer with zero LLM calls. The threshold is a precision/recall knob: too loose and "cancel my order" matches "track my order." Start conservative (often ~0.92–0.95 cosine for FAQ traffic), sample-audit near-threshold hits, bypass personalized or time-sensitive queries, scope keys by tenant, and tie TTLs to source freshness.
 
-**Model routing.** A small model (Haiku-class) answers easy queries at ~5x lower cost and noticeably lower TTFT and higher tok/s; a cheap classifier (or the small model itself with an escalation instruction) routes hard queries to the large model. Cascade variant: try small first, escalate on low confidence or failed validation — trades a second call on hard queries for savings on easy ones. Landscape context: [choosing models](/docs/08-model-landscape/choosing-models).
-
-**Speculative decoding** (mention-level): a small draft model proposes several tokens; the large model verifies them in one parallel pass, accepting matches. Output is identical to the large model alone, but decode gets 2–3x faster. It's how providers ship "fast modes" — as an API consumer you select it, not build it.
+**Model routing.** A small model answers easy queries at lower cost and usually lower TTFT; escalate hard work via a classifier or a cascade. See [choosing models](/docs/08-model-landscape/choosing-models). **Speculative decoding** (consumer-level): a draft model proposes tokens; the large model verifies them in one parallel pass — providers ship this as "fast modes."
 
 <Callout type="warn" title="Common misconception">
 
-"We optimized retrieval from 80 ms to 40 ms" is not a latency win if decode is still 6 seconds. Streaming, shorter outputs, prompt caching, and model routing move the number users feel. ANN micro-tuning rarely does.
+"We optimized retrieval from 80 ms to 40 ms" is not a latency win if decode is still 6 seconds. Streaming, shorter outputs, prompt caching, and routing move the number users feel.
 
 </Callout>
 
 ## The flows
 
-| Flow | Sequence | When it applies | What breaks it |
-|---|---|---|---|
-| **Streaming chat path** | Request → prefill → stream tokens → client renders progressively | Interactive chat UIs | Buffering proxies that wait for the full body; measuring only total time as the SLO |
-| **Full RAG ledger** | Embed → parallel retrieve → optional rerank → prefill → decode | Grounded Q&A over documents | Sequential hybrid search; oversized rerank sets; stuffing too many chunks into the prompt |
-| **Prompt-cache hit** | Stable prefix already in provider KV cache → cheap prefill → decode | Repeated system/tools/docs across requests | Dynamic content at the top of the prompt; prefix reordering on deploy |
-| **Semantic-cache hit** | Embed query → similarity search over cached answers → return if above threshold | FAQ-like, high-repeat traffic | Threshold too loose (wrong answer); personalized/time-sensitive queries without bypass; stale TTLs |
-| **Model routing / cascade** | Classify or try small model → escalate only if needed → large model | Mixed easy/hard traffic | Router that sends everything to frontier; cascade without a latency budget for the second hop |
-| **Parallel tool / multi-index** | Fan out independent I/O → merge → continue | Hybrid retrieval; multi-tool agents | `await` in a loop over independent calls |
+| Flow | Sequence | What breaks it |
+|---|---|---|
+| **Streaming chat** | Prefill → stream tokens → client renders | Buffering proxies; SLO only on total time |
+| **Full RAG ledger** | Embed → parallel retrieve → rerank → prefill → decode | Sequential hybrid search; oversized rerank; too many chunks |
+| **Prompt-cache hit** | Stable prefix in provider KV → cheap prefill → decode | Dynamic content at prompt top; prefix reordering on deploy |
+| **Semantic-cache hit** | Embed → similarity search → return if above threshold | Threshold too loose; no bypass for personalized queries; stale TTLs |
+| **Model routing / cascade** | Classify or try small → escalate if needed | Everything routed to frontier; no budget for second hop |
+| **Parallel multi-index / tools** | Fan out independent I/O → merge | `await` in a loop over independent calls |
 
 ## A worked example
 
-Trace one request through [the governed enterprise platform](/docs#the-running-example). An employee asks:
+Trace one request through [the governed enterprise platform](/docs#the-running-example). An employee asks: *"What is the approval threshold for international travel under the current expense policy?"*
 
-> *"What is the approval threshold for international travel under the current expense policy?"*
+**Naive serial path** (illustrative): embed 40 ms → dense 35 ms → BM25 30 ms (sequential) → rerank top-50 200 ms → prefill ~8k tokens 900 ms TTFT → decode ~400 tokens at ~100 tok/s 4 000 ms. **Total ~5.2 s**, first token ~1.2 s, blank UI until complete.
 
-**Without optimizations (naive serial path):**
-
-| Stage | What happens | Latency |
-|---|---|---|
-| Embed query | One encoder call | 40 ms |
-| Dense search | Sequential | 35 ms |
-| BM25 search | After dense finishes | 30 ms |
-| Rerank top-50 | Cross-encoder | 200 ms |
-| Prefill | ~8k tokens: system + tools + 8 chunks + question | 900 ms TTFT |
-| Decode | ~400-token answer at ~100 tok/s | 4 000 ms |
-| **Total** | User sees blank UI until full answer | **~5.2 s**, first token at ~1.2 s |
-
-**With the latency levers applied:**
-
-| Stage | Change | Latency |
-|---|---|---|
-| Embed | Unchanged | 40 ms |
-| Dense + BM25 | Concurrent fan-out | max(35, 30) = 35 ms |
-| Rerank | Top-20 only, then keep 5 | 90 ms |
-| Prefill | Prompt cache hit on system + tools + policy block; only query + small dynamic tail is cold | TTFT ≈ 350 ms |
-| Decode | Concise instruction + `max_tokens` 200; ~180 tokens at 120 tok/s on a mid-tier model for this FAQ-shaped query | ~1 500 ms |
-| Stream | Tokens paint as they arrive | Perceived start ≈ 350–500 ms |
-| **Total** | Full answer | **~2.0 s**, feels sub-second once streaming |
-
-If the same question was asked earlier in the session and semantic cache similarity is 0.96 against a stored answer (threshold 0.93), the path becomes: embed (~40 ms) → cache hit → return in under 100 ms with zero generation.
+**With levers:** concurrent dense+BM25 (35 ms) → rerank top-20 keep 5 (90 ms) → prompt-cache hit (TTFT ≈ 350 ms) → concise instruction + `max_tokens` 200, ~180 tokens (~1 500 ms) → stream. **Total ~2.0 s**, perceived start ≈ 350–500 ms. A semantic-cache hit at 0.96 (threshold 0.93) collapses to embed + return under 100 ms.
 
 <Callout type="warn" title="What each omitted stage looks like in production">
 
-- **No streaming** → correct answer in 2 s still feels like a hung UI; abandonment spikes even when p50 is "fine."
-- **No parallel retrieval** → hybrid search serializes; you add tens of milliseconds for free on every request, and agents with three tools wait for the sum instead of the max.
-- **No prompt caching** → every request re-prefills the same 6k-token policy prefix; TTFT stays near a second and input cost multiplies (see [cost](/docs/07-production/cost)).
-- **Semantic cache threshold too loose** → "cancel my order" hits "track my order"; users get a confidently wrong answer in 50 ms — a correctness incident, not a latency win.
-- **No `max_tokens` / concise instruction** → verbose 600-token answers; decode alone is 6 s and the SLO is impossible.
-- **Buffering gateway** → SSE never reaches the browser; you paid for streaming infrastructure and still show a blank page until complete.
+- **No streaming** → a correct 2 s answer still feels hung; abandonment spikes even when p50 total looks fine.
+- **No parallel retrieval** → hybrid search serializes; three tools wait for the sum instead of the max.
+- **No prompt caching** → every request re-prefills the same multi-k-token policy prefix ([cost](/docs/07-production/cost)).
+- **Semantic threshold too loose** → "cancel" hits "track"; wrong answer in 50 ms is a correctness incident.
+- **No `max_tokens` / buffering gateway** → verbose decode, or SSE that never reaches the browser.
 
 </Callout>
+
+## Production concerns
+
+**Tail latency, not averages.** Report p95/p99 for TTFT and total time — LLM APIs have fat tails from queueing, long generations, and provider load. Cap the tail with per-stage timeouts and a hard `max_tokens` ceiling. Streaming needs TTFT and inter-token idle timeouts. Pair with [reliability](/docs/07-production/reliability).
+
+**Streaming infrastructure is a path property.** SSE must flow through every hop. A buffering proxy, CDN, or serverless gateway that waits for the full body silently destroys the TTFT win. Structured JSON cannot paint token-by-token like prose — stream field-by-field with partial parsing, or show progress states. See [structured output](/docs/01-llm-fundamentals/structured-output) and [LLM APIs](/docs/01-llm-fundamentals/llm-apis).
+
+**Semantic cache failure mode is correctness.** A false-positive hit returns the wrong answer with full confidence. Log hits with similarity scores, sample-audit near the threshold, and start conservative. Similarity matching fails on close-but-distinct intents ("credit card" vs "debit card"). Join hits to traces in [observability](/docs/07-production/observability). Track TTFT and tok/s per model and fall back when a provider degrades ([reliability](/docs/07-production/reliability)). Most latency levers also cut spend; hedged requests buy tail latency with money ([cost](/docs/07-production/cost)).
 
 ## Common drill-downs
 
 **Your RAG endpoint takes 8 seconds. Walk me through diagnosing it.**
-Instrument per-stage spans, get the ledger. Typical finding: decode dominates (long answers) → cap/condense output, stream, smaller model. If TTFT dominates: huge prompt → prompt caching, trim retrieved context, fewer chunks. If retrieval dominates: sequential calls that should be parallel, or an oversized rerank set.
-
-**What's the difference between TTFT and total latency, and which do you optimize for a chatbot?**
-TTFT = prefill + queueing until first token; total adds decode at ~50–200 tok/s. For a streaming chat UI, optimize TTFT — users read along, so perceived latency ≈ TTFT. For machine-consumed output (JSON into a pipeline), only total time matters.
+Instrument per-stage spans and build the ledger. If decode dominates: cap or condense output, stream, consider a faster model. If TTFT dominates: prompt-cache the static prefix, trim retrieved context. If retrieval dominates: sequential calls that should be parallel, or an oversized rerank set.
 
 **How does semantic caching differ from prompt caching?**
-Prompt caching is provider-side KV-cache reuse of an identical prompt *prefix* — the model still generates fresh output; saves prefill time and input cost. Semantic caching is app-side reuse of a full *response* for a semantically similar query — skips the LLM entirely; risks wrong-answer hits and staleness, so it needs threshold tuning, TTLs, and bypass rules.
+Prompt caching is provider-side KV reuse of an identical prompt *prefix* — the model still generates; you save prefill time and input cost. Semantic caching is app-side reuse of a full *response* for a similar query — it skips the LLM entirely; wrong-answer hits need threshold, TTL, and bypass rules.
 
-**When does a semantic cache hurt you?**
-Personalized answers (same question, different user, different truth), time-sensitive data, low-traffic long-tail queries (hit rate too low to justify complexity), and thresholds tuned too loose — a wrong cached answer is worse than a slow correct one.
-
-**How would you cut latency without changing models?**
-Parallelize independent I/O; prompt-cache static prefix; trim retrieved context to what's needed; instruct concise output and cap `max_tokens`; stream; semantic-cache the head of the query distribution; move non-blocking work (logging, judge scoring, summarization) off the request path.
-
-**What is speculative decoding, one level deep?**
-Draft model emits k cheap tokens; target model validates all k in one parallel forward pass, accepting the longest matching prefix. Acceptance rate determines speedup (2–3x typical); output distribution is provably unchanged. Consumers get it via provider fast modes rather than implementing it.
-
-**Why are output tokens slower (and pricier) than input tokens?**
-Input is processed in one parallel, compute-bound prefill pass. Output is sequential — one memory-bandwidth-bound forward pass per token. Serial generation consumes far more accelerator time per token, which pricing reflects (output commonly ~5x input).
-
-## Production concerns
-
-- **Tail latency.** Report p95/p99, not averages — LLM APIs have fat tails (queueing, long generations, provider load). Cap the tail with per-stage timeouts and a `max_tokens` ceiling; an unbounded generation is an unbounded SLO. Pair with [reliability](/docs/07-production/reliability) timeouts and circuit breakers.
-- **Streaming infrastructure.** SSE/streamed responses must flow through every hop — a buffering proxy or serverless gateway that waits for the full body silently destroys the TTFT win. Structured output (JSON) can't be shown token-by-token; stream field-by-field with partial parsing, or show progress states. See [structured output](/docs/01-llm-fundamentals/structured-output) and [LLM APIs](/docs/01-llm-fundamentals/llm-apis).
-- **Semantic cache failure mode is correctness, not staleness only:** a false-positive cache hit returns the wrong answer with full confidence. Log cache hits with similarity scores, sample-audit them, and start with a conservative threshold. Join hits to traces in [observability](/docs/07-production/observability).
-- **Provider variance.** TTFT and tok/s vary by provider load and region and shift with model updates — track them as first-class metrics per model, and route or fall back when a provider degrades ([reliability](/docs/07-production/reliability)).
-- **Cost coupling.** Most latency levers (routing, caching, shorter outputs) also cut cost; the exception is redundancy tricks like hedged/parallel duplicate requests, which buy tail latency with money ([cost](/docs/07-production/cost)).
-- **Perceived latency beyond streaming:** optimistic UI states ("Searching your documents…"), retrieval results shown before generation, skeleton states. Users tolerate seconds when something visibly progresses.
+**How would you cut latency without changing the frontier model for hard queries?**
+Stream interactive paths; parallelize independent I/O; prompt-cache static prefix with variables last; trim context after rerank; concise output and hard `max_tokens`; route or cascade easy traffic; semantic-cache the FAQ head conservatively; move judges and logging off the request path.
 
 ## Test yourself
 
 <Quiz id="07-production-latency-q1" question="p50 latency is 1.2 s and users still complain the app feels slow. What are you probably measuring wrong?">
 
-Likely you are reporting total completion time, or averaging over a mix of short and long answers, while the UI does not stream. For chat, perceived latency tracks TTFT and time-to-first-useful-token. A p50 total of 1.2 s with a 900 ms blank wait before the first token feels worse than a 3 s total that starts painting at 300 ms. Instrument TTFT and p95/p99 separately; verify no hop buffers the stream; and check that "useful" content is not buried under a long thinking preamble.
+Likely you are reporting total completion time while the UI does not stream. For chat, perceived latency tracks TTFT. A p50 total of 1.2 s with a 900 ms blank wait feels worse than a 3 s total that starts painting at 300 ms. Instrument TTFT and p95/p99; verify no hop buffers the stream.
 
 </Quiz>
 
-<Quiz id="07-production-latency-q2" question="Your team wants to spend a sprint tuning HNSW parameters because vector search is 45 ms. Decode is 5 s. How do you respond?">
+<Quiz id="07-production-latency-q2" question="Your team wants a sprint tuning HNSW because vector search is 45 ms. Decode is 5 s. How do you respond?">
 
-Vector search is under 1% of the request. Halving it buys ~20 ms — invisible next to five seconds of decode. Higher-leverage moves: stream tokens, shorten outputs, prompt-cache the static prefix, route easy traffic to a faster model, parallelize independent retrieval, and move judges/logging off the request path. Optimize the dominant term in the ledger first; ANN tuning is for when retrieval actually owns the budget or you are at extreme QPS.
+Vector search is under 1% of the request. Halving it buys ~20 ms — invisible next to five seconds of decode. Stream, shorten outputs, prompt-cache, route easy traffic, parallelize retrieval. Optimize the dominant term first.
 
 </Quiz>
 
 <Quiz id="07-production-latency-q3" question="Semantic cache hit rate is 40% after launch, then quality complaints spike. Diagnose without looking at the model.">
 
-Pull cache hits with similarity scores near the threshold. A threshold set too low merges distinct intents ("cancel" vs "track"). Check whether personalized or time-sensitive queries are cacheable without user/tenant scoping. Check TTLs against source freshness — policy docs that updated overnight should invalidate related entries. Sample-audit hit pairs: query A served answer for query B. Correctness failures from false-positive hits are worse than misses; raise the threshold and add bypass rules before you "improve" hit rate further.
+Pull cache hits with similarity scores near the threshold. A threshold set too low merges distinct intents ("cancel" vs "track"). Check personalized or time-sensitive queries without tenant scoping, and TTLs against source freshness. False-positive hits are worse than misses — raise the threshold before chasing hit rate.
 
 </Quiz>
 
 <Quiz id="07-production-latency-q4" question="Why does prompt caching improve TTFT, not only cost?">
 
-Prefill recomputes the KV cache for the entire prompt. When a long stable prefix is already cached at the provider, that work is skipped or heavily reduced, so the model reaches the first output token sooner. Cache reads are also billed cheaper (e.g. Anthropic at 0.1× input), so the same mechanism cuts money and wait time — but only if the prefix is stable. A timestamp or user id at the top of the system prompt destroys both wins.
-
-</Quiz>
-
-<Quiz id="07-production-latency-q5" question="You must cut end-to-end latency 2× without changing the frontier model for hard queries. What stack of changes do you ship first?">
-
-(1) Stream everywhere interactive. (2) Parallelize hybrid retrieval and independent tools. (3) Prompt-cache static prefix; put variables last. (4) Trim retrieved context after rerank; fewer chunks, shorter prefill. (5) Concise-output instructions and a hard `max_tokens`. (6) Route or cascade easy queries to a small model. (7) Semantic-cache the head of the FAQ distribution with a conservative threshold. Verify with per-stage spans and quality evals so you do not trade a latency win for wrong answers.
+Prefill recomputes the KV cache for the entire prompt. When a long stable prefix is already cached, that work is skipped or heavily reduced, so the first output token arrives sooner. A timestamp or user id at the top of the system prompt destroys both wins.
 
 </Quiz>
 
 ## Go deeper
 
-- [Latency optimization — OpenAI docs](https://developers.openai.com/api/docs/guides/latency-optimization) — the seven principles: fewer tokens, fewer requests, parallelize, make waiting feel shorter.
-- [Prompt caching — Anthropic docs](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) — mechanics, minimum cacheable lengths, TTLs, cache-warming with `max_tokens: 0`.
-- [Redis LangCache docs](https://redis.io/docs/latest/develop/ai/context-engine/langcache/) — managed semantic caching: thresholds, TTLs, eviction, hit-rate monitoring.
-- [LLM Inference Performance Engineering: Best Practices — Databricks](https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices) — TTFT/TPOT, batching, why decode is memory-bandwidth-bound.
-- [Fast LLM Serving with vLLM and PagedAttention — Anyscale](https://www.youtube.com/watch?v=5ZlavKF_98U) — the canonical talk on PagedAttention and continuous batching, by vLLM's authors.
+- [Latency optimization — OpenAI docs](https://developers.openai.com/api/docs/guides/latency-optimization) — seven principles from fewer tokens through parallelize and perceived wait.
+- [Prompt caching — Anthropic docs](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) — mechanics, minimum lengths, TTLs, pre-warming with `max_tokens: 0`.
+- [Redis LangCache docs](https://redis.io/docs/latest/develop/ai/context-engine/langcache/) — managed semantic caching: thresholds, TTLs, hit-rate monitoring.
+- [LLM Inference Performance Engineering — Databricks](https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices) — TTFT/TPOT, continuous batching, memory-bandwidth-bound decode.
+- [Fast LLM Serving with vLLM and PagedAttention — Anyscale](https://www.youtube.com/watch?v=5ZlavKF_98U) — PagedAttention and continuous batching by vLLM's authors.
 
 ## Where this connects
 
-- [Cost](/docs/07-production/cost) — the same levers (caching, routing, shorter outputs) usually cut spend; learn the unit economics next.
-- [Reliability](/docs/07-production/reliability) — timeouts, retries, and fallbacks are how you cap the latency tail when a provider stalls.
-- [Observability](/docs/07-production/observability) — per-stage spans and TTFT metrics are how the ledger becomes visible in production.
-- [Choosing models](/docs/08-model-landscape/choosing-models) — routing and cascade only work if you know which models are fast enough for each tier.
+- [Cost](/docs/07-production/cost) — the same levers (caching, routing, shorter outputs) usually cut spend.
+- [Reliability](/docs/07-production/reliability) — timeouts, retries, and fallbacks cap the latency tail when a provider stalls.
+- [Observability](/docs/07-production/observability) — per-stage spans and TTFT metrics make the ledger visible in production.
+- [Choosing models](/docs/08-model-landscape/choosing-models) — routing and cascade need a fast enough model for each tier.

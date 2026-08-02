@@ -18,58 +18,71 @@ description: "Two layers that both claim the phrase \"agent runtime\" — where 
 
 Ask two experienced engineers what runs an agent and you get two confident, incompatible answers.
 
-The one who lives in LangGraph says: *orchestration is the runtime — nodes, edges, typed state,
-checkpoints. The loop is just a cycle in my graph.* The one who lives in Claude Code says: *the
-harness is the runtime — the loop, the tools, the sandbox, the permission gates. Orchestration is
-what you reach for when one agent isn't enough.*
+The LangGraph engineer says: *orchestration is the runtime — nodes, edges, typed state, checkpoints.
+The loop is just a cycle in my graph.* The Claude Code engineer says: *the harness is the runtime —
+the loop, the tools, the sandbox, the permission gates. Orchestration is what you reach for when one
+agent isn't enough.*
 
-Both are describing something real, and neither is describing the whole thing. The useful mental
-model is two axes rather than two camps. The harness is **vertical**: everything between the model
-and the world on a single turn — what it sees, what it can touch, what it's allowed to do. The
-orchestrator is **horizontal**: everything between one unit of work and the next — what runs after
-this, what state survives, who approves, what happens when the process dies at step seven.
+Both are describing something real. Neither is the whole picture. Think in two axes, not two camps.
+The **harness** is *vertical*: everything between the model and the world on a single turn — what it
+sees, what it can touch, what it is allowed to do. The **orchestrator** is *horizontal*: everything
+between one unit of work and the next — what runs after this, what state survives, who approves, what
+happens when the process dies at step seven.
 
 <Callout type="idea" title="Key insight">
 
 **The harness contains non-determinism turn by turn; the orchestrator constrains it step by
 step.** A harness makes one model turn safe and well-informed. An orchestrator makes a sequence
-of turns survivable, resumable, and composable. Neither substitutes for the other, and most
+of turns survivable, resumable, and composable. Neither substitutes for the other. Most
 production failures come from investing in one when the problem was in the other.
 
 </Callout>
 
 ## Why it exists
 
-This looks like a vocabulary argument. It costs real money, in both directions.
+This looks like a vocabulary argument. It costs real money in both directions.
 
-1. **Orchestration bought for a harness problem.** A team ships a supervisor graph with four
-   specialist agents for "code quality." Each agent has an unnamespaced tool catalogue, no result
-   truncation, no sandbox, and an instruction file nobody has read in two months. The graph is
-   beautiful. The agents flail. Topology multiplied a per-turn failure by four and added a merge
-   problem on top.
-2. **Harness bought for an orchestration problem.** A team hand-rolls an excellent loop — good tools,
-   tight compaction, real permission tiers — and points it at a five-hour invoice-approval process
-   with a human sign-off in the middle. There is no durable identity for "step 7 of this approval,"
-   so a deploy mid-run loses the work, and a retry re-sends the payment.
-3. **The words hide the boundary.** Vendors market their whole stack under whichever word they own.
-   LangGraph calls itself "an agent runtime and low-level orchestration framework" — both layers, one
-   product. Anthropic's engineering writing calls a planner/generator/evaluator arrangement *harness
-   design*, which is orchestration-shaped work under the other word. Neither is wrong; both make the
-   boundary invisible if you only read one.
+**Orchestration bought for a harness problem.** A team ships a supervisor graph with four specialist
+agents for "code quality." Each agent has an unnamespaced tool catalogue, no result truncation, no
+sandbox, and a stale instruction file. The graph is beautiful. The agents flail. Topology multiplied
+a per-turn failure by four and added a merge problem on top.
 
-The reason to hold the distinction is not taxonomy. It's that **the two layers fail differently, are
-tested differently, and are fixed by different people.** Knowing which layer you're in tells you
-where to look.
+**Harness bought for an orchestration problem.** A team hand-rolls an excellent loop — good tools,
+tight compaction, real permission tiers — and points it at a five-hour invoice-approval process with
+a human sign-off in the middle. There is no durable identity for "step 7 of this approval," so a
+deploy mid-run loses the work, and a retry re-sends the payment.
+
+**The words hide the boundary.** Vendors market their whole stack under whichever word they own.
+LangGraph calls itself "an agent runtime and low-level orchestration framework" — both layers, one
+product. Anthropic presents planner/generator/evaluator arrangements as *harness design*, which is
+orchestration-shaped work under the other word. Neither is wrong; both make the boundary invisible
+if you only read one.
+
+Hold the distinction because the two layers **fail differently, are tested differently, and are
+fixed by different people.** Knowing which layer you are in tells you where to look.
 
 ## The core idea
 
-**A harness is the runtime for one control loop's relationship with the model and the world**: instruction and context assembly, tool schemas and dispatch, result shaping, the context budget, the sandbox, permission tiers, and the stop condition. **Orchestration is the composition of multiple units of work over time**: what runs next, what durable state carries between units, how branches fan out and merge, how a step retries or compensates, where a human interrupts, and how a run resumes after a crash. The unit of concern is the difference — a harness reasons about *a turn*, an orchestrator reasons about *a sequence*.
+A **harness** is the runtime for one control loop's relationship with the model and the world:
+instruction and context assembly, tool schemas and dispatch, result shaping, the context budget, the
+sandbox, permission tiers, and the stop condition. **Orchestration** is the composition of multiple
+units of work over time: what runs next, what durable state carries between units, how branches fan
+out and merge, how a step retries or compensates, where a human interrupts, and how a run resumes
+after a crash.
 
-The sharpest test: **if it changes what the model can see or do this turn, it's harness; if it changes what happens after this unit of work finishes, it's orchestration.** That test is good enough to argue from and honest enough to admit its own failures, which is more than most taxonomies manage.
+The sharpest test: **if it changes what the model can see or do this turn, it is harness; if it
+changes what happens after this unit of work finishes, it is orchestration.**
 
-Now the part most write-ups skip. **The split is partly real engineering and partly dialect.** The coding-agent community built its vocabulary around one long-lived loop, so *harness* grew to mean everything: LangChain's widely-cited framing is "Agent = Model + Harness," and it lists "orchestration logic (subagent spawning, handoffs, model routing)" as a *harness component*. The framework community built its vocabulary around composing steps, so *orchestration* grew to mean everything, including the per-turn tool loop that sits inside every node. Hugging Face's agent glossary exists because practitioners at ICLR could not converge on definitions, and says so explicitly. Martin Fowler's write-up calls the broad definition "a very wide definition, and therefore worth narrowing down." A candidate who says "these are two clean, universally agreed categories" is overselling; a candidate who says "these are two concerns, and here's which layer owns which, and here's where real systems blur them" is describing the field as it actually is.
+The split is partly real engineering and partly dialect. The coding-agent community built vocabulary
+around one long-lived loop, so *harness* grew to mean everything — LangChain's harness anatomy even
+lists "orchestration logic (subagent spawning, handoffs, model routing)" as a harness component. The
+framework community built vocabulary around composing steps, so *orchestration* grew to include the
+per-turn tool loop inside every node. Birgitta Böckeler (on Martin Fowler's site) calls the broad
+definition "a very wide definition, and therefore worth narrowing down."
 
-So use the words for **concerns, not for product categories**. Ask "is this component doing harness work or orchestration work?" — that question always has an answer, even when "is this product a harness or an orchestrator?" doesn't.
+So use the words for **concerns, not product categories**. Ask "is this component doing harness work
+or orchestration work?" That always has an answer, even when "is this product a harness or an
+orchestrator?" does not.
 
 ## How it actually works
 
@@ -107,214 +120,213 @@ So use the words for **concerns, not for product categories**. Ask "is this comp
 
 ### Who owns which concern
 
-The interesting column is the third one. Several concerns legitimately exist at both layers with
-different semantics, and conflating them is exactly how teams end up with two half-implementations.
+Several concerns live at both layers with different semantics. Conflating them is how teams end up
+with two half-implementations.
 
 | Concern | Primary layer | Also at the other layer? |
 |---|---|---|
-| System prompt assembly | Harness — built fresh every turn | Orchestrator picks *which* role/brief a unit runs with |
-| Tool schemas | Harness — the interface the model sees | Orchestrator decides which tool set a given unit gets |
+| System prompt assembly | Harness — built fresh every turn | Orchestrator picks *which* role a unit runs with |
+| Tool schemas | Harness — the interface the model sees | Orchestrator decides which tool set a unit gets |
 | Tool execution | Harness — always | No |
-| Retry on tool error | Harness — return the error as an observation, let the model adapt | Orchestrator retries the *whole unit* when the unit itself failed |
-| Context compaction | Harness — the window is a per-loop resource | Orchestrator can force a fresh unit with a handoff artefact instead |
-| Checkpointing | Both, differently | Harness persists a session so it can resume; orchestrator checkpoints *between* units so it can replay |
-| Human approval | Both, differently | Harness gates a specific tool call before execution; orchestrator interrupts between units |
-| Branching | Orchestrator — an inspectable, testable edge | Harness has micro-branches (which tool to offer) but they aren't control flow |
-| Fan-out / map-reduce | Orchestrator — parallel units with merge semantics | Harness does parallel *tool calls* in one turn, which is not the same thing |
-| Multi-agent handoff | Orchestrator — control transfer between units | Harness spawns sub-agents as a context-isolation trick |
+| Retry on tool error | Harness — return error as observation, let the model adapt | Orchestrator retries the *whole unit* when the unit failed |
+| Context compaction | Harness — the window is a per-loop resource | Orchestrator can force a fresh unit with a handoff artefact |
+| Checkpointing | Both, differently | Harness: session resume. Orchestrator: replay *between* units |
+| Human approval | Both, differently | Harness gates a tool call; orchestrator interrupts between units |
+| Branching / fan-out | Orchestrator — inspectable edges, merge semantics | Harness: parallel *tool calls* in one turn (not the same thing) |
+| Multi-agent handoff | Orchestrator — control transfer between units | Harness spawns sub-agents as context isolation |
 | Idempotency | Orchestrator's requirement, harness's implementation | Keys live on the tool; the need arises from replay |
-| Observability spans | Both — and they must nest | Turn and tool spans inside unit spans inside a run |
+| Observability spans | Both — and they must nest | Turn/tool spans inside unit spans inside a run |
 
 ### The awkward cases
 
-Any boundary test is only as good as the cases that embarrass it. These are the ones worth having an
-answer for.
+**LangGraph prebuilt ReAct agent.** Tool schemas, a tool node, a cycle back to the model — a harness
+expressed in an orchestration framework's vocabulary. The `while` loop *is* the graph.
 
-**A LangGraph prebuilt ReAct agent.** Tool schemas, a tool node, a state object, a cycle back to the
-model. That is a harness, expressed in an orchestration framework's vocabulary. The `while` loop *is*
-the graph. It is doing harness work with orchestration primitives, which is why LangGraph honestly
-describes itself as both a runtime and an orchestration framework.
+**Claude Code sub-agents.** Spawning a child with its own window looks like orchestration.
+Mechanically it is context management as a tool. The tell: the parent cannot resume a half-finished
+fan-out — no durable step identity.
 
-**Claude Code's sub-agents.** Spawning a child with its own window and collecting a distilled result
-looks like orchestration. Mechanically it's a harness feature: a context-management technique
-implemented as a tool. The tell is that the parent doesn't checkpoint between children and can't
-resume a half-finished fan-out — there's no durable step identity, which is the thing orchestration
-actually provides.
+**OpenAI Agents SDK handoffs.** The SDK defines orchestration as which agents run, in what order,
+split into LLM-decided and code-decided flow. Handoffs are horizontal control transfer
+(orchestration). The runner that executes each agent's turns is a harness in the same package.
 
-**OpenAI Agents SDK handoffs.** The SDK defines orchestration as "the flow of agents in your app —
-which agents run, in what order, and how do they decide what happens next," and splits it into
-LLM-decided (handoffs, agents-as-tools) and code-decided flow. Handoffs are horizontal control
-transfer, so: orchestration. But the runner that executes each agent's turns is a harness, and it
-ships in the same package.
+**Temporal-durable agent loop.** Unambiguously orchestration: event-sourced history, deterministic
+replay, durable timers for human waits. It does *not* give you prompt assembly, tool ergonomics, or
+a context policy. Cleanest case — the layers barely overlap.
 
-**A Temporal-durable agent loop.** Unambiguously orchestration: event-sourced history, deterministic
-replay, activities as the non-deterministic boundary, durable timers for human waits. What Temporal
-does *not* give you is prompt assembly, tool ergonomics, or a context policy — those you still build.
-This is the cleanest case in the list precisely because the layers don't overlap.
-
-**An MCP client.** Neither. MCP is the tool-and-context interface — plumbing *into* the harness's tool
-catalogue. Deciding which server a given unit of work gets is a configuration decision that can be
-made at either layer.
+**MCP client.** Neither. MCP is plumbing *into* the harness's tool catalogue. Which server a unit
+gets is configuration at either layer.
 
 ## The flows
 
 | Flow | Shape | When it's right | What breaks it |
 |---|---|---|---|
-| **Bare loop** | `while` + tools, in-process | Single request, seconds to a minute, reversible actions | Anything that must survive a deploy or wait on a human |
-| **Harness, no orchestrator** | Rich single loop: compaction, sandbox, permission tiers, session resume | Interactive coding/assistant work; one long conversation | Multi-hour processes with irreversible steps and no durable step identity |
-| **Orchestrator, thin harness** | Durable workflow whose steps are simple LLM calls | Enumerable pipelines where the LLM fills in stages | Open-ended work — you'll fight the graph to express "the model decides" |
-| **Both** | Durable workflow whose units each run a full harness | Long-horizon agentic work with approvals and real side effects | Cost and complexity — earn it with failure modes, don't assume it |
+| **Bare loop** | `while` + tools, in-process | Seconds-to-a-minute, reversible actions | Must survive a deploy or wait on a human |
+| **Harness, no orchestrator** | Rich single loop: compaction, sandbox, tiers, session resume | Interactive coding / one long conversation | Multi-hour work with irreversible steps, no step identity |
+| **Orchestrator, thin harness** | Durable workflow of simple LLM calls | Enumerable pipelines; LLM fills stages | Open-ended work — you fight the graph for "model decides" |
+| **Both** | Durable workflow whose units each run a full harness | Long-horizon work with approvals and side effects | Cost and complexity — earn it with real failure modes |
 
 ## A worked example
 
-The same requirement, sitting on the boundary. On [the governed enterprise
-platform](/docs#the-running-example), finance wants: *"every month-end, reconcile supplier
-invoices against POs, flag mismatches over £1k, and post corrections after a controller signs off."*
+On [the governed enterprise platform](/docs#the-running-example), finance wants: *"every
+month-end, reconcile supplier invoices against POs, flag mismatches over £1k, and post corrections
+after a controller signs off."*
 
-Three things about this shape decide the architecture: it runs for hours, a human sign-off sits in the
-middle, and the last step moves money.
+Three properties decide architecture: it runs for hours, a human sits in the middle, and the last
+step moves money.
 
 | Requirement | Layer | Why |
 |---|---|---|
-| Read 4,000 invoices without flooding the window | **Harness** | Result caps, pagination, offload-and-reference. A graph node with an unbounded tool result fails identically. |
-| Model decides how to investigate each mismatch | **Harness** | This is the agent loop. The path per invoice isn't enumerable. |
-| "Reconcile invoice X" as a retryable unit of work | **Orchestration** | Needs a durable identity so failure at invoice 2,847 doesn't restart at 1. |
-| Controller signs off, possibly next morning | **Orchestration** | A durable interrupt. Holding a process open for 14 hours is not an architecture. |
-| `post_correction` never double-posts | **Both** | Orchestration creates the replay risk; the harness implements the idempotency key on the tool. |
-| Deploy a prompt fix while 400 runs are in flight | **Orchestration** | Versioning in-flight runs. No harness feature addresses this. |
+| Read 4,000 invoices without flooding the window | **Harness** | Result caps, pagination, offload-and-reference |
+| Model decides how to investigate each mismatch | **Harness** | Open path per invoice — the agent loop |
+| "Reconcile invoice X" as a retryable unit | **Orchestration** | Durable identity so failure at 2,847 does not restart at 1 |
+| Controller signs off next morning | **Orchestration** | Durable interrupt; do not hold a process for 14 hours |
+| `post_correction` never double-posts | **Both** | Orchestration creates replay risk; harness puts the idempotency key on the tool |
+| Deploy a prompt fix with 400 runs in flight | **Orchestration** | Version in-flight runs; no harness feature does this |
 
-The failure mode of getting this wrong is specific in each direction. Build it as one heroic loop and
-the first mid-run deploy loses six hours of reconciliation and, worse, a retry re-posts corrections
-that already landed. Build it as a pure orchestration graph without harness investment and every
-node blows its context window on invoice line items, the model picks the wrong lookup tool because
-three of them overlap, and you conclude — incorrectly — that the graph was the problem.
+Wrong layer, specific failure. One heroic loop: first mid-run deploy loses six hours of work, and a
+retry re-posts corrections that already landed. Pure graph, thin harness: every node blows the
+window on line items, the model picks the wrong of three overlapping lookup tools, and you blame the
+graph.
 
 <Callout type="warn" title="Common misconception">
 
-"We added LangGraph, so context and tools are handled." A graph gives you durable state, branching,
-and interrupts. It does not give you tool schemas the model can use, truncation that doesn't lose
-the answer, a compaction policy, or a sandbox. Every node still contains a loop that needs all of
-those. Frameworks move harness decisions into configuration; they never remove them.
+"We added LangGraph, so context and tools are handled." A graph gives durable state, branching,
+and interrupts. It does not give usable tool schemas, safe truncation, a compaction policy, or a
+sandbox. Every node still contains a loop that needs those. Frameworks move harness decisions
+into configuration; they never remove them.
 
 </Callout>
 
 ## Common drill-downs
 
-**Give me the one-line distinction.**
-The harness is the runtime for one control loop's relationship with the model and the world; orchestration is the composition of multiple units of work with durable state between them. Harness contains non-determinism turn by turn, orchestration constrains it step by step. Then add the honest caveat: the terms are used inconsistently across communities, so in practice you reason about concerns rather than categories.
-
 **Where does human-in-the-loop live?**
-Both, with different semantics, and you usually need both. The harness gates a *specific tool call* before it executes — the granular, synchronous check. The orchestrator interrupts *between units* and durably parks the run — the one that survives a three-hour wait without holding compute. A team that only has the first can't handle long approvals; a team that only has the second can't stop a dangerous call inside a turn.
+Both. Harness gates a *specific tool call* before execution. Orchestrator interrupts *between units*
+and parks the run for hours without holding compute. You usually need both.
 
 **Where does checkpointing live?**
-Both. The harness persists a session transcript so a conversation can resume where it left off. The orchestrator checkpoints between units so a crashed run replays from the last completed step without re-executing side effects. They're different granularities solving different problems, and LangGraph's checkpointer happens to serve both, which is why people conflate them.
+Both. Harness: session transcript for conversation resume. Orchestrator: snapshots between units so
+a crash replays without re-executing side effects. LangGraph's checkpointer serves both — that is
+why people conflate them.
 
 **Is a sub-agent orchestration?**
-Usually not — it's a harness feature. Spawning a child with a fresh window and getting back a summary is context management implemented as a tool call. It becomes orchestration when the units get durable identity: independently retryable, independently checkpointed, resumable after the parent dies. Ask "can I resume a half-finished fan-out?" If no, it's a harness trick.
+Usually not — context isolation as a tool call. It becomes orchestration when units are independently
+retryable, checkpointed, and resumable after the parent dies. Ask: can I resume a half-finished
+fan-out?
 
 **What earns an orchestration framework?**
-Concrete forcing functions, at least two: runs that outlive a request, human waits measured in hours, side effects that must not replay, branching complex enough that a readable loop can't express it, or fleets of runs you must version and trace. Absent those, Anthropic's advice stands — start with direct API calls and simple composable patterns, because frameworks "create extra layers of abstraction that can obscure the underlying prompts and responses."
+At least two of: runs that outlive a request, multi-hour human waits, side effects that must not
+replay, branching a loop cannot express, fleets you must version and trace. Absent those, start with
+direct API calls — frameworks "create extra layers of abstraction that can obscure the underlying
+prompts and responses" (Anthropic).
 
 **What earns harness investment instead?**
-Symptoms that repeat *within* a turn: the model picking the wrong tool from an overlapping catalogue, results that blow the window, quality decaying over a long session, unactionable tool errors, or actions you can't safely allow. These don't improve with a better graph, because the graph never sees them. The tell is that your failures cluster inside single steps rather than between them.
+Failures *inside* a turn: wrong tool from an overlapping catalogue, results that blow the window,
+quality decay over a long session, unactionable errors, unsafe actions. A better graph never sees
+these.
 
-**Why is durable execution suddenly an agent topic?**
-Because agents made the old workflow-engine problems acute. Temporal defines durable execution as "crash-proof execution": work resumes transparently in a new process with state intact. That's decades-old workflow-engine thinking. Agents stress it harder because the non-deterministic step now costs real money, branches unpredictably, and takes minutes instead of milliseconds — so replaying a decision rather than re-making it is both cheaper and more correct.
+**Why is durable execution an agent topic now?**
+Agents stress old workflow problems. Temporal: durable execution is "crash-proof execution" — work
+resumes in a new process with state intact. The non-deterministic step now costs money, branches
+unpredictably, and takes minutes, so replaying a decision beats re-making it.
 
-**A team says their multi-agent system is slower and worse than the single agent it replaced. Where do you look?**
-Usually not the topology. Check whether the sub-agents share enough context to avoid making conflicting implicit decisions, whether the extra tokens bought parallel *reads* (which works) or parallel *writes* (which doesn't merge), and whether each agent's own harness — tools, truncation, compaction — was ever tuned. Adding agents multiplies per-turn weaknesses. See [multi-agent systems](/docs/05-agents/multi-agent).
+**Multi-agent slower and worse than the single agent it replaced?**
+Usually not topology. Check shared context, parallel reads vs writes, and whether each agent's
+harness was tuned. Adding agents multiplies per-turn weaknesses. See
+[multi-agent systems](/docs/05-agents/multi-agent).
 
 ## Production concerns
 
-- **Instrument both layers or you'll misdiagnose every incident.** Spans must nest: run → unit → turn → tool call. With only orchestration spans, "the model didn't find the obvious answer" is indistinguishable from a truncated tool result. With only harness spans, you can't see that unit 12 replayed twice. Anthropic's stated bar is that without full production tracing, user reports of an agent missing obvious information are simply undiagnosable. See [observability](/docs/07-production/observability).
-- **Cost attribution needs the same nesting.** Token spend accrues in the harness; the *decision* to spend it is usually made by the orchestrator, when it fans out or retries a unit. A dashboard that shows tokens by model but not by unit tells you what you spent, not why. See [cost](/docs/07-production/cost).
-- **Idempotency is where the layers must agree.** Orchestration creates the replay risk; the harness owns the tool that must tolerate it. This coordination is routinely missed because each team assumes the other handled it — the classic symptom is a duplicate write after a resume that everyone believed was safe.
-- **Deploys are an orchestration concern that breaks harnesses.** Change a tool schema or a prompt while runs are in flight and mid-run agents see a world that doesn't match their transcript. Anthropic runs staged deployments for exactly this reason. Version the harness, and let in-flight runs finish on the version they started with.
-- **Neither layer is a security boundary on its own.** The harness enforces per-tool permissions; the orchestrator enforces which unit gets which capability. An agent with private data access, untrusted input, and an outbound channel is exploitable regardless of how well either layer is built. See [security](/docs/07-production/security).
-- **Watch the framework-boundary trap.** Adopting a framework for orchestration and inheriting its harness defaults — its tool wrappers, its truncation, its prompt assembly — is how teams end up unable to explain their own agent's behaviour. Anthropic's guidance applies at both layers: if you use a framework, understand the code underneath it.
+**Instrument both layers.** Spans nest: run → unit → turn → tool call. Orchestration-only cannot
+tell "model missed it" from a truncated tool result; harness-only cannot see unit 12 replayed twice.
+See [observability](/docs/07-production/observability).
+
+**Cost attribution needs the same nesting.** Tokens accrue in the harness; fan-out and unit retry
+are orchestration decisions. Tokens-by-model without unit tags answers "what," not "why." See
+[cost](/docs/07-production/cost).
+
+**Idempotency is the seam that fails most.** Orchestration creates replay risk; the harness owns the
+tool that must tolerate it. Classic symptom: duplicate write after a "safe" resume.
+
+**Deploys break in-flight harnesses.** Change a prompt or tool schema mid-run and agents see a world
+that does not match their transcript. Version the harness; finish in-flight runs on the version they
+started with.
+
+**Neither layer is a security boundary alone.** Harness: per-tool permissions. Orchestrator: which
+unit gets which capability. Private data + untrusted input + outbound channel is exploitable either
+way. See [security](/docs/07-production/security).
+
+**Framework-boundary trap.** Adopt orchestration, inherit its harness defaults, and you cannot
+explain your own agent. Understand the code under the framework.
 
 ## Test yourself
 
-<Quiz id="05-agents-harness-vs-orchestration-q1" question="Your agent is failing because it keeps calling the wrong one of three similar lookup tools. Your teammate proposes a supervisor agent that routes to specialists. What do you say?">
+<Quiz id="05-agents-harness-vs-orchestration-q1" question="Your agent keeps calling the wrong one of three similar lookup tools. Your teammate proposes a supervisor that routes to specialists. What do you say?">
 
-That the proposal treats a harness problem with orchestration. Tool selection failure is caused by
-an overlapping catalogue with weak descriptions — the fix is fewer, namespaced, workflow-shaped
-tools with descriptions that say *when* to call them. A supervisor adds a routing LLM call, a
-handoff boundary, and a token multiplier, and the specialists still see the same ambiguous
-schemas. Establish per-turn competence first; multiply agents only once a single one is good and
-the remaining problem is genuinely about composition.
+That treats a harness problem with orchestration. Fix the catalogue: fewer, namespaced,
+workflow-shaped tools whose descriptions say *when* to call them. A supervisor adds routing cost;
+the specialists still see the same ambiguous schemas. Establish per-turn competence first.
 
 </Quiz>
 
 <Quiz id="05-agents-harness-vs-orchestration-q2" question="A run crashed at step 7 of 10 and resumed correctly — but the customer got two refund emails. Which layer failed?">
 
-Both, at their seam. Orchestration did its job (it resumed rather than restarting) and in doing so
-created the replay risk; the harness's `send_refund` tool failed to be idempotent, so re-entry
-re-fired the side effect. The missing invariant is that any tool the orchestrator can replay must
-be safe to replay — an idempotency key derived from stable business data, or upsert-by-natural-key.
-This is the single most common cross-layer bug, because each layer's owner assumes the other
-handled it.
+Both, at the seam. Orchestration correctly resumed (creating replay risk); `send_refund` was not
+idempotent, so re-entry re-fired the side effect. Any tool an orchestrator can replay must be
+safe to replay — idempotency key from stable business data, or upsert by natural key. Most common
+cross-layer bug.
 
 </Quiz>
 
-<Quiz id="05-agents-harness-vs-orchestration-q3" question="You need an agent that reads a 900-page contract, extracts obligations, and waits for legal to approve each high-risk one. Split the requirements across the two layers.">
+<Quiz id="05-agents-harness-vs-orchestration-q3" question="Agent reads a 900-page contract, extracts obligations, waits for legal on each high-risk one. Split across the two layers.">
 
-Harness: chunked reading with result caps and offload-to-reference so the window survives; a
-compaction policy that keeps extracted obligations and discards raw page text; tool tiers marking
-the approval-submission tool as gated. Orchestration: each obligation as a durably identified unit
-so a crash at obligation 340 doesn't restart at 1; a durable interrupt per high-risk obligation so
-legal can take two days without holding compute; fan-out with defined merge semantics for the
-final report. Note that "wait for legal" appears in both — the gate is a harness concern, the
-durable park is an orchestration one.
+Harness: chunked reading, result caps, offload-to-reference; compaction that keeps obligations
+and drops raw pages; gated approval tool. Orchestration: each obligation as a durable unit;
+durable interrupt per high-risk item; defined merge for the final report. "Wait for legal" is
+both — gate is harness, durable park is orchestration.
 
 </Quiz>
 
-<Quiz id="05-agents-harness-vs-orchestration-q4" question="Someone argues 'a harness IS orchestration — my LangGraph ReAct agent has nodes, edges, and state, and that's all a harness is.' Steelman it, then answer it.">
+<Quiz id="05-agents-harness-vs-orchestration-q4" question="Someone argues 'a harness IS orchestration — my LangGraph ReAct agent has nodes, edges, and state.' Steelman, then answer.">
 
-The steelman is strong: a graph with a cycle through model↔tools genuinely implements the agent
-loop, LangGraph describes itself as both an agent runtime and an orchestration framework, and
-LangChain's own harness write-up lists orchestration logic as a harness component. The words
-overlap because the systems do. The answer is to move from categories to concerns: their graph
-still has to decide tool schemas, result truncation, a compaction policy, and a sandbox boundary,
-and none of those are nodes, edges, or state. Those decisions are harness work whatever the file
-they live in — which is the point of keeping the distinction.
+Steelman: a model↔tools cycle in a graph *is* the agent loop; LangGraph markets itself as both;
+LangChain lists orchestration logic as a harness component. Answer: concerns, not categories.
+The graph still needs tool schemas, truncation, compaction, and a sandbox — none of which are
+nodes, edges, or state. That is harness work whatever file it lives in.
 
 </Quiz>
 
-<Quiz id="05-agents-harness-vs-orchestration-q5" question="Under a hard latency budget, you must cut one: durable checkpointing between steps, or context compaction. Which goes, and what did you just accept?">
+<Quiz id="05-agents-harness-vs-orchestration-q5" question="Hard latency budget: cut durable checkpointing between steps, or context compaction. Which, and what do you accept?">
 
-Depends entirely on run shape, and saying so is the answer. For a sub-minute interactive run,
-drop checkpointing: you accept that a crash loses the run, which is survivable when runs are cheap
-and short, and you keep compaction because context degradation is guaranteed on any long
-conversation. For a multi-hour run with side effects, drop inline compaction instead — move it
-off the hot path or push it into a handoff between units — because losing six hours of work to a
-process death is unrecoverable while a slightly bloated window is merely expensive. The general
-rule: cut the layer whose failure you can absorb, not the one that's cheaper to remove.
+Depends on run shape. Sub-minute interactive: drop checkpointing (crash loses a cheap run); keep
+compaction. Multi-hour with side effects: drop inline compaction (handoffs or off hot path);
+losing six hours is unrecoverable, a bloated window is only expensive. Cut the layer whose
+failure you can absorb.
 
 </Quiz>
 
 ## Go deeper
 
-- [Building effective agents — Anthropic](https://www.anthropic.com/engineering/building-effective-agents) — the workflow-vs-agent split and the case for starting with direct API calls before adopting any framework.
-- [Agent orchestration — OpenAI Agents SDK](https://openai.github.io/openai-agents-python/multi_agent/) — orchestration defined as "which agents run, in what order," split into LLM-decided and code-decided flow.
-- [LangGraph — LangChain](https://www.langchain.com/langgraph) — a product that calls itself "an agent runtime and low-level orchestration framework," which is the ambiguity in one phrase.
-- [Harness design for long-running application development — Anthropic](https://www.anthropic.com/engineering/harness-design-long-running-apps) — a planner/generator/evaluator architecture presented as *harness* design; the clearest example of the vocabulary overlapping.
-- [Effective harnesses for long-running agents — Anthropic](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) — multi-session handoffs via progress files and git history: orchestration-shaped work, done inside a harness.
-- [What is durable execution? — Temporal](https://temporal.io/blog/what-is-durable-execution) — "crash-proof execution": state survives process death and work resumes as if the failure never happened.
-- [How coding agents work — Simon Willison](https://simonwillison.net/guides/agentic-engineering-patterns/how-coding-agents-work/) — the harness-first view: a coding agent as a harness that extends an LLM with invisible prompts and callable tools.
-- [The Coming Loop — Armin Ronacher](https://lucumr.pocoo.org/2026/6/23/the-coming-loop/) — the two-loop framing: the agent loop inside, and the harness-level loop outside that decides whether the work was actually done.
-- [Harness engineering for coding agent users — Birgitta Böckeler](https://martinfowler.com/articles/exploring-gen-ai/harness-engineering.html) — why "harness" is "a very wide definition," and the builder's harness vs the user's outer harness.
-- [Don't Build Multi-Agents — Cognition](https://cognition.com/blog/dont-build-multi-agents) — the strongest argument that composition breaks when units can't see each other's implicit decisions.
+- [Building effective agents — Anthropic](https://www.anthropic.com/engineering/building-effective-agents) — workflow-vs-agent split; start with direct API calls before frameworks.
+- [Agent orchestration — OpenAI Agents SDK](https://openai.github.io/openai-agents-python/multi_agent/) — "which agents run, in what order"; LLM-decided vs code-decided flow.
+- [LangGraph — LangChain](https://www.langchain.com/langgraph) — "an agent runtime and low-level orchestration framework."
+- [The anatomy of an agent harness — LangChain](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness) — Agent = Model + Harness; orchestration logic listed as a harness component.
+- [Harness design for long-running application development — Anthropic](https://www.anthropic.com/engineering/harness-design-long-running-apps) — planner/generator/evaluator as *harness* design.
+- [Effective harnesses for long-running agents — Anthropic](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) — multi-session handoffs via progress files and git.
+- [What is durable execution? — Temporal](https://temporal.io/blog/what-is-durable-execution) — "crash-proof execution."
+- [How coding agents work — Simon Willison](https://simonwillison.net/guides/agentic-engineering-patterns/how-coding-agents-work/) — coding agent as harness: invisible prompts + tools.
+- [The Coming Loop — Armin Ronacher](https://lucumr.pocoo.org/2026/6/23/the-coming-loop/) — agent loop inside; harness-level loop outside that decides if work is actually done.
+- [Harness engineering for coding agent users — Birgitta Böckeler](https://martinfowler.com/articles/exploring-gen-ai/harness-engineering.html) — "very wide definition"; builder harness vs user outer harness.
+- [Don't Build Multi-Agents — Cognition](https://cognition.com/blog/dont-build-multi-agents) — composition breaks when units miss each other's implicit decisions.
 
 ## Where this connects
 
 - [The agent harness](/docs/05-agents/agent-harness) — the vertical layer in full: components, how to build one,
-  and how to tell whether a change helped.
-- [Orchestration & memory](/docs/05-agents/orchestration) — the horizontal layer as LangGraph implements it:
-  state, checkpoints, interrupts, and the two kinds of memory.
-- [Multi-agent systems](/docs/05-agents/multi-agent) — what orchestration looks like when the units of work are
-  themselves agents, and the token bill for it.
-- [Agents vs workflows](/docs/05-agents/agents-vs-workflows) — the prior decision: whether the model should own
-  control flow at all.
-- [Reliability](/docs/07-production/reliability) — idempotency, replay, and staged deploys, which are
-  where the two layers have to agree.
+  how to tell whether a change helped.
+- [Orchestration & memory](/docs/05-agents/orchestration) — the horizontal layer: state, checkpoints, interrupts,
+  short- vs long-term memory.
+- [Multi-agent systems](/docs/05-agents/multi-agent) — orchestration when units are themselves agents, and the
+  token bill.
+- [Agents vs workflows](/docs/05-agents/agents-vs-workflows) — whether the model should own control flow at all.
+- [Reliability](/docs/07-production/reliability) — idempotency, replay, and staged deploys: where the
+  two layers must agree.
