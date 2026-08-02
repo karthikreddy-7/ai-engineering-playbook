@@ -2,274 +2,274 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/01-llm-fundamentals/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/01-llm-fundamentals/hallucination/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/01-llm-fundamentals/how-llms-work/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/01-llm-fundamentals/llm-apis/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/01-llm-fundamentals/prompt-engineering/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/01-llm-fundamentals/sampling-and-determinism/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/01-llm-fundamentals/structured-output/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/01-llm-fundamentals/tokens-and-context/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/02-embeddings-and-search/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/02-embeddings-and-search/ann-indexes/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/02-embeddings-and-search/embeddings-beyond-rag/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/02-embeddings-and-search/embeddings/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/02-embeddings-and-search/hybrid-search/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/02-embeddings-and-search/rerankers/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/02-embeddings-and-search/similarity-metrics/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/03-vector-databases/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/03-vector-databases/filtering-and-metadata/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/03-vector-databases/landscape/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/03-vector-databases/scaling-and-operations/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/04-rag/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/04-rag/advanced-rag/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/04-rag/ingestion-and-chunking/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/04-rag/production-rag/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/04-rag/rag-evaluation/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/04-rag/rag-pipeline/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/04-rag/retrieval-patterns/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/05-agents/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/05-agents/agent-foundations/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/05-agents/agent-reliability/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/05-agents/agents-vs-workflows/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/05-agents/multi-agent/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/05-agents/orchestration/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/05-agents/tool-calling/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/06-mcp/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/06-mcp/building-mcp-servers/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/06-mcp/mcp-protocol/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/07-production/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/07-production/cost/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/07-production/evals-and-testing/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/07-production/latency/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/07-production/observability/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/07-production/reliability/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/07-production/security/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/08-model-landscape/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/08-model-landscape/choosing-models/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/08-model-landscape/fine-tuning/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/08-model-landscape/open-source-self-hosting/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/09-multimodal/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/09-multimodal/multimodal/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/10-system-design/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/10-system-design/design-customer-support-agent/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/10-system-design/design-document-qa-at-scale/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/10-system-design/design-enterprise-rag/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/10-system-design/design-llm-gateway/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/10-system-design/design-semantic-code-search/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/10-system-design/how-to-answer/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/11-rapid-fire/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/11-rapid-fire/01-llm-fundamentals/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/11-rapid-fire/02-embeddings-and-search/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/11-rapid-fire/03-vector-databases/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/11-rapid-fire/04-rag/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/11-rapid-fire/05-agents/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/11-rapid-fire/06-mcp/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/11-rapid-fire/07-production/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/11-rapid-fire/08-model-landscape/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/11-rapid-fire/09-multimodal/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
     <url>
          <loc>https://karthikreddy-7.github.io/ai-engineering-playbook/11-rapid-fire/tradeoff-one-liners/</loc>
-         <lastmod>2026-08-01</lastmod>
+         <lastmod>2026-08-02</lastmod>
     </url>
 </urlset>
