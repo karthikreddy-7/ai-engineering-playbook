@@ -1,6 +1,16 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Check, ListChecks, Repeat, Route, Target, X } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  Gauge,
+  ListChecks,
+  Repeat,
+  Route,
+  Target,
+  X,
+} from 'lucide-react';
 import { ProgressOverview } from '@/components/progress-overview';
 import { getReadingOrder, getSections } from '@/lib/sections';
 import { getStats } from '@/lib/stats';
@@ -83,6 +93,13 @@ function Hero({
             <BookOpen className="size-4" />
             Browse all sections
           </Link>
+          <a
+            href="#where-you-are"
+            className="inline-flex items-center gap-2 rounded-lg border bg-fd-card px-5 py-2.5 text-sm font-semibold no-underline transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+          >
+            <Gauge className="size-4" />
+            Where you are
+          </a>
           <a
             href={`https://github.com/${gitConfig.user}/${gitConfig.repo}`}
             target="_blank"
@@ -299,7 +316,7 @@ function HowYouStudy({ stats }: { stats: ReturnType<typeof getStats> }) {
 
 function YourProgress({ sections }: { sections: ReturnType<typeof getSections> }) {
   return (
-    <Section eyebrow="Your copy" title="Where you are">
+    <Section eyebrow="Your copy" title="Where you are" id="where-you-are">
       <p className="max-w-3xl text-fd-muted-foreground">
         Pick up where you left off, or start at the top.
       </p>
@@ -315,14 +332,19 @@ function YourProgress({ sections }: { sections: ReturnType<typeof getSections> }
 function Section({
   eyebrow,
   title,
+  id,
   children,
 }: {
   eyebrow: string;
   title: string;
+  id?: string;
   children: ReactNode;
 }) {
   return (
-    <section className="border-b py-16 last:border-b-0 last:pb-24 sm:py-20">
+    <section
+      id={id}
+      className="scroll-mt-20 border-b py-16 last:border-b-0 last:pb-24 sm:py-20"
+    >
       <p className="m-0 text-xs font-semibold tracking-wide text-fd-primary uppercase">{eyebrow}</p>
       <h2 className="mt-3 mb-6 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
         {title}
